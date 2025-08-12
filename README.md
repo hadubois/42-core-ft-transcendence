@@ -1,1 +1,0 @@
-launch frontend dev: docker compose run --rm frontend sh
