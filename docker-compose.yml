@@ -1,0 +1,13 @@
+services:
+  frontend:
+    image: node:18-alpine
+    container_name: ft_frontend_dev
+    working_dir: /usr/src/app
+    volumes:
+      - ./frontend:/usr/src/app
+      - /usr/src/app/node_modules
+    command: sh -lc "npm install && (npm run dev &) && npx http-server . -p 5173 -a 0.0.0.0"
+    ports:
+      - "5173:5173"
+    environment:
+      - NODE_ENV=development
