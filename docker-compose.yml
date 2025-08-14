@@ -6,7 +6,7 @@ services:
     volumes:
       - ./frontend:/usr/src/app
       - /usr/src/app/node_modules
-    command: sh -lc "npm install && (npm run dev &) && npx http-server . -p 5173 -a 0.0.0.0"
+    command: sh -lc "npm install && (npm run dev &) && npx http-server -c-1 . -p 5173 -a 0.0.0.0"
     ports:
       - "5173:5173"
     environment:

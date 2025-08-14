@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+@font-face {
+  font-family: 'Atari';
+  src: url('/public/fonts/EightBit_Atari-Academy.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
