@@ -1,12 +1,12 @@
-import { Home, HomeAfterRender } from './pages/home.js';
+import { Home, HomeAfterRender } from "./pages/home.js";
+import { Login, LoginAfterRender } from "./pages/login.js";
+import { Router } from "./router.js";
+import type { Page } from "./router.js";
+import "./components/Navbar.js";
 
-console.log("Hello Vanilla TS + Tailwind !"); // toujours là si tu veux
+const routes: Record<string, Page> = {
+  "/": { render: Home, afterRender: HomeAfterRender },
+  "/login": { render: Login, afterRender: LoginAfterRender },
+};
 
-const app = document.getElementById('app');
-if (app) {
-  app.innerHTML = Home();
-  HomeAfterRender();
-} else {
-  console.error("No #app element found");
-}
-
+new Router(routes);

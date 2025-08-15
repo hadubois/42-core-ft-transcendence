@@ -2,11 +2,69 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ft_transcendence</title>
-    <link href="dist/style.css" rel="stylesheet">
+    <link href="dist/style.css" rel="stylesheet" />
   </head>
-  <body class="bg-[#e5a938] flex items-center justify-center h-screen">
+  <body class="bg-[#e5a938] min-h-screen">
+    <div id="navbar" class="fixed top-16 left-20 z-50">
+      <button id="menu-btn" class="text-gray-700 rounded-xl text-4xl">≡</button>
+      <div
+        id="side-menu"
+        class="fixed top-0 left-0 h-full w-48 bg-gray-800 text-yellow-400 p-4 hidden"
+      >
+        <button id="close-btn" class="text-yellow-400 rounded-xl text-3xl">
+          ✕
+        </button>
+        <nav class="flex flex-col gap-2">
+          <a href="/#" class="hover:text-white" style="font-family: 'Atari'"
+            >Home</a
+          >
+          <a
+            href="/profile.html"
+            class="hover:text-white"
+            style="font-family: 'Atari'"
+            >Profile</a
+          >
+          <a
+            href="/friends.html"
+            class="hover:text-white"
+            style="font-family: 'Atari'"
+            >Friends</a
+          >
+          <a
+            href="/game.html"
+            class="hover:text-white"
+            style="font-family: 'Atari'"
+            >Game</a
+          >
+          <a
+            href="/tournament.html"
+            class="hover:text-white"
+            style="font-family: 'Atari'"
+            >Tournament</a
+          >
+          <a
+            href="/history.html"
+            class="hover:text-white"
+            style="font-family: 'Atari'"
+            >History</a
+          >
+          <a
+            href="/settings.html"
+            class="hover:text-white"
+            style="font-family: 'Atari'"
+            >Settings</a
+          >
+          <a
+            href="/logout"
+            class="hover:text-white"
+            style="font-family: 'Atari'"
+            >Logout</a
+          >
+        </nav>
+      </div>
+    </div>
     <div id="app"></div>
     <script type="module" src="dist/main.js"></script>
   </body>
