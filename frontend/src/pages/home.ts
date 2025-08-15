@@ -19,8 +19,8 @@ export function Home(): string {
 	  		Discover our features and enjour your experience!
 	  	</p>
 		<a href="#/login" data-link
-   		   class="bg-[#25a014] rounded-xl p-2 text-[#e3dcd4] font-semibold shadow-gray-700 shadow-md w-40 text-center">
-			Log in
+   		   class="bg-blue-600 rounded-xl p-2 text-white font-semibold shadow-gray-700 shadow-md w-52 text-center">
+			Connect with google
 		</a>
 	  </div>
 	  <img src="/public/logo/logo.png" alt="Logo" class="h-20 w-auto">
