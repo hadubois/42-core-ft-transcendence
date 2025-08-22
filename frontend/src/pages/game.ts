@@ -12,7 +12,6 @@ export function Game(): string {
     ${PaddleDOM("paddle1", "left")}
     ${PaddleDOM("paddle2", "right")}
 	
-	<img src="/public/logo/logo.png" alt="Logo" class="h-20 w-auto">
 	</div>
   </div>`;
 }

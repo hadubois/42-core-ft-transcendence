@@ -28,9 +28,11 @@ export function Friends(): string {
         New friend
       </button>
       
-      <!-- Logo -->
-      <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
-    </div>
+	  <a href="/" aria-label="home">
+      	<img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
+	  </a>
+	
+	</div>
   </div>`;
 }
 
