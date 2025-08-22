@@ -3,61 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ft_transcendence</title>
+    <title>Ft_transcendence</title>
     <link href="dist/style.css" rel="stylesheet" />
+<!-- Favicon classique -->
+  	<link rel="icon" type="image/png" sizes="32x32" href="/public/favicon_io/favicon-32x32.png">
+  	<link rel="icon" type="image/png" sizes="16x16" href="/public/favicon_io/favicon-16x16.png">
+  	<link rel="shortcut icon" href="/public/favicon_io/favicon.ico">
+<!-- Pour Apple (iOS) -->
+  	<link rel="apple-touch-icon" sizes="180x180" href="/public/favicon_io/apple-touch-icon.png">
+<!-- Pour Android/Chrome -->
+  	<link rel="icon" type="image/png" sizes="192x192" href="/public/favicon_io/android-chrome-192x192.png">
+  	<link rel="icon" type="image/png" sizes="512x512" href="/public/favicon_io/android-chrome-512x512.png">
+
   </head>
   <body class="bg-[#e5a938] min-h-screen">
-    <div id="navbar" class="fixed top-16 left-20 z-50">
-      <button id="menu-btn" class="text-gray-700 rounded-xl text-4xl">≡</button>
-      <div
-        id="side-menu"
-        class="fixed top-0 left-0 h-full w-48 bg-gray-800 text-yellow-400 p-4 hidden"
-      >
-        <button id="close-btn" class="text-yellow-400 rounded-xl text-3xl">
-          ✕
-        </button>
-        <nav class="flex flex-col gap-2">
-          <a href="#" data-link class="hover:text-white" style="font-family: 'Atari'"
-            >Home</a
-          >
-          <a
-            href="#/profile" data-link
-            class="hover:text-white"
-            style="font-family: 'Atari'"
-            >Profile</a
-          >
-          <a
-            href="#/friends"
-            class="hover:text-white"
-            style="font-family: 'Atari'"
-            >Friends</a
-          >
-          <a
-            href="/game.html"
-            class="hover:text-white"
-            style="font-family: 'Atari'"
-            >Game</a
-          >
-          <a
-            href="/tournament.html"
-            class="hover:text-white"
-            style="font-family: 'Atari'"
-            >Tournament</a
-          >
-          <a
-            href="/history.html"
-            class="hover:text-white"
-            style="font-family: 'Atari'"
-            >History</a
-          >
-          <a
-            href="/logout"
-            class="hover:text-white"
-            style="font-family: 'Atari'"
-            >Logout</a
-          >
-        </nav>
-      </div>
+	<div id="navbar" class="fixed top-16 left-20 z-50">
+	  <button id="menu-btn" class="text-gray-700 text-4xl">≡</button>
+	  <button id="close-btn" class="text-yellow-400 text-3xl hidden">✕</button>
+	</div>
+	<div
+	  id="side-menu"
+	  class="fixed top-0 left-0 h-full w-48 bg-gray-800 text-yellow-400 p-4 hidden"
+	>
+	  <nav class="flex flex-col gap-2 mt-24">
+	    <a href="#" class="hover:text-white" style="font-family: 'Atari'">Home</a>
+	    <a href="#/profile" class="hover:text-white" style="font-family: 'Atari'">Profile</a>
+	    <a href="#/friends" class="hover:text-white" style="font-family: 'Atari'">Friends</a>
+	    <a href="#/game" class="hover:text-white" style="font-family: 'Atari'">Game</a>
+	    <a href="#/tournament" class="hover:text-white" style="font-family: 'Atari'">Tournament</a>
+	    <a href="#/history" class="hover:text-white" style="font-family: 'Atari'">History</a>
+	    <a href="#/logout" class="hover:text-white" style="font-family: 'Atari'">Logout</a>
+	  </nav>
+	</div>
     </div>
     <div id="app"></div>
     <script type="module" src="dist/main.js"></script>
