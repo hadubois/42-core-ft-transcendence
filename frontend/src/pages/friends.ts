@@ -2,7 +2,7 @@ export function Friends(): string {
   let isLogged: boolean = true;
 
   if (isLogged) {
-  return `
+    return `
   <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
 	<div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 md:shadow-md lg:shadow-md shadow-[#e58638] w-3/4 h-3/4"> 
       
@@ -38,7 +38,7 @@ export function Friends(): string {
 	</div>
   </div>`;
   } else {
-	return `
+    return `
 	    <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
       <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 md:shadow-md lg:shadow-md shadow-[#e58638] w-3/4 h-3/4"> 
 
@@ -65,8 +65,7 @@ export function Friends(): string {
   }
 }
 
-
 export function FriendsAfterRender(): void {
-
   console.log("Friends page loaded");
 }
+

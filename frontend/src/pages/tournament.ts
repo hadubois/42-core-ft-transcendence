@@ -2,7 +2,7 @@ export function Tournament(): string {
   let isLogged: boolean = true;
 
   if (isLogged) {
-  return `
+    return `
   <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
 	<div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 md:shadow-md lg:shadow-md shadow-[#e58638] w-3/4 h-3/4"> 
       
@@ -15,11 +15,6 @@ export function Tournament(): string {
       <div class="flex-1 w-full overflow-y-auto px-4 sm:px-10" style="font-family: 'Atari'">
 	  <p class="text-base sm:text-xl md:text-2xl pb-5">PLAYERS</p>
         <ul class="text-base sm:text-lg md:text-xl space-y-3">
-          <li>There is no player in queue</li> 
-          <li>There is no player in queue</li> 
-          <li>There is no player in queue</li> 
-          <li>There is no player in queue</li> 
-          <li>There is no player in queue</li> 
           <li>There is no player in queue</li> 
         </ul>
       </div>
@@ -39,7 +34,7 @@ export function Tournament(): string {
 	</div>
   </div>`;
   } else {
-	return `
+    return `
 	    <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
       <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 md:shadow-md lg:shadow-md shadow-[#e58638] w-3/4 h-3/4"> 
 
@@ -66,8 +61,6 @@ export function Tournament(): string {
   }
 }
 
-
 export function TournamentAfterRender(): void {
-
   console.log("Tournament page loaded");
 }
