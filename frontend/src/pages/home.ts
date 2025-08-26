@@ -1,13 +1,10 @@
-import { PaddleDOM } from "../components/PaddleDOM.js";
-import { BallDOM } from "../components/BallDOM.js";
-
 export function Home(): string {
-  let isLogged: boolean = false;
+  let isLogged: boolean = true;
 
   if (isLogged) {
     return `
-    <div class="w-screen h-screen flex items-center justify-center bg-[#e5a938]">
-      <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 shadow-md shadow-[#e58638] w-3/4 h-3/4"> 
+    <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
+      <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 md:shadow-md lg:shadow-md shadow-[#e58638] w-3/4 h-3/4"> 
 
         <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
           WELCOME BACK GOOGLE NAME!
@@ -15,16 +12,16 @@ export function Home(): string {
         
         <div class="flex flex-col gap-4 items-center justify-center h-full w-full">
           <a href="#/game" data-link
-            class="rounded-xl p-2 text-[#e5a938] font-semibold shadow-gray-700 shadow-md w-52 text-center" style="font-family: 'Atari'">
-            -PLAY GAME-
+            class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold shadow-gray-700 shadow-md w-52 text-center rounded-full" style="font-family: 'Atari'">
+            PLAY GAME
           </a>
           <a href="#/profile" data-link
-            class="rounded-xl p-2 text-[#e5a938] font-semibold shadow-gray-700 shadow-md w-52 text-center" style="font-family: 'Atari'">
-            -PROFILE-
+            class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold shadow-gray-700 shadow-md w-52 text-center rounded-full" style="font-family: 'Atari'">
+            PROFILE
           </a>
           <a href="#/logout" data-link
-            class="rounded-xl p-2 text-[#e5a938] font-semibold shadow-gray-700 shadow-md w-52 text-center" style="font-family: 'Atari'">
-            -LOGOUT-
+            class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold shadow-gray-700 shadow-md w-52 text-center rounded-full" style="font-family: 'Atari'">
+            LOGOUT	
           </a>
         </div>
 
@@ -36,8 +33,8 @@ export function Home(): string {
     </div>`;
   } else {
     return `
-    <div class="w-screen h-screen flex items-center justify-center bg-[#e5a938]">
-      <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 shadow-md shadow-[#e58638] w-3/4 h-3/4"> 
+    <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
+      <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 md:shadow-md lg:shadow-md shadow-[#e58638] w-3/4 h-3/4"> 
 
         <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
           WELCOME TO FT_TRANSCENDANCE
@@ -67,12 +64,6 @@ export function Home(): string {
 
 
 export function HomeAfterRender(): void {
-    // const left = document.getElementById("paddle-left");
-    // const right = document.getElementById("paddle-right");
-    // const ball = document.getElementById("ball");
 
-    // if (left) left.innerHTML = PaddleDOM();
-    // if (right) right.innerHTML = PaddleDOM();
-    // if (ball) ball.innerHTML = BallDOM();
   console.log("Home page loaded");
 }

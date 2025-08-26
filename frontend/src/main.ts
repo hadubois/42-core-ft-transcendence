@@ -4,6 +4,7 @@ import { Profile, ProfileAfterRender } from "./pages/profile.js";
 import { Friends, FriendsAfterRender } from "./pages/friends.js";
 import { History, HistoryAfterRender } from "./pages/history.js";
 import { Game, GameAfterRender } from "./pages/game.js";
+import { Tournament, TournamentAfterRender } from "./pages/tournament.js";
 import { Router } from "./router.js";
 import type { Page } from "./router.js";
 import "./components/Navbar.js";
@@ -15,6 +16,7 @@ const routes: Record<string, Page> = {
   "/friends": { render: Friends, afterRender: FriendsAfterRender },
   "/history": { render: History, afterRender: HistoryAfterRender },
   "/game": { render: Game, afterRender: GameAfterRender },
+  "/tournament": { render: Tournament, afterRender: TournamentAfterRender },
 };
 
 new Router(routes);
