@@ -1,3 +1,5 @@
+-- tables users + sessions
+
 CREATE TABLE users (
 	id INTEGER PRIMARY KEY AUTOINCREMENT ,
 	provider TEXT NOT NULL ,

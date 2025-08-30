@@ -1,0 +1,15 @@
+ {
+  "compilerOptions": {
+    "target": "ES2020",                // Version JS émise (caractéristiques modernes supportées par Node 20)
+    "module": "CommonJS",              // Format de modules pour Node (require/module.exports)
+    "moduleResolution": "Node",        // Résolution des imports façon Node
+    "outDir": "dist",                  // Dossier de sortie JS
+    "rootDir": "src",                  // Dossier sources TS
+    "strict": true,                    // Vérifications de types strictes (meilleure qualité)
+    "esModuleInterop": true,           // Facilite import des libs CommonJS avec import default
+    "resolveJsonModule": true,         // Autorise import de .json
+    "forceConsistentCasingInFileNames": true, // Sensible à la casse (évite bugs Linux/Windows)
+    "skipLibCheck": true               // +rapidité: ne re-tape pas toutes les d.ts de dépendances
+  },
+  "include": ["src"]
+}

@@ -1,2 +1,5 @@
 .env
 /frontend/dist/
+.vscode
+/backend/dist/
+/backend/node_modules/

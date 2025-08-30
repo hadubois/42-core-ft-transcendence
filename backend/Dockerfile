@@ -1,20 +1,28 @@
-FROM node:22-alpine
+FROM node:20-alpine
 
 WORKDIR /app
 
+RUN apk add --no-cache openssl sqlite python3 make g++ && \
+	addgroup -S db && adduser -S db -G db -u 1000 && \
+	mkdir -p /app/data /app/certs && chown -R db:db /app 
 
-RUN npm init -y \
-	nmp i better-sqlite3 dotenv \
-	nmp i -D typescrept @types/better-sqlite3 ts-node \
-	npx tsc --init
+COPY package*.json	./
+RUN	npm ci
 
-RUN addgroup -S db && adduser -S sb -G db -u 1000 \
-	mkdir -p data
+COPY tsconfig.json	./
+COPY src 			./src
 
-COPY  package.json ./
-RUN npm ci --omit=dev
 
-RUN chown -R db:db /app
+RUN	npm run build \
+	&& npm prune --omit=dev \
+	&& rm -rf src \
+	&& npm cache clean --force
 
+COPY entrypoint.sh 	./entrypoint.sh
+RUN chmod +x entrypoint.sh && chown db:db ./entrypoint.sh
+
+USER db
+
+ENTRYPOINT [ "/app/entrypoint.sh" ]
 
 CMD ["node", "dist/server.js"]
