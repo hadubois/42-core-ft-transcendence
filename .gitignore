@@ -2,4 +2,5 @@
 /frontend/dist/
 .vscode
 /backend/dist/
+/backend/dev.sqlite
 /backend/node_modules/

@@ -11,3 +11,28 @@ services:
       - "5173:5173"
     environment:
       - NODE_ENV=development
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./.env
+    volumes:
+      - backend_data:/app/data
+      - backend_certs:/app/certs
+    restart: always
+    ports:
+      - "443:443"
+    networks:
+      - Transcendence
+  
+
+volumes:
+  backend_data:
+
+  backend_certs:
+
+networks:
+  Transcendence:
+    driver: bridge 

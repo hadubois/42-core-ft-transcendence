@@ -25,4 +25,4 @@ USER db
 
 ENTRYPOINT [ "/app/entrypoint.sh" ]
 
-CMD ["node", "dist/server.js"]
+# CMD [ "node", "dist/server.js" ]
