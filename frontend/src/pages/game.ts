@@ -1,4 +1,3 @@
-import { PaddleDOM } from "../components/PaddleDOM.js";
 import { MiddleLine } from "../components/MiddleLine.js";
 import { NotLogged } from "../components/NotLogged.js";
 
@@ -6,21 +5,19 @@ export function Game(): string {
   let isLogged: boolean = true;
 
   const loggedContent: string = `
-  		<div class="grid grid-cols-2 w-3/4 absolute text-center">
-		  <p style="font-family: 'Pong-score'" class="text-6xl  text-white">0</p>
-		  <p style="font-family: 'Pong-score'" class="text-6xl text-white">0</p>
-		</div>
+    <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>
 
-    ${PaddleDOM("paddle1", "left")}
-    ${PaddleDOM("paddle2", "right")}
+	<div class="grid grid-cols-2 w-3/4 absolute text-center">
+		<p style="font-family: 'Pong-score'" class="text-6xl  text-white m-6">0</p>
+		<p style="font-family: 'Pong-score'" class="text-6xl text-white m-6">0</p>
+	</div>
 
 	${MiddleLine()}
-	
   `;
 
   return `
   <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
-    <div id="game-screen" class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 md:shadow-md lg:shadow-md relative shadow-[#e58638] w-3/4 h-3/4"> 
+    <div id="game-screen" class="flex flex-col items-center  rounded-2xl text-[#e5a938] bg-gray-700 md:shadow-md lg:shadow-md relative shadow-[#e58638] w-3/4 h-3/4"> 
 
     ${
       isLogged
@@ -34,31 +31,32 @@ export function Game(): string {
 }
 
 export function GameAfterRender(): void {
-// GAME SCREEN SIZE FOR BACK
-  const gameScreen = document.getElementById("game-screen") as HTMLDivElement;
-  if (gameScreen) {
-	const dimensions = gameScreen.getBoundingClientRect();
-  	console.log("Dimensions à envoyer au backend :", dimensions);
+  const canvas = document.getElementById("gameCanvas") as HTMLCanvasElement;
+  if (!canvas)
+	return;
+  const ctx = canvas.getContext("2d");
+  	if (!ctx)
+	  return;
+
+  const dimensions = canvas.getBoundingClientRect();
+  canvas.width = dimensions.width;
+  canvas.height = dimensions.height;
+
+  const paddleWidth = 20, paddleHeight = 100;
+  let paddle1Y = canvas.height / 2 - paddleHeight / 2;
+  let paddle2Y = canvas.height / 2 - paddleHeight / 2;
+
+  const draw = () => {
+	ctx.clearRect(0, 0, canvas.width, canvas.height);
+	ctx.fillStyle = 'white';
+	ctx.fillRect(0, paddle1Y, paddleWidth, paddleHeight);
+	ctx.fillRect(canvas.width - paddleWidth, paddle2Y, paddleWidth, paddleHeight);
   }
 
-// PADDLE MANAGEMENT
-  const paddle1 = document.getElementById("paddle1") as HTMLDivElement;
-  const paddle2 = document.getElementById("paddle2") as HTMLDivElement;
-
-  let paddle1Y = window.innerHeight / 2 - 80;
-  let paddle2Y = window.innerHeight / 2 - 80;
-
-  const updatePaddles = () => {
-    paddle1.style.top = `${paddle1Y}px`;
-    paddle2.style.top = `${paddle2Y}px`;
-  };
-
   const keyPressed = new Set();
-
   document.addEventListener("keydown", (e) => {
     keyPressed.add(e.key);
   });
-
   document.addEventListener("keyup", (e) => {
     keyPressed.delete(e.key);
   });
@@ -69,7 +67,10 @@ export function GameAfterRender(): void {
     if (keyPressed.has("w")) paddle1Y -= 5;
     if (keyPressed.has("s")) paddle1Y += 5;
 
-    updatePaddles();
+    paddle1Y = Math.max(0, Math.min(paddle1Y, canvas.height - paddleHeight));
+    paddle2Y = Math.max(0, Math.min(paddle2Y, canvas.height - paddleHeight));
+
+	draw();
     requestAnimationFrame(update);
   };
 
