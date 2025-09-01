@@ -1,4 +1,4 @@
-FROM node:18-alpine AS build
+FROM node:22-alpine AS build
 RUN apt-get update && apt-get install apt-file -y && apt-file update
 
 WORKDIR /usr/src/app

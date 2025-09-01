@@ -22,10 +22,10 @@ services:
       - backend_data:/app/data
       - backend_certs:/app/certs
     restart: always
-    ports:
-      - "443:443"
-    networks:
-      - Transcendence
+    # ports:
+    #   - "443:443"
+    # networks:
+    #   - Transcendence
   
 
 volumes:
@@ -33,6 +33,6 @@ volumes:
 
   backend_certs:
 
-networks:
-  Transcendence:
-    driver: bridge 
+# networks:
+#   Transcendence:
+#     driver: bridge

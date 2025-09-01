@@ -39,6 +39,7 @@ else
 	exit 1
 fi 
 
+
 if [ "$#" -gt 0 ]; then
 	exec "$@"
 fi

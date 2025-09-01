@@ -1,11 +1,28 @@
+COMPOSE_FILE = ./docker-compose.yml
+COMPOSE      = docker compose -f $(COMPOSE_FILE)
+
+all: up
+
 up:
-	docker-compose up --build -d
+	$(COMPOSE) up -d --build
 
 down:
-	docker-compose down
+	$(COMPOSE) down
+
+restart:
+	$(COMPOSE) down
+	$(COMPOSE) up -d --build
 
 logs:
-	docker-compose logs -f
+	$(COMPOSE) logs -f
+
+ps:
+	$(COMPOSE) ps
 
 clean:
-	docker-compose down -v --rmi all
+	$(COMPOSE) down --remove-orphans
+
+fclean: clean
+	docker system prune -af 
+
+re: fclean all
