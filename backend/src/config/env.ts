@@ -1,0 +1,1 @@
+// lecture/validation des variables d’env (.env)
