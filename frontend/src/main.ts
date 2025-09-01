@@ -18,10 +18,7 @@ const routes: Record<string, Page> = {
   "/history": { render: History, afterRender: HistoryAfterRender },
   "/game": { render: Game, afterRender: GameAfterRender },
   "/tournament": { render: Tournament, afterRender: TournamentAfterRender },
-  "/otherProfile": {
-    render: otherProfile,
-    afterRender: otherProfileAfterRender,
-  },
+  "/otherProfile": { render: otherProfile, afterRender: otherProfileAfterRender },
 };
 
 new Router(routes);
