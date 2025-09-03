@@ -1,0 +1,10 @@
+body {
+    text-align: center;
+    background-color: orange
+}
+
+#gameCanvas {
+    background-color: darkslategrey;
+    border-top: 5px dashed white;
+    border-bottom: 5px dashed white;
+}
