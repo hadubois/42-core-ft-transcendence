@@ -1,18 +1,13 @@
-import { MiddleLine } from "../components/MiddleLine.js";
 import { NotLogged } from "../components/NotLogged.js";
+import { config } from "../components/gameConfig.js";
+import { GameRenderer } from "../components/gameRenderer.js";
+import { state, ball, paddle1, paddle2, updateState } from "../components/gameLogic.js";
 
 export function Game(): string {
   let isLogged: boolean = true;
 
   const loggedContent: string = `
     <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>
-
-	<div class="grid grid-cols-2 w-3/4 absolute text-center">
-		<p style="font-family: 'Pong-score'" class="text-6xl  text-white m-6">0</p>
-		<p style="font-family: 'Pong-score'" class="text-6xl text-white m-6">0</p>
-	</div>
-
-	${MiddleLine()}
   `;
 
   return `
@@ -32,28 +27,12 @@ export function Game(): string {
 
 export function GameAfterRender(): void {
   const canvas = document.getElementById("gameCanvas") as HTMLCanvasElement;
-  if (!canvas)
-	return;
-  const ctx = canvas.getContext("2d");
-  	if (!ctx)
+  if (!canvas) {
+  	  console.error("Canvas not found")
 	  return;
-
-  const dimensions = canvas.getBoundingClientRect();
-  canvas.width = dimensions.width;
-  canvas.height = dimensions.height;
-
-  const paddleWidth = 20, paddleHeight = 100;
-  let paddle1Y = canvas.height / 2 - paddleHeight / 2;
-  let paddle2Y = canvas.height / 2 - paddleHeight / 2;
-
-  const draw = () => {
-	ctx.clearRect(0, 0, canvas.width, canvas.height);
-	ctx.fillStyle = 'white';
-	ctx.fillRect(0, paddle1Y, paddleWidth, paddleHeight);
-	ctx.fillRect(canvas.width - paddleWidth, paddle2Y, paddleWidth, paddleHeight);
   }
 
-  const keyPressed = new Set();
+  const keyPressed = new Set<String>();
   document.addEventListener("keydown", (e) => {
     keyPressed.add(e.key);
   });
@@ -61,19 +40,54 @@ export function GameAfterRender(): void {
     keyPressed.delete(e.key);
   });
 
-  const update = () => {
-    if (keyPressed.has("ArrowUp")) paddle2Y -= 5;
-    if (keyPressed.has("ArrowDown")) paddle2Y += 5;
-    if (keyPressed.has("w")) paddle1Y -= 5;
-    if (keyPressed.has("s")) paddle1Y += 5;
+  const handleInput = () => {
+	paddle1.y = 0;
+	paddle2.y = 0;
 
-    paddle1Y = Math.max(0, Math.min(paddle1Y, canvas.height - paddleHeight));
-    paddle2Y = Math.max(0, Math.min(paddle2Y, canvas.height - paddleHeight));
-
-	draw();
-    requestAnimationFrame(update);
+	// Catch bien l'input mais le remet a 0 instant, il bouge puis reprend sa position initiale
+    if (keyPressed.has("ArrowUp")) paddle2.y -= 5;
+    if (keyPressed.has("ArrowDown")) paddle2.y += 5;
+    if (keyPressed.has("w")) paddle1.y -= 5;
+    if (keyPressed.has("s")) paddle1.y += 5;
   };
 
-  update();
+  const renderer = new GameRenderer(canvas);
+
+ const resizeCanvas = () => {
+  const dpr = window.devicePixelRatio || 1;
+  const dimensions = canvas.getBoundingClientRect();
+  const newWidth = Math.round(dimensions.width * dpr);
+  const newHeight = Math.round(dimensions.height * dpr);
+  if (canvas.width !== newWidth || canvas.height !== newHeight) {
+	canvas.width = newWidth;
+	canvas.height = newHeight;
+	config.canvasWidth = dimensions.width;
+	config.canvasHeight = dimensions.height;
+
+	const ctx = canvas.getContext("2d");
+  	if (ctx) {
+		ctx.scale(dpr,dpr);
+	}
+
+    console.log('Canvas resized:', config.canvasWidth, config.canvasHeight);
+  }
+  
+  function gameLoop () : void {
+	handleInput();
+  	updateState(state, paddle1, paddle2, ball, config);
+  	renderer.draw(state, paddle1, paddle2, ball);
+
+  	requestAnimationFrame(gameLoop);
+  }
+
+  gameLoop();
+  };
+
+  const resizeObserver = new ResizeObserver(() => {
+  resizeCanvas();
+});
+
+  resizeObserver.observe(canvas);
+  resizeCanvas();
   console.log("Game page loaded");
 }
