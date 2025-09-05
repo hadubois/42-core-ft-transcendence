@@ -5,7 +5,7 @@ export const state: GameState = {
   score1: 0,
   score2: 0,
   winner: "",
-  gameOver: false,
+  gameOver: true,
   keys: new Set(),
 };
 
@@ -34,13 +34,21 @@ export const ball: GameObject = {
     velocityY: config.ballVelocityY,
 };
 
-export function resetGame() : void {
+export function resetGame(state: GameState, p1: GameObject, p2: GameObject, b: GameObject, config: GameConfig) : void {
     state.score1 = 0;
     state.score2 = 0;
+	state.gameOver = false;
+    state.winner = "";
+  
+	p1.y = config.canvasHeight / 2 - p1.height / 2;
+    p1.velocityY = 0;
+    p2.y = config.canvasHeight / 2 - p2.height / 2;
+    p2.velocityY = 0;
+
     ball.x = config.canvasWidth / 2;
     ball.y = config.canvasHeight / 2;
-    state.winner = "";
-    // ajouter changement direction lancement balle
+	b.velocityX = Math.random() > 0.5 ? config.ballVelocityX : -config.ballVelocityX;
+	b.velocityY = Math.random() > 0.5 ? config.ballVelocityY : -config.ballVelocityY;
 }
 
 // gameLogic.js
@@ -91,23 +99,11 @@ function handleCollision(ball : GameObject, paddle: GameObject) {
 export function updateState(state : GameState, p1:GameObject, p2:GameObject, b:GameObject, config:GameConfig) {
     if (state.gameOver) return;
 
-    // gestion raquette
-    if (state.keys.has("w")) p1.velocityY = -1 * config.paddleVelocityY;
-    else if (state.keys.has("s")) p1.velocityY = config.paddleVelocityY;
-    else {
-        p1.velocityY = 0;
-    }
-    if (state.keys.has("ArrowUp")) p2.velocityY = -1 * config.paddleVelocityY;
-    else if (state.keys.has("ArrowDown")) p2.velocityY = config.paddleVelocityY;
-    else {
-        p2.velocityY = 0;
-    }
-
-    let newPosition = p1.y + p1.velocityY;
+    let newPosition = p1.y + p1.velocityY!;
     if (!outOfBounds(newPosition)) {
         p1.y = newPosition;
     }
-    newPosition = p2.y + p2.velocityY;
+    newPosition = p2.y + p2.velocityY!;
     if (!outOfBounds(newPosition)) {
         p2.y = newPosition;
     }

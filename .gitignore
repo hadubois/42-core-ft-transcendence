@@ -4,4 +4,4 @@
 /backend/dist/
 /backend/dev.sqlite
 /backend/node_modules/
-frontLogic.js
+/frontend/node_modules

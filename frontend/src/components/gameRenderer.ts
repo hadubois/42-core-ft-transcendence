@@ -48,17 +48,13 @@ export class GameRenderer {
   private drawEndScreen(state: GameState) : void {
     this.context.fillStyle = "#e5a938";
     if (state.winner) {
-      console.log(state.winner);
-      this.context.fillText(
-		`${username ? username + " wins" : "player " + state.winner + " wins"}`,
-        this.canvas.width * 1/3,
-        this.canvas.height * 1/3
-      )
+      console.log(state.winner + " wins");
+    //   this.context.fillText(
+	// 	`${username ? username + " wins" : "player " + state.winner + " wins"}`,
+    //     this.canvas.width * 1/3,
+    //     this.canvas.height * 1/3
+    //   )
     }
-    this.context.fillText("press space to start",
-      this.canvas.width * 1/5,
-      this.canvas.height / 2
-    );
 	this.context.textAlign = "center";
   }
 }

@@ -3,10 +3,10 @@ export const config = {
   canvasHeight: 300,
   toWin: 3,
 
-  paddleMargin: 6,
+  paddleMargin: 15,
   paddleVelocityY: 3,
-  get paddleHeight() { return this.canvasHeight / 10; },
-  get paddleWidth() { return this.paddleHeight / 10; },
+  get paddleHeight() { return this.canvasHeight / 4; },
+  get paddleWidth() { return this.paddleHeight / 5; },
 
   ballVelocityX: 2,
   ballVelocityY: 2,
