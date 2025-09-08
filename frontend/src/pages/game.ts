@@ -8,7 +8,7 @@ export function Game(): string {
 
   const loggedContent: string = `
 	<div class="relative w-full h-full">
-  	  <div class="absolute top-0 left-0 grid grid-cols-2 w-full px-4 py-2 text-white text-6xl font-bold z-10" style="font-family: 'Pong-Score'">
+  	  <div class="absolute top-0 left-0 grid grid-cols-2 w-full px-4 py-6 text-white text-6xl font-bold z-10" style="font-family: 'Pong-Score'">
     	<div class="flex justify-center items-center">
       	  <span id="score1">0</span>
     	</div>
@@ -26,7 +26,7 @@ export function Game(): string {
 
   return `
   <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
-    <div id="game-screen" class="flex flex-col items-center  rounded-2xl text-[#e5a938] bg-gray-700 md:shadow-md lg:shadow-md relative shadow-[#e58638] w-3/4 h-3/4"> 
+    <div id="game-screen" class="flex flex-col items-center  rounded-2xl text-[#e5a938] bg-gray-700 relative w-3/4 h-3/4"> 
 
     ${
       isLogged
@@ -91,25 +91,15 @@ export function GameAfterRender(): void {
 
   const renderer = new GameRenderer(canvas);
 
-//  const resizeCanvas = () => {
-//   const dpr = window.devicePixelRatio || 1;
-//   const dimensions = canvas.getBoundingClientRect();
-//   const newWidth = Math.round(dimensions.width * dpr);
-//   const newHeight = Math.round(dimensions.height * dpr);
-//   if (canvas.width !== newWidth || canvas.height !== newHeight) {
-// 	canvas.width = newWidth;
-// 	canvas.height = newHeight;
-// 	config.canvasWidth = newWidth;
-// 	config.canvasHeight = newHeight;
+  const handleReload = () => {
+	if (!state.gameOver) {
+		event?.preventDefault();
+	}
+	// event?.returnValue = '';
+  }
 
-// 	const ctx = canvas.getContext("2d");
-//   	if (ctx) {
-// 		ctx.scale(dpr,dpr);
-// 	}
+    window.addEventListener("beforeunload", handleReload);
 
-//     console.log('Canvas resized:', config.canvasWidth, config.canvasHeight);
-//   }
-  
   const resizeCanvas = () => {
   const dpr = window.devicePixelRatio || 1;
   const dimensions = canvas.getBoundingClientRect();

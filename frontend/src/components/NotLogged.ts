@@ -5,7 +5,7 @@ export function NotLogged(): string {
         Please login to access this page!
       </p>
       <a href="https://developers.google.com/identity/protocols/oauth2?hl=fr" 
-        class="bg-blue-600 rounded-xl p-2 text-white font-semibold shadow-gray-700 shadow-md w-52 text-center">
+        class="bg-blue-600 rounded-xl p-2 text-white font-semibold w-52 text-center">
         Connect with Google
       </a>
     </div>

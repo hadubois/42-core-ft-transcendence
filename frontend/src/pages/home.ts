@@ -7,15 +7,15 @@ export function Home(): string {
   </h1>
   <div class="flex flex-col gap-4 items-center justify-center h-full w-full">
     <a href="#/game" data-link
-      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold shadow-gray-700 shadow-md w-52 text-center rounded-full" style="font-family: 'Atari'">
+      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-52 text-center rounded-full" style="font-family: 'Atari'">
       PLAY GAME
     </a>
     <a href="#/profile" data-link
-      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold shadow-gray-700 shadow-md w-52 text-center rounded-full" style="font-family: 'Atari'">
+      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-52 text-center rounded-full" style="font-family: 'Atari'">
       PROFILE
     </a>
     <a href="#/logout" data-link
-      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold shadow-gray-700 shadow-md w-52 text-center rounded-full" style="font-family: 'Atari'">
+      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-52 text-center rounded-full" style="font-family: 'Atari'">
       LOGOUT	
     </a>
   </div>`;
@@ -34,14 +34,14 @@ export function Home(): string {
       Discover our features and enjoy your experience!
     </p>
     <a href="https://developers.google.com/identity/protocols/oauth2?hl=fr" 
-      class="bg-blue-600 rounded-xl p-2 text-white font-semibold shadow-gray-700 shadow-md w-52 text-center">
+      class="bg-blue-600 rounded-xl p-2 text-white font-semibold w-52 text-center">
       Connect with Google
     </a>
   </div>`;
 
   return `
       <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938]">
-      <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 shadow-md shadow-[#e58638] w-3/4 h-3/4"> 
+      <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
 
         ${isLogged ? loggedContent : guestContent}
 

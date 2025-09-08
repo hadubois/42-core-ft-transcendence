@@ -1,3 +1,4 @@
+import { paddle1 } from "./gameLogic.js";
 import { type GameState, type GameObject } from "./types.js";
 
 let username = "";
@@ -40,9 +41,14 @@ export class GameRenderer {
 //   }
 
   private _drawMidline() {
-    for (let i = 10; i < this.canvas.height; i += 26) {
-      this.context.fillRect(this.canvas.width / 2 - 1, i, 5, 5);
-    }
+    const dashWidth = paddle1.width * 0.8;
+    const dashHeight = paddle1.height * 0.8;
+    const gap = 20;
+  
+    const x = this.canvas.width / 2 - dashWidth / 2;
+	for (let y = 10; y < this.canvas.height; y += dashHeight + gap) {
+    	this.context.fillRect(x, y, dashWidth, dashHeight);
+ 	}	
   }
 
   private drawEndScreen(state: GameState) : void {
