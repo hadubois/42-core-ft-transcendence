@@ -53,8 +53,8 @@ export function resetGame(state: GameState, p1: GameObject, p2: GameObject, b: G
 
 // gameLogic.js
 
-export function outOfBounds(y : number) {
-    return y < 0 || y > config.canvasHeight - config.paddleHeight;
+export function outOfBounds(y : number, paddleHeight: number) {
+  return y < 0 || y + paddleHeight > config.canvasHeight;
 };
 
 function detectCollision(a:GameObject, b:GameObject) {
@@ -100,11 +100,11 @@ export function updateState(state : GameState, p1:GameObject, p2:GameObject, b:G
     if (state.gameOver) return;
 
     let newPosition = p1.y + p1.velocityY!;
-    if (!outOfBounds(newPosition)) {
+    if (!outOfBounds(newPosition, p1.height)) {
         p1.y = newPosition;
     }
     newPosition = p2.y + p2.velocityY!;
-    if (!outOfBounds(newPosition)) {
+    if (!outOfBounds(newPosition, p2.height)) {
         p2.y = newPosition;
     }
 
@@ -112,7 +112,7 @@ export function updateState(state : GameState, p1:GameObject, p2:GameObject, b:G
     b.x += b.velocityX!;
     b.y += b.velocityY!;
 
-    if (ball.y < 0 || ball.y + config.ballHeight > config.canvasHeight) {
+    if (ball.y < 0 || ball.y + b.height > config.canvasHeight) {
         ball.velocityY! *= -1;
     }
 

@@ -7,11 +7,22 @@ export function Game(): string {
   let isLogged: boolean = true;
 
   const loggedContent: string = `
-    <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>
-	<div id="overlay" class="absolute inset-0 flex items-center justify-center ${state.gameOver ? "" : "hidden"}">
-	  <h1 class="text-4xl text-[#e5a938]" style="font-family: 'Atari'"></h1>
+	<div class="relative w-full h-full">
+  	  <div class="absolute top-0 left-0 grid grid-cols-2 w-full px-4 py-2 text-white text-6xl font-bold z-10" style="font-family: 'Pong-Score'">
+    	<div class="flex justify-center items-center">
+      	  <span id="score1">0</span>
+    	</div>
+    	<div class="flex justify-center items-center">
+    	  <span id="score2">0</span>
+    	</div>
+      </div>
+
+  	  <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>
+  	  <div id="overlay" class="absolute inset-0 flex items-center justify-center ${state.gameOver ? "" : "hidden"}">
+	    <h1 class="text-4xl text-[#e5a938]" style="font-family: 'Atari'"></h1>
+	  </div>
 	</div>
-  `;
+	`;
 
   return `
   <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
@@ -32,6 +43,8 @@ export function GameAfterRender(): void {
   const canvas = document.getElementById("gameCanvas") as HTMLCanvasElement;
   const overlay = document.getElementById("overlay") as HTMLDivElement;
   const overlayText = overlay?.querySelector("h1");
+  const score1El = document.getElementById("score1") as HTMLSpanElement;
+  const score2El = document.getElementById("score2") as HTMLSpanElement;
 
   if (!canvas) {
   	  console.error("Canvas not found")
@@ -78,24 +91,52 @@ export function GameAfterRender(): void {
 
   const renderer = new GameRenderer(canvas);
 
- const resizeCanvas = () => {
+//  const resizeCanvas = () => {
+//   const dpr = window.devicePixelRatio || 1;
+//   const dimensions = canvas.getBoundingClientRect();
+//   const newWidth = Math.round(dimensions.width * dpr);
+//   const newHeight = Math.round(dimensions.height * dpr);
+//   if (canvas.width !== newWidth || canvas.height !== newHeight) {
+// 	canvas.width = newWidth;
+// 	canvas.height = newHeight;
+// 	config.canvasWidth = newWidth;
+// 	config.canvasHeight = newHeight;
+
+// 	const ctx = canvas.getContext("2d");
+//   	if (ctx) {
+// 		ctx.scale(dpr,dpr);
+// 	}
+
+//     console.log('Canvas resized:', config.canvasWidth, config.canvasHeight);
+//   }
+  
+  const resizeCanvas = () => {
   const dpr = window.devicePixelRatio || 1;
   const dimensions = canvas.getBoundingClientRect();
+
   const newWidth = Math.round(dimensions.width * dpr);
   const newHeight = Math.round(dimensions.height * dpr);
+
   if (canvas.width !== newWidth || canvas.height !== newHeight) {
-	canvas.width = newWidth;
-	canvas.height = newHeight;
-	config.canvasWidth = newWidth;
-	config.canvasHeight = newHeight;
+    canvas.width = newWidth;
+    canvas.height = newHeight;
 
-	const ctx = canvas.getContext("2d");
-  	if (ctx) {
-		ctx.scale(dpr,dpr);
-	}
+    config.canvasWidth = dimensions.width;
+    config.canvasHeight = dimensions.height;
 
-    console.log('Canvas resized:', config.canvasWidth, config.canvasHeight);
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    paddle1.x = config.paddleMargin;
+    paddle1.y = config.canvasHeight / 2 - paddle1.height / 2;
+    paddle2.x = config.canvasWidth - paddle2.width - config.paddleMargin;
+    paddle2.y = config.canvasHeight / 2 - paddle2.height / 2;
+
+    console.log("Canvas resized:", config.canvasWidth, config.canvasHeight);
   }
+};
   
   function gameLoop () : void {
 	if (state.gameOver) {
@@ -110,12 +151,13 @@ export function GameAfterRender(): void {
 		hideOverlay();
 	}
 
+	score1El.textContent = String(state.score1);
+	score2El.textContent = String(state.score2);
 	renderer.draw(state, paddle1, paddle2, ball);
   	requestAnimationFrame(gameLoop);
   }
 
   gameLoop();
-  };
 
   const resizeObserver = new ResizeObserver(() => {
   resizeCanvas();

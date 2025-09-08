@@ -29,15 +29,15 @@ export class GameRenderer {
     this.context.fillRect(p1.x, p1.y, p1.width, p1.height);
     this.context.fillRect(p2.x, p2.y, p2.width, p2.height);
     this.context.fillRect(b.x, b.y, b.width, b.height);
-    this._drawScore(state.score1, state.score2);
+    // this._drawScore(state.score1, state.score2);
     this._drawMidline();
   }
 
-  private _drawScore(score1: number, score2: number) : void {
-	this.context.font = "40px PongScore";
-    this.context.fillText(String(score1), (this.canvas.width * 1) / 5, 30);
-    this.context.fillText(String(score2), (this.canvas.width * 4) / 5, 30);
-  }
+//   private _drawScore(score1: number, score2: number) : void {
+// 	   this.context.font = "40px PongScore";
+//     this.context.fillText(String(score1), (this.canvas.width * 1) / 5, 30);
+//     this.context.fillText(String(score2), (this.canvas.width * 4) / 5, 30);
+//   }
 
   private _drawMidline() {
     for (let i = 10; i < this.canvas.height; i += 26) {
