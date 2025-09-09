@@ -1,7 +1,14 @@
 import { NotLogged } from "../components/NotLogged.js";
 import { config } from "../components/gameConfig.js";
 import { GameRenderer } from "../components/gameRenderer.js";
-import { state, ball, paddle1, paddle2, updateState, resetGame } from "../components/gameLogic.js";
+import {
+  state,
+  ball,
+  paddle1,
+  paddle2,
+  updateState,
+  resetGame,
+} from "../components/gameLogic.js";
 
 export function Game(): string {
   let isLogged: boolean = true;
@@ -18,7 +25,9 @@ export function Game(): string {
       </div>
 
   	  <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>
-  	  <div id="overlay" class="absolute inset-0 flex items-center justify-center ${state.gameOver ? "" : "hidden"}">
+  	  <div id="overlay" class="absolute inset-0 flex items-center justify-center ${
+        state.gameOver ? "" : "hidden"
+      }">
 	    <h1 class="text-4xl text-[#e5a938]" style="font-family: 'Atari'"></h1>
 	  </div>
 	</div>
@@ -47,8 +56,8 @@ export function GameAfterRender(): void {
   const score2El = document.getElementById("score2") as HTMLSpanElement;
 
   if (!canvas) {
-  	  console.error("Canvas not found")
-	  return;
+    console.error("Canvas not found");
+    return;
   }
 
   const keyPressed = new Set<String>();
@@ -60,18 +69,18 @@ export function GameAfterRender(): void {
   });
 
   document.addEventListener("keydown", (e) => {
-  if (e.key === " ") {
-    if (state.gameOver) {
-      resetGame(state, paddle1, paddle2, ball, config);
-	  overlay?.classList.add("hidden");
+    if (e.key === " ") {
+      if (state.gameOver) {
+        resetGame(state, paddle1, paddle2, ball, config);
+        overlay?.classList.add("hidden");
+      }
     }
-  }
   });
 
   const handleInput = () => {
     paddle1.velocityY = 0;
     paddle2.velocityY = 0;
-  
+
     if (keyPressed.has("w")) paddle1.velocityY = -config.paddleVelocityY;
     if (keyPressed.has("s")) paddle1.velocityY = config.paddleVelocityY;
     if (keyPressed.has("ArrowUp")) paddle2.velocityY = -config.paddleVelocityY;
@@ -79,79 +88,79 @@ export function GameAfterRender(): void {
   };
 
   const showOverlay = (message: string) => {
-	if (overlay && overlayText) {
+    if (overlay && overlayText) {
       overlayText.textContent = message;
       overlay.classList.remove("hidden");
-    }  
-  }
+    }
+  };
 
   const hideOverlay = () => {
-	overlay?.classList.add("hidden");
-  }
+    overlay?.classList.add("hidden");
+  };
 
   const renderer = new GameRenderer(canvas);
 
   const handleReload = () => {
-	if (!state.gameOver) {
-		event?.preventDefault();
-	}
-	// event?.returnValue = '';
-  }
+    if (!state.gameOver) {
+      event?.preventDefault();
+    }
+    // event?.returnValue = '';
+  };
 
-    window.addEventListener("beforeunload", handleReload);
+  window.addEventListener("beforeunload", handleReload);
 
   const resizeCanvas = () => {
-  const dpr = window.devicePixelRatio || 1;
-  const dimensions = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const dimensions = canvas.getBoundingClientRect();
 
-  const newWidth = Math.round(dimensions.width * dpr);
-  const newHeight = Math.round(dimensions.height * dpr);
+    const newWidth = Math.round(dimensions.width * dpr);
+    const newHeight = Math.round(dimensions.height * dpr);
 
-  if (canvas.width !== newWidth || canvas.height !== newHeight) {
-    canvas.width = newWidth;
-    canvas.height = newHeight;
+    if (canvas.width !== newWidth || canvas.height !== newHeight) {
+      canvas.width = newWidth;
+      canvas.height = newHeight;
 
-    config.canvasWidth = dimensions.width;
-    config.canvasHeight = dimensions.height;
+      config.canvasWidth = dimensions.width;
+      config.canvasHeight = dimensions.height;
 
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      paddle1.x = config.paddleMargin;
+      paddle1.y = config.canvasHeight / 2 - paddle1.height / 2;
+      paddle2.x = config.canvasWidth - paddle2.width - config.paddleMargin;
+      paddle2.y = config.canvasHeight / 2 - paddle2.height / 2;
+      console.log("Canvas width: ", canvas.width);
+      console.log("Canvas resized:", config.canvasWidth, config.canvasHeight);
+    }
+  };
+
+  function gameLoop(): void {
+    if (state.gameOver) {
+      if (state.winner) {
+        showOverlay(`PLAYER ${state.winner.toUpperCase()} WON`);
+      } else {
+        showOverlay("PRESS SPACE TO START");
+      }
+    } else {
+      handleInput();
+      updateState(state, paddle1, paddle2, ball, config);
+      hideOverlay();
     }
 
-    paddle1.x = config.paddleMargin;
-    paddle1.y = config.canvasHeight / 2 - paddle1.height / 2;
-    paddle2.x = config.canvasWidth - paddle2.width - config.paddleMargin;
-    paddle2.y = config.canvasHeight / 2 - paddle2.height / 2;
-
-    console.log("Canvas resized:", config.canvasWidth, config.canvasHeight);
-  }
-};
-  
-  function gameLoop () : void {
-	if (state.gameOver) {
-		if (state.winner) {
-			showOverlay(`PLAYER ${state.winner.toUpperCase()} WON`);
-		} else {
-			showOverlay("PRESS SPACE TO START")
-		}
-	} else {
-		handleInput();
-		updateState(state, paddle1, paddle2, ball, config);
-		hideOverlay();
-	}
-
-	score1El.textContent = String(state.score1);
-	score2El.textContent = String(state.score2);
-	renderer.draw(state, paddle1, paddle2, ball);
-  	requestAnimationFrame(gameLoop);
+    score1El.textContent = String(state.score1);
+    score2El.textContent = String(state.score2);
+    renderer.draw(state, paddle1, paddle2, ball);
+    requestAnimationFrame(gameLoop);
   }
 
   gameLoop();
 
   const resizeObserver = new ResizeObserver(() => {
-  resizeCanvas();
-});
+    resizeCanvas();
+  });
 
   resizeObserver.observe(canvas);
   resizeCanvas();

@@ -9,16 +9,21 @@ export class GameRenderer {
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
-    const ctx = canvas.getContext('2d');
-	if (!ctx) {
-		throw new Error("Impossible to get 2d Context");
-	} else {
-    	this.context = ctx;
-		this.context.font = "30px Atari";
-	}
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Impossible to get 2d Context");
+    } else {
+      this.context = ctx;
+      this.context.font = "30px Atari";
+    }
   }
 
-  public draw(state: GameState, p1: GameObject, p2: GameObject, b: GameObject) : void {
+  public draw(
+    state: GameState,
+    p1: GameObject,
+    p2: GameObject,
+    b: GameObject
+  ): void {
     this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
     if (state.gameOver) {
@@ -34,33 +39,33 @@ export class GameRenderer {
     this._drawMidline();
   }
 
-//   private _drawScore(score1: number, score2: number) : void {
-// 	   this.context.font = "40px PongScore";
-//     this.context.fillText(String(score1), (this.canvas.width * 1) / 5, 30);
-//     this.context.fillText(String(score2), (this.canvas.width * 4) / 5, 30);
-//   }
+  //   private _drawScore(score1: number, score2: number) : void {
+  // 	   this.context.font = "40px PongScore";
+  //     this.context.fillText(String(score1), (this.canvas.width * 1) / 5, 30);
+  //     this.context.fillText(String(score2), (this.canvas.width * 4) / 5, 30);
+  //   }
 
   private _drawMidline() {
     const dashWidth = paddle1.width * 0.8;
     const dashHeight = paddle1.height * 0.8;
     const gap = 20;
-  
+
     const x = this.canvas.width / 2 - dashWidth / 2;
-	for (let y = 10; y < this.canvas.height; y += dashHeight + gap) {
-    	this.context.fillRect(x, y, dashWidth, dashHeight);
- 	}	
+    for (let y = 10; y < this.canvas.height; y += dashHeight + gap) {
+      this.context.fillRect(x, y, dashWidth, dashHeight);
+    }
   }
 
-  private drawEndScreen(state: GameState) : void {
+  private drawEndScreen(state: GameState): void {
     this.context.fillStyle = "#e5a938";
     if (state.winner) {
       console.log(state.winner + " wins");
-    //   this.context.fillText(
-	// 	`${username ? username + " wins" : "player " + state.winner + " wins"}`,
-    //     this.canvas.width * 1/3,
-    //     this.canvas.height * 1/3
-    //   )
+      //   this.context.fillText(
+      // 	`${username ? username + " wins" : "player " + state.winner + " wins"}`,
+      //     this.canvas.width * 1/3,
+      //     this.canvas.height * 1/3
+      //   )
     }
-	this.context.textAlign = "center";
+    this.context.textAlign = "center";
   }
 }
