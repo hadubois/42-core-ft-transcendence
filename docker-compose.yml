@@ -1,5 +1,6 @@
 # =======VERSION DE _DEV=======
 # HOT RELOAD POUR POUVOIR REFRESH
+version: '3.9'
 services:
   frontend:
     image: node:18-alpine
@@ -13,7 +14,15 @@ services:
       - "5173:5173"
     environment:
       - NODE_ENV=development
-
+  backend:
+    container_name: server
+    build: ./backend/server/
+    ports:
+      - 443:443
+    volumes:
+      - ./frontend:/app/public
+    depends_on:
+      - frontend
 
 # =======VERSION DE PROD=======
 # version: "3.9"

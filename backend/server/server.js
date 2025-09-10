@@ -1,23 +1,34 @@
 import fastify from "fastify";
 import fs from "fs";
+import fastifyStatic from "@fastify/static";
+import { fileURLToPath } from "url";
+import { join, dirname } from "path";
+import fastifyWebsocket from "@fastify/websocket"
 
 /* initialisation serveur/plugins */
 const app = fastify({
+  /*
   logger: {
     transport: {
       target: "pino-pretty",
     },
   },
+  */
   https: {
     key: fs.readFileSync("/certs/server.key"),
     cert: fs.readFileSync("/certs/server.crt"),
   },
 });
 
-/* gestion des routes/hooks */
-app.get("/", async (req, reply) => {
-  return { hello: "world" };
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename)
+app.register(fastifyStatic, {
+  root: join(__dirname, "public"),
 });
+
+app.register(fastifyWebsocket);
+
+/* gestion des routes/hooks */
 
 /* lancer/arreter serveur */
 const start = async () => {
