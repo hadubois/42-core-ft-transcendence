@@ -20,6 +20,7 @@ services:
     ports:
       - 443:443
     volumes:
+      #- ./backend/server/public:/app/public # replace down volume by this for HOT RELOAD on ./backend/server/public/ dir#
       - ./frontend:/app/public
     depends_on:
       - frontend
