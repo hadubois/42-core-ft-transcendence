@@ -6,10 +6,21 @@ chatBtn.addEventListener("click", () => {
     const ws = new WebSocket(url);
     ws.onopen = () => {
         console.log("Need to talk to somebody now...");
-        ws.send("hello from client")
+        ws.send(JSON.stringify({type: "chat", name: ""}));
     };
+    ws.onmessage = (msg) => {
+        console.log(msg.data);
+    }
 })
 
 gameBtn.addEventListener("click", () => {
-    console.log("Online game request!");
+    const url = "wss://" + location.host + "/wss";
+    const ws = new WebSocket(url);
+    ws.onopen = () => {
+        console.log("Online game request!");
+        ws.send(JSON.stringify({type: "game", name: ""}));
+    };
+    ws.onmessage = (msg) => {
+        console.log(msg.toString());
+    }
 })

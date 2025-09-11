@@ -30,6 +30,7 @@ async function start() {
     root: join(__dirname, "public"),
   });
 
+  /* ROUTES */
   app.get("/name/:id", (req) => {
     app.log.info(req.params);
   });
