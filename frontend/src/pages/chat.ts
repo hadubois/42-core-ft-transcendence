@@ -9,7 +9,7 @@ export function Chat(): string {
         id="chat_container"
         class="flex-1 bg-gray-500 w-3/4 rounded-t-lg mx-auto p-4
         overflow-y-auto flex flex-col space-y-2 "
-        style="font-family: 'Atari'; height: 400px;">
+        style="font-family: 'Atari';">
       </div>
     <div class="flex mb-3 w-3/4 mx-auto mt-auto">
       <input 

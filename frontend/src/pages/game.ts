@@ -9,6 +9,7 @@ import {
   updateState,
   resetGame,
 } from "../components/gameLogic.js";
+import { MiddleLine } from "../components/MiddleLine.js";
 
 export function Game(): string {
   let isLogged: boolean = true;
@@ -25,7 +26,8 @@ export function Game(): string {
       </div>
 
   	  <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>
-  	  <div id="overlay" class="absolute inset-0 flex items-center justify-center ${
+ 	  <div id="middle-line">${MiddleLine()}</div>
+   	  <div id="overlay" class="absolute inset-0 flex items-center justify-center ${
         state.gameOver ? "" : "hidden"
       }">
 	    <h1 class="text-4xl text-[#e5a938]" style="font-family: 'Atari'"></h1>
@@ -54,6 +56,7 @@ export function GameAfterRender(): void {
   const overlayText = overlay?.querySelector("h1");
   const score1El = document.getElementById("score1") as HTMLSpanElement;
   const score2El = document.getElementById("score2") as HTMLSpanElement;
+  const middleLine = document.getElementById("middle-line") as HTMLDivElement;
 
   if (!canvas) {
     console.error("Canvas not found");
@@ -104,7 +107,6 @@ export function GameAfterRender(): void {
     if (!state.gameOver) {
       event?.preventDefault();
     }
-    // event?.returnValue = '';
   };
 
   window.addEventListener("beforeunload", handleReload);
@@ -132,12 +134,18 @@ export function GameAfterRender(): void {
       paddle1.y = config.canvasHeight / 2 - paddle1.height / 2;
       paddle2.x = config.canvasWidth - paddle2.width - config.paddleMargin;
       paddle2.y = config.canvasHeight / 2 - paddle2.height / 2;
-      console.log("Canvas width: ", canvas.width);
       console.log("Canvas resized:", config.canvasWidth, config.canvasHeight);
     }
   };
 
   function gameLoop(): void {
+	if (middleLine) {
+      if (state.gameOver) {
+        middleLine.classList.add("hidden");
+      } else {
+        middleLine.classList.remove("hidden");
+      }
+    }
     if (state.gameOver) {
       if (state.winner) {
         showOverlay(`PLAYER ${state.winner.toUpperCase()} WON`);
