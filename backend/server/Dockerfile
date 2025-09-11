@@ -17,6 +17,8 @@ COPY package-lock.json ./
 RUN npm install --production
 
 # run serv
-COPY server.js ./
+COPY initServer.js ./
+COPY handleWss.js ./
+COPY routes.js ./
 EXPOSE 443
-ENTRYPOINT ["node", "server.js"]
+ENTRYPOINT ["node", "initServer.js"]

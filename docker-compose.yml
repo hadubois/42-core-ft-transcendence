@@ -20,7 +20,8 @@ services:
     ports:
       - 443:443
     volumes:
-      - ./frontend:/app/public
+      - ./backend/server/public:/app/public
+      #- ./frontend:/app/public # replace upper volume by this one for production
     depends_on:
       - frontend
 
