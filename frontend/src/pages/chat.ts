@@ -4,18 +4,23 @@ export function Chat(): string {
   let isLogged: boolean = true;
 
   const loggedContent: string = `
-  <div class="py-5 flex flex-col h-full w-full">
-    <div class="flex-1 bg-gray-500 w-3/4 content-center rounded-t-lg mx-auto"></div>
+  <div class="py-5 flex flex-col h-screen w-full">
+      <div
+        id="chat_container"
+        class="flex-1 bg-gray-500 w-3/4 rounded-t-lg mx-auto p-4
+        overflow-y-auto flex flex-col space-y-2 "
+        style="font-family: 'Atari'; height: 400px;">
+      </div>
     <div class="flex mb-3 w-3/4 mx-auto mt-auto">
       <input 
         type="text"
-        id="playerName"
+        id="message_input"
         placeholder="Hello World..."
-        class="border rounded-bl-lg px-4 py-2 flex-1"
+        class="border rounded-bl-lg px-4 py-2 flex-1 break-words"
         style="font-family: 'Atari'"
       />
-      <button 
-        id="addPlayerBtn"
+      <button
+        id="send_button"
         class="bg-[#d9a43b] text-[#353c4a] rounded-br-lg px-4 py-2 hover:bg-yellow-100 transition"
         style="font-family: 'Atari'"
       >
@@ -41,4 +46,36 @@ export function Chat(): string {
   </div>`;
 }
 
-export function ChatAfterRender(): void {}
+export function ChatAfterRender(): void {
+	const sendButton = document.getElementById('send_button') as HTMLButtonElement;
+	const messageInput = document.getElementById('message_input') as HTMLInputElement;
+	const chatContainer = document.getElementById('chat_container') as HTMLDivElement;
+	const pseudo = 'USERNAME';	
+
+	const sendMessage = () => {
+		if (messageInput) {
+			const messageText = messageInput.value;
+			if (messageText.trim() !== '') {
+				const newMessage = document.createElement('div');
+				newMessage.className = "break-words";
+				newMessage.innerHTML = `<strong>${pseudo}:</strong> ${messageText}`;
+				chatContainer?.appendChild(newMessage);
+				chatContainer.scrollTop = chatContainer.scrollHeight;
+				messageInput.value = '';
+			}
+		}
+	}
+
+	if (sendButton && messageInput) {
+		sendButton.addEventListener('click', sendMessage);
+		messageInput.addEventListener('keydown', (event: KeyboardEvent) => {
+			if (event.key === 'Enter') {
+				event.preventDefault();
+				sendMessage();
+			}
+		})
+	}
+
+
+	console.log("Chat page loaded");
+}
