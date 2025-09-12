@@ -1,7 +1,8 @@
 # =======VERSION DE _DEV=======
 # HOT RELOAD POUR POUVOIR REFRESH
-version: '3.9'
+# version: '3.9'
 services:
+
   frontend:
     image: node:18-alpine
     container_name: ft_frontend_dev
@@ -14,16 +15,22 @@ services:
       - "5173:5173"
     environment:
       - NODE_ENV=development
+
   backend:
     container_name: server
-    build: ./backend/server/
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     ports:
       - 443:443
     volumes:
-      #- ./backend/server/public:/app/public # replace down volume by this for HOT RELOAD on ./backend/server/public/ dir#
+      - backend_data:/app/data
+      - backend_certs:/app/certs
+      - ./backend/server/public:/app/public # replace down volume by this for HOT RELOAD on ./backend/server/public/ dir#
       - ./frontend:/app/public
     depends_on:
       - frontend
+    restart: always
 
 # =======VERSION DE PROD=======
 # version: "3.9"
@@ -36,27 +43,27 @@ services:
 #     restart: unless-stopped
 
 
-#   backend:
-#     build:
-#       context: ./backend
-#       dockerfile: Dockerfile
-#     env_file:
-#       - ./.env
-#     volumes:
-#       - backend_data:/app/data
-#       - backend_certs:/app/certs
-#     restart: always
+  # backend:
+  #   build:
+  #     context: ./backend
+  #     dockerfile: Dockerfile
+  #   env_file:
+  #     - ./.env
+  #   volumes:
+  #     - backend_data:/app/data
+  #     - backend_certs:/app/certs
+  #   restart: always
 #     # ports:
 #     #   - "443:443"
 #     # networks:
 #     #   - Transcendence
   
 
-# volumes:
-#   backend_data:
+volumes:
+  backend_data:
 
-#   backend_certs:
+  backend_certs:
 
-# networks:
-#   Transcendence:
-#     driver: bridge
+networks:
+  Transcendence:
+    driver: bridge

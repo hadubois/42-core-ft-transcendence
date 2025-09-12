@@ -9,7 +9,8 @@ RUN mkdir /certs && \
       -newkey rsa:2048 \
       -keyout /certs/server.key \
       -out /certs/server.crt \
-      -subj "/C=FR/ST=IDF/L=Paris/O=42/OU=Student/CN=localhost"
+      -subj "/C=FR/ST=IDF/L=Paris/O=42/OU=Student/CN=localhost" \
+	&& chown -R node:db /certs
 
 # config npm
 COPY package.json ./
