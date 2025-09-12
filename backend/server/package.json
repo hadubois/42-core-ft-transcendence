@@ -2,11 +2,10 @@
   "name": "server",
   "version": "1.0.0",
   "type": "module",
-  "description": "mettre en place un server https",
-  "main": "server.js",
+  "description": "- mettre en place un server https\r     - etre capable de servir les fichiers en local\r     - connecter des clients via websockets (wss)",
+  "main": "handleWss.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
@@ -15,6 +14,7 @@
     "@fastify/static": "^7.0.4",
     "@fastify/websocket": "^9.0.0",
     "fastify": "^4.29.1",
-    "pino-pretty": "^13.1.1"
+    "pino-pretty": "^13.1.1",
+    "ws": "^8.18.3"
   }
 }
