@@ -14,8 +14,8 @@ const app = fastify({
     },
   },
   https: {
-    key: fs.readFileSync("/certs/server.key"),
-    cert: fs.readFileSync("/certs/server.crt"),
+    key: fs.readFileSync("/app/certs/server.key"),
+    cert: fs.readFileSync("/app/certs/server.crt"),
   },
 });
 

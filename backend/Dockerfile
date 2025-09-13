@@ -5,8 +5,7 @@ WORKDIR /app
 RUN apk update \
 	&& apk add --no-cache ca-certificates openssl sqlite sqlite-dev python3 make g++ \
 	&& addgroup -S db && addgroup node db \
-	&& mkdir -p /app/data /app/certs && chown -R node:db /app \
-	&& mkdir -p /app/certs \
+	&& mkdir -p /app/data /app/certs && chown -R node:node /app \
     && openssl req -x509 -nodes -days 365 \
       -newkey rsa:2048 \
       -keyout /app/certs/server.key \
@@ -29,10 +28,14 @@ RUN	npm run build \
 	&& npm cache clean --force
 
 COPY entrypoint.sh 	./entrypoint.sh
-RUN chmod +x entrypoint.sh && chown node:db ./entrypoint.sh
+
+RUN chmod +x entrypoint.sh && chown node:node ./entrypoint.sh \
+	&& chown -R node:node /app/certs
+
 
 USER node
 EXPOSE 443
 ENTRYPOINT [ "/app/entrypoint.sh" ]
+
 
 CMD [ "node", "src/server/initServer.js" ]
