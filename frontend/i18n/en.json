@@ -58,5 +58,10 @@
     "loading": "Loading...",
     "notFound": "Page not found",
     "connectButton": "Connect with google"
+  },
+  "error": {
+    "error": "404 ERROR",
+    "noExists": "The page you asked does not exists!",
+    "goHome": "Return to home"
   }
 }

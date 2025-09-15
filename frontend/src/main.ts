@@ -6,6 +6,7 @@ import { History, HistoryAfterRender } from "./pages/history.js";
 import { Game, GameAfterRender } from "./pages/game.js";
 import { Tournament, TournamentAfterRender } from "./pages/tournament.js";
 import { otherProfile, otherProfileAfterRender } from "./pages/otherProfile.js";
+import { error, errorAfterRender } from "./pages/error.js";
 import { Router } from "./router.js";
 import type { Page } from "./router.js";
 import "./components/Navbar.js";
@@ -62,6 +63,7 @@ async function initializeApp() {
       render: otherProfile,
       afterRender: otherProfileAfterRender,
     },
+    "404": { render: error, afterRender: errorAfterRender },
   };
 
   router = new Router(routes);

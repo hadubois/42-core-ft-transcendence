@@ -58,5 +58,10 @@
     "loading": "Chargement...",
     "notFound": "Page non trouvée",
     "connectButton": "Se connecter avec Google"
+  },
+  "error": {
+    "error": "ERREUR 404",
+    "noExists": "La page que vous avez demandée n'existe pas !",
+    "goHome": "Retour à l'accueil"
   }
 }

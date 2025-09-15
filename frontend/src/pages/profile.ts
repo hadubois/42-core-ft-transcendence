@@ -13,7 +13,7 @@ export function Profile(): string {
           
           <label 
             for="avatar-upload"
-            class="mt-4 text-sm sm:text-base flex justify-center items-center text-center bg-[#d9a43b] text-[#353c4a] rounded-full w-40 sm:w-52 h-8 hover:bg-yellow-100 cursor-pointer transition">
+            class="mt-4 text-sm sm:text-base flex justify-center items-center text-center bg-[#d9a43b] text-[#353c4a] rounded-full w-40 sm:w-52 h-12 hover:bg-yellow-100 cursor-pointer transition">
               ${t("profile.newPicture")}
           </label>
           <input id="avatar-upload" type="file" accept="image/*" class="hidden" />

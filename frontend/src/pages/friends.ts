@@ -1,23 +1,27 @@
 import { NotLogged } from "../components/NotLogged.js";
 import { t } from "../main.js";
 
+const friends: string[] = [];
+
 export function Friends(): string {
   let isLogged: boolean = true;
-  const userName: string = "John";
+
+  const friendsList =
+    friends.length === 0
+      ? `<li>${t("friends.noFriends")}</li>`
+      : friends.map((friend) => `<li>${friend}</li>`).join("");
 
   const loggedContent: string = `
       <div class="flex-1 w-full overflow-y-auto px-4 sm:px-10" style="font-family: 'Atari'">
         <ul class="text-base sm:text-lg md:text-xl space-y-3">
-          <li>${t("friends.noFriends")}</li> 
-          <li>${t("friends.noFriends")}</li> 
-          <li>${t("friends.noFriends")}</li> 
-          <li>${t("friends.noFriends")}</li> 
+          ${friendsList}
         </ul>
       </div>
       
       <button 
         type="button"
-        class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full w-40 sm:w-52 h-10 hover:bg-yellow-100 cursor-pointer transition"
+        id="newFriendButton"
+        class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
         style="font-family: 'Atari'">
         ${t("friends.newFriend")}
       </button>
@@ -42,5 +46,13 @@ export function Friends(): string {
 }
 
 export function FriendsAfterRender(): void {
+  const friendButton = document.getElementById("newFriendButton");
+
+  if (friendButton) {
+    friendButton.addEventListener("click", () => {
+      console.log("New friend asked");
+    });
+  }
+
   console.log("Friends page loaded");
 }

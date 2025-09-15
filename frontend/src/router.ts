@@ -1,6 +1,6 @@
 export type Page = {
-  render: () => string;
-  afterRender: () => void;
+  render: (id?: string) => string;
+  afterRender: (id?: string) => void;
 };
 
 export class Router {
@@ -16,18 +16,22 @@ export class Router {
     this.routes = routes;
 
     window.addEventListener("hashchange", () => this.loadRoute());
-
   }
 
   public loadRoute() {
     const hash = window.location.hash || "#/";
     const path = hash.slice(1);
-    const page = this.routes[path] || this.routes["/"];
-    if (page) {
-      this.app.innerHTML = page.render();
-      page.afterRender();
+    if (path.startsWith("game/")) {
+      const gameId = path.slice("/game".length);
+      const page = this.routes["/game"];
+      if (page) {
+        this.app.innerHTML = page!.render(gameId);
+        page.afterRender(gameId);
+      }
     } else {
-      this.app.innerHTML = "<h1>404 - Page not found</h1>";
+      const page = this.routes[path] || this.routes["404"];
+      this.app.innerHTML = page!.render();
+      page!.afterRender();
     }
   }
 }

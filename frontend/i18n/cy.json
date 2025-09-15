@@ -58,5 +58,10 @@
     "loading": "Llwytho...",
     "notFound": "Tudalen heb ei chanfod",
     "connectButton": "Cysylltu gyda Google"
+  },
+  "error": {
+    "error": "GWALL 404",
+    "noExists": "Nid yw'r dudalen a ofynnoch yn bodoli!",
+    "goHome": "Dychwelyd i'r hafan"
   }
 }
