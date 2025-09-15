@@ -15,12 +15,11 @@ export class Router {
     this.app = app;
     this.routes = routes;
 
-    window.addEventListener("hashchange", () => this.resolveRoute());
+    window.addEventListener("hashchange", () => this.loadRoute());
 
-    this.resolveRoute();
   }
 
-  private resolveRoute() {
+  public loadRoute() {
     const hash = window.location.hash || "#/";
     const path = hash.slice(1);
     const page = this.routes[path] || this.routes["/"];

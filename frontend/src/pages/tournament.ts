@@ -1,4 +1,5 @@
 import { NotLogged } from "../components/NotLogged.js";
+import { t } from "../main.js";
 
 export function Tournament(): string {
   let isLogged: boolean = true;
@@ -12,7 +13,7 @@ export function Tournament(): string {
         <input 
           type="text"
           id="playerName"
-          placeholder="Add a player..."
+          placeholder=${t("tournament.addPlayer")}
           class="border rounded-l-lg px-4 py-2 flex-1 "
           style="font-family: 'Atari'"
         />
@@ -27,7 +28,7 @@ export function Tournament(): string {
       <ul id="listPlayers" class="space-y-1 text-lg mb-3" style="font-family: 'Atari'">
         ${
           players.length === 0
-            ? "<li>There is no player yet.</li>"
+            ? `<li>${t("tournament.noPlayer")}</li>`
             : players.map((p) => `<li>${p}</li>`).join("")
         }
       </ul>
@@ -38,7 +39,7 @@ export function Tournament(): string {
         class="mt-2 bg-[#d9a43b] text-[#353c4a] rounded-full w-72 h-10 hover:bg-yellow-100"
         style="font-family: 'Atari'"
       >
-        Shuffle & launch
+        ${t("tournament.launch")}
       </button>
     </div>
     </div>
@@ -62,7 +63,7 @@ export function Tournament(): string {
             ${p1} ${p2 ? "vs" : "BI"} ${p2 ?? "Bye"}
             ${
               idx === currentMatchIndex
-                ? '<span class="ml-3">⏳ À jouer</span>'
+                ? '<span class="ml-3">À jouer</span>'
                 : ""
             }
           </li>`
@@ -83,7 +84,7 @@ export function Tournament(): string {
     <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
     <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
       <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center pb-20" style="font-family: 'Atari'">
-        TOURNAMENT
+        ${t("tournament.tournament")}
       </h1>
 
       ${

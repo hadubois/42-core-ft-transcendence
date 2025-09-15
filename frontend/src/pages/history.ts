@@ -1,5 +1,6 @@
 import { HistoryCard } from "../components/History_card.js";
 import { NotLogged } from "../components/NotLogged.js";
+import { t } from "../main.js";
 
 export function History(): string {
   let isLogged: boolean = true;
@@ -16,7 +17,7 @@ export function History(): string {
     <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
       <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
         <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
-        MATCH HISTORY
+        ${t("history.matchHistory")}
       </h1>
       
       ${isLogged ? loggedContent : NotLogged()}

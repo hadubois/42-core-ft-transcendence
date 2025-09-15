@@ -1,0 +1,62 @@
+{
+  "menu": {
+    "home": "Home",
+    "profile": "Profile",
+    "friends": "Friends",
+    "chat": "Chat",
+    "game": "Game",
+    "tournament": "Tournament",
+    "history": "History",
+    "logout": "Logout"
+  },
+  "home": {
+    "welcome": "WELCOME TO FT_TRANSCENDANCE!",
+    "welcomeBack": "WELCOME BACK ",
+    "context": "A 42 PONG GAME",
+    "features": "Discover our features and enjoy your experience!",
+    "play": "PLAY GAME",
+    "profile": "PROFILE",
+    "logout": "LOGOUT"
+  },
+  "notLogged": {
+    "login": "Please login to access this page!"
+  },
+  "profile": {
+    "newPicture": "NEW PICTURE",
+    "profile": "PROFILE",
+    "WL": "W/L",
+    "nickname": "NICKNAME",
+    "winrate": "WIN RATE"
+  },
+  "otherProfile": {
+    "xProfile": "{{username}}'S PROFILE"
+  },
+  "friends": {
+    "noFriends": "You currently have no friends",
+    "friends": "FRIENDS",
+    "newFriend": "New friend"
+  },
+  "chat": {
+    "liveChat": "LIVE CHAT",
+    "send": "SEND"
+  },
+  "game": {
+    "game": "GAME",
+    "playerWins": "PLAYER {{player}} WON",
+    "start": "PRESS SPACE TO START"
+  },
+  "history": {
+    "matchHistory": "MATCH HISTORY"
+  },
+  "tournament": {
+    "tournament": "TOURNAMENT",
+    "launch": "Suffle & launch",
+    "addPlayer": "Add a player",
+    "noPlayer": "There is no player yet."
+  },
+  "common": {
+    "loading": "Loading...",
+    "notFound": "Page not found",
+    "connectButton": "Connect with google"
+  }
+}

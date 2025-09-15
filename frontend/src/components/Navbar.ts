@@ -1,8 +1,32 @@
+import { setLanguage } from "../main.js";
+
 document.addEventListener("DOMContentLoaded", () => {
   const menuBtn = document.getElementById("menu-btn")!;
   const closeBtn = document.getElementById("close-btn")!;
   const sideMenu = document.getElementById("side-menu")!;
-  const menuItems = sideMenu.querySelectorAll("a");
+  const english = document.getElementById("englishFlag");
+  const french = document.getElementById("frenchFlag");
+  const wales = document.getElementById("walesFlag");
+  const menuItems = sideMenu.querySelectorAll("a, img");
+
+  if (english) {
+    english.addEventListener("click", () => {
+      console.log("Switch to english");
+      setLanguage("en");
+    });
+  }
+  if (french) {
+    french.addEventListener("click", () => {
+      console.log("Switch to french");
+      setLanguage("fr");
+    });
+  }
+  if (wales) {
+    wales.addEventListener("click", () => {
+      console.log("Switch to wales");
+      setLanguage("cy");
+    });
+  }
 
   const closeMenu = () => {
     sideMenu.classList.add("hidden");
@@ -18,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   closeBtn.addEventListener("click", closeMenu);
 
-  menuItems.forEach(item => {
+  menuItems.forEach((item) => {
     item.addEventListener("click", closeMenu);
   });
 });

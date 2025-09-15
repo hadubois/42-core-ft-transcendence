@@ -10,6 +10,7 @@ import {
   resetGame,
 } from "../components/gameLogic.js";
 import { MiddleLine } from "../components/MiddleLine.js";
+import { t } from "../main.js";
 
 export function Game(): string {
   let isLogged: boolean = true;
@@ -43,7 +44,7 @@ export function Game(): string {
       isLogged
         ? loggedContent
         : `<h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
-          GAME
+          ${t("game.game")}
         </h1>` + NotLogged()
     }
 	</div>
@@ -139,7 +140,7 @@ export function GameAfterRender(): void {
   };
 
   function gameLoop(): void {
-	if (middleLine) {
+    if (middleLine) {
       if (state.gameOver) {
         middleLine.classList.add("hidden");
       } else {
@@ -148,9 +149,11 @@ export function GameAfterRender(): void {
     }
     if (state.gameOver) {
       if (state.winner) {
-        showOverlay(`PLAYER ${state.winner.toUpperCase()} WON`);
+        showOverlay(
+          t("game.playerWins").replace("{{player}}", state.winner.toUpperCase())
+        );
       } else {
-        showOverlay("PRESS SPACE TO START");
+        showOverlay(t("game.start"));
       }
     } else {
       handleInput();

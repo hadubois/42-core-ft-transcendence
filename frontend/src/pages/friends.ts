@@ -1,4 +1,5 @@
 import { NotLogged } from "../components/NotLogged.js";
+import { t } from "../main.js";
 
 export function Friends(): string {
   let isLogged: boolean = true;
@@ -7,12 +8,10 @@ export function Friends(): string {
   const loggedContent: string = `
       <div class="flex-1 w-full overflow-y-auto px-4 sm:px-10" style="font-family: 'Atari'">
         <ul class="text-base sm:text-lg md:text-xl space-y-3">
-          <li>You currently have no friends</li> 
-          <li>You currently have no friends</li> 
-          <li>You currently have no friends</li> 
-          <li>You currently have no friends</li> 
-          <li>You currently have no friends</li> 
-          <li>You currently have no friends</li>
+          <li>${t("friends.noFriends")}</li> 
+          <li>${t("friends.noFriends")}</li> 
+          <li>${t("friends.noFriends")}</li> 
+          <li>${t("friends.noFriends")}</li> 
         </ul>
       </div>
       
@@ -20,7 +19,7 @@ export function Friends(): string {
         type="button"
         class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full w-40 sm:w-52 h-10 hover:bg-yellow-100 cursor-pointer transition"
         style="font-family: 'Atari'">
-        New friend
+        ${t("friends.newFriend")}
       </button>
     `;
 
@@ -29,7 +28,7 @@ export function Friends(): string {
     <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
 
       <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
-        FRIENDS
+        ${t("friends.friends")}
       </h1>
         
         ${isLogged ? loggedContent : NotLogged()}

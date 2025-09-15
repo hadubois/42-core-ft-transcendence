@@ -1,0 +1,62 @@
+{
+  "menu": {
+    "home": "Cartref",
+    "profile": "Proffil",
+    "friends": "Ffrindiau",
+    "chat": "Sgwrs",
+    "game": "Gêm",
+    "tournament": "Cystadleuaeth",
+    "history": "Hanes",
+    "logout": "Allgofnodi"
+  },
+  "home": {
+    "welcome": "CROESO I FT_TRANSCENDANCE!",
+    "welcomeBack": "CROESO ÔL ",
+    "context": "GÊM PONG 42",
+    "features": "Darganfyddwch ein nodweddion a mwynhewch eich profiad!",
+    "play": "CHWARAE",
+    "profile": "PROFFIL",
+    "logout": "ALLGOFNODI"
+  },
+  "notLogged": {
+    "login": "Meidiwch i fewngofnodi i gael mynediad i'r dudalen hon!"
+  },
+  "profile": {
+    "newPicture": "LUN NEWYDD",
+    "profile": "PROFFIL",
+    "WL": "W/L",
+    "nickname": "ENW CUDD",
+    "winrate": "CYFRADD BUDDUGOLIAD"
+  },
+  "otherProfile": {
+    "xProfile": "PROFFIL {{username}}"
+  },
+  "friends": {
+    "noFriends": "Nid oes gennych unrhyw ffrindiau ar hyn o bryd",
+    "friends": "FFRINDIAU",
+    "newFriend": "Ffrind newydd"
+  },
+  "chat": {
+    "liveChat": "SGWRS BYW",
+    "send": "ANFON"
+  },
+  "game": {
+    "game": "CHWARAE",
+    "playerWins": "ENNILLWYD GAN CHWARAEWR {{player}}",
+    "start": "PWYSWCH YR AIL SPACE I DECHRAU"
+  },
+  "history": {
+    "matchHistory": "HANES GEMAU"
+  },
+  "tournament": {
+    "tournament": "CYSTADLEUAETH",
+    "launch": "Cymysgu a lansio",
+    "addPlayer": "Ychwanegu chwaraewr",
+    "noPlayer": "Nid oes unrhyw chwaraewr eto."
+  },
+  "common": {
+    "loading": "Llwytho...",
+    "notFound": "Tudalen heb ei chanfod",
+    "connectButton": "Cysylltu gyda Google"
+  }
+}

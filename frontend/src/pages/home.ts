@@ -1,41 +1,43 @@
+import { t } from "../main.js";
+
 export function Home(): string {
   const userName: string = "John";
   let isLogged: boolean = true;
   const loggedContent = `
   <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
-    WELCOME BACK ${userName.toUpperCase() ?? "USER"}!
+    ${t("home.welcomeBack")} ${userName.toUpperCase() ?? "USER"}!
   </h1>
   <div class="flex flex-col gap-4 items-center justify-center h-full w-full">
     <a href="#/game" data-link
       class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-52 text-center rounded-full" style="font-family: 'Atari'">
-      PLAY GAME
+      ${t("home.play")}
     </a>
     <a href="#/profile" data-link
       class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-52 text-center rounded-full" style="font-family: 'Atari'">
-      PROFILE
+      ${t("home.profile")}
     </a>
     <a href="#/logout" data-link
       class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-52 text-center rounded-full" style="font-family: 'Atari'">
-      LOGOUT	
+      ${t("home.logout")}
     </a>
   </div>`;
 
   const guestContent = `
   <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
-    WELCOME TO FT_TRANSCENDANCE
+    ${t("home.welcome")}
   </h1>
   
   <p class="sm:text-2xl md:text-3xl lg:text-3xl" style="font-family: 'Atari'">
-    A 42 PONG GAME
+    ${t("home.context")}
   </p>
 
   <div class="flex flex-col items-center justify-center h-full w-full">
     <p class="sm:text-2xl md:text-3xl lg:text-3xl m-10 font-semibold text-center">
-      Discover our features and enjoy your experience!
+      ${t("home.features")}
     </p>
     <a href="https://developers.google.com/identity/protocols/oauth2?hl=fr" 
       class="bg-blue-600 rounded-xl p-2 text-white font-semibold w-52 text-center">
-      Connect with Google
+      ${t("common.connectButton")}
     </a>
   </div>`;
 

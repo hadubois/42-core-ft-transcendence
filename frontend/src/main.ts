@@ -10,18 +10,64 @@ import { Router } from "./router.js";
 import type { Page } from "./router.js";
 import "./components/Navbar.js";
 
-const routes: Record<string, Page> = {
-  "/": { render: Home, afterRender: HomeAfterRender },
-  "/chat": { render: Chat, afterRender: ChatAfterRender },
-  "/profile": { render: Profile, afterRender: ProfileAfterRender },
-  "/friends": { render: Friends, afterRender: FriendsAfterRender },
-  "/history": { render: History, afterRender: HistoryAfterRender },
-  "/game": { render: Game, afterRender: GameAfterRender },
-  "/tournament": { render: Tournament, afterRender: TournamentAfterRender },
-  "/otherProfile": {
-    render: otherProfile,
-    afterRender: otherProfileAfterRender,
-  },
-};
+let translations: Record<string, any> = {};
+let currentLang = "en";
+let router: Router;
 
-new Router(routes);
+function updateStaticContent() {
+  const elements = document.querySelectorAll("[data-translate]");
+  elements.forEach((el) => {
+    const key = el.getAttribute("data-translate");
+    if (key) {
+      el.textContent = t(key);
+    }
+  });
+}
+
+export async function setLanguage(lang: string) {
+  try {
+    currentLang = lang;
+    const response = await fetch(`../i18n/${lang}.json`);
+    translations = await response.json();
+    localStorage.setItem("lang", lang);
+    updateStaticContent();
+    if (router) {
+      router.loadRoute();
+    }
+  } catch (e) {
+    console.error("Language not available");
+  }
+}
+
+export function t(key: string): string {
+  const translation = key
+    .split(".")
+    .reduce((obj: any, k) => obj && obj[k], translations);
+  return translation || key;
+}
+
+async function initializeApp() {
+  const savedLang = localStorage.getItem("lang") || "en";
+  await setLanguage(savedLang);
+
+  const routes: Record<string, Page> = {
+    "/": { render: Home, afterRender: HomeAfterRender },
+    "/chat": { render: Chat, afterRender: ChatAfterRender },
+    "/profile": { render: Profile, afterRender: ProfileAfterRender },
+    "/friends": { render: Friends, afterRender: FriendsAfterRender },
+    "/history": { render: History, afterRender: HistoryAfterRender },
+    "/game": { render: Game, afterRender: GameAfterRender },
+    "/tournament": { render: Tournament, afterRender: TournamentAfterRender },
+    "/otherProfile": {
+      render: otherProfile,
+      afterRender: otherProfileAfterRender,
+    },
+  };
+
+  router = new Router(routes);
+
+  updateStaticContent();
+  router.loadRoute();
+}
+
+initializeApp();

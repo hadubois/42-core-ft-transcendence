@@ -1,10 +1,11 @@
+import { t } from "../main.js";
 import { NotLogged } from "../components/NotLogged.js";
 
 export function Chat(): string {
   let isLogged: boolean = true;
 
   const loggedContent: string = `
-  <div class="py-5 flex flex-col h-screen w-full">
+  <div class="py-5 flex flex-col min-h-0 flex-1 w-full">
       <div
         id="chat_container"
         class="flex-1 bg-gray-500 w-3/4 rounded-t-lg mx-auto p-4
@@ -24,7 +25,7 @@ export function Chat(): string {
         class="bg-[#d9a43b] text-[#353c4a] rounded-br-lg px-4 py-2 hover:bg-yellow-100 transition"
         style="font-family: 'Atari'"
       >
-        SEND
+        ${t("chat.send")}
       </button>
     </div>
   </div>`;
@@ -33,7 +34,7 @@ export function Chat(): string {
     <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
       <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
         <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
-        LIVE CHAT
+        ${t("chat.liveChat")}
         </h1>
       
       ${isLogged ? loggedContent : NotLogged()}
@@ -47,35 +48,40 @@ export function Chat(): string {
 }
 
 export function ChatAfterRender(): void {
-	const sendButton = document.getElementById('send_button') as HTMLButtonElement;
-	const messageInput = document.getElementById('message_input') as HTMLInputElement;
-	const chatContainer = document.getElementById('chat_container') as HTMLDivElement;
-	const pseudo = 'USERNAME';	
+  const sendButton = document.getElementById(
+    "send_button"
+  ) as HTMLButtonElement;
+  const messageInput = document.getElementById(
+    "message_input"
+  ) as HTMLInputElement;
+  const chatContainer = document.getElementById(
+    "chat_container"
+  ) as HTMLDivElement;
+  const pseudo = "USERNAME";
 
-	const sendMessage = () => {
-		if (messageInput) {
-			const messageText = messageInput.value;
-			if (messageText.trim() !== '') {
-				const newMessage = document.createElement('div');
-				newMessage.className = "break-words";
-				newMessage.innerHTML = `<strong>${pseudo}:</strong> ${messageText}`;
-				chatContainer?.appendChild(newMessage);
-				chatContainer.scrollTop = chatContainer.scrollHeight;
-				messageInput.value = '';
-			}
-		}
-	}
+  const sendMessage = () => {
+    if (messageInput) {
+      const messageText = messageInput.value;
+      if (messageText.trim() !== "") {
+        const newMessage = document.createElement("div");
+        newMessage.className = "break-words";
+        newMessage.innerHTML = `<strong>${pseudo}:</strong> ${messageText}`;
+        chatContainer?.appendChild(newMessage);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        messageInput.value = "";
+      }
+    }
+  };
 
-	if (sendButton && messageInput) {
-		sendButton.addEventListener('click', sendMessage);
-		messageInput.addEventListener('keydown', (event: KeyboardEvent) => {
-			if (event.key === 'Enter') {
-				event.preventDefault();
-				sendMessage();
-			}
-		})
-	}
+  if (sendButton && messageInput) {
+    sendButton.addEventListener("click", sendMessage);
+    messageInput.addEventListener("keydown", (event: KeyboardEvent) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+  }
 
-
-	console.log("Chat page loaded");
+  console.log("Chat page loaded");
 }

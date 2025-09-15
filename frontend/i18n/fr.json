@@ -1,0 +1,62 @@
+{
+  "menu": {
+    "home": "Accueil",
+    "profile": "Profil",
+    "friends": "Amis",
+    "chat": "Discussion",
+    "game": "Jeu",
+    "tournament": "Tournoi",
+    "history": "Historique",
+    "logout": "Déconnexion"
+  },
+  "home": {
+    "welcome": "BIENVENUE SUR FT_TRANSCENDANCE!",
+    "welcomeBack": "BON RETOUR ",
+    "context": "UN JEU DE PONG 42",
+    "features": "Découvrez nos fonctionnalités et profitez de votre expérience !",
+    "play": "JOUER",
+    "profile": "PROFIL",
+    "logout": "DÉCONNEXION"
+  },
+  "notLogged": {
+    "login": "Veuillez vous connecter pour accéder à cette page !"
+  },
+  "profile": {
+    "newPicture": "NOUVELLE PHOTO",
+    "profile": "PROFIL",
+    "WL": "G/P",
+    "nickname": "PSEUDO",
+    "winrate": "TAUX DE VICTOIRE"
+  },
+  "otherProfile": {
+    "xProfile": "PROFIL DE {{username}}"
+  },
+  "friends": {
+    "noFriends": "Vous n'avez actuellement aucun ami",
+    "friends": "AMIS",
+    "newFriend": "Nouvel ami"
+  },
+  "chat": {
+    "liveChat": "DISCUSSION EN DIRECT",
+    "send": "ENVOYER"
+  },
+  "game": {
+    "game": "JEU",
+    "playerWins": "LE JOUEUR {{player}} A GAGNÉ",
+    "start": "APPUYEZ SUR ESPACE POUR COMMENCER"
+  },
+  "history": {
+    "matchHistory": "HISTORIQUE DES MATCHS"
+  },
+  "tournament": {
+    "tournament": "TOURNOI",
+    "launch": "Mélanger & lancer",
+    "addPlayer": "Ajouter un joueur",
+    "noPlayer": "Il n'y a pas encore de joueur."
+  },
+  "common": {
+    "loading": "Chargement...",
+    "notFound": "Page non trouvée",
+    "connectButton": "Se connecter avec Google"
+  }
+}

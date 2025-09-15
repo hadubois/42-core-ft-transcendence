@@ -27,15 +27,32 @@
   	  class="fixed top-0 left-0 h-full w-56 bg-gray-800 text-yellow-400 p-4 hidden z-40"
   	>
 	  <nav class="flex flex-col gap-2 mt-24">
-	    <a href="#" class="hover:text-white" style="font-family: 'Atari'">Home</a>
-	    <a href="#/profile" class="hover:text-white" style="font-family: 'Atari'">Profile</a>
-	    <a href="#/friends" class="hover:text-white" style="font-family: 'Atari'">Friends</a>
-	    <a href="#/chat" class="hover:text-white" style="font-family: 'Atari'">Chat</a>
-	    <a href="#/game" class="hover:text-white" style="font-family: 'Atari'">Game</a>
-	    <a href="#/tournament" class="hover:text-white" style="font-family: 'Atari'">Tournament</a>
-	    <a href="#/history" class="hover:text-white" style="font-family: 'Atari'">History</a>
-	    <a href="#/logout" class="hover:text-white" style="font-family: 'Atari'">Logout</a>
+	    <a href="#" data-translate="menu.home" class="hover:text-white" style="font-family: 'Atari'">Home</a>
+	    <a href="#/profile" data-translate="menu.profile" class="hover:text-white" style="font-family: 'Atari'">Profile</a>
+	    <a href="#/friends" data-translate="menu.friends" class="hover:text-white" style="font-family: 'Atari'">Friends</a>
+	    <a href="#/chat" data-translate="menu.chat" class="hover:text-white" style="font-family: 'Atari'">Chat</a>
+	    <a href="#/game" data-translate="menu.game" class="hover:text-white" style="font-family: 'Atari'">Game</a>
+	    <a href="#/tournament" data-translate="menu.tournament" class="hover:text-white" style="font-family: 'Atari'">Tournament</a>
+	    <a href="#/history" data-translate="menu.history" class="hover:text-white" style="font-family: 'Atari'">History</a>
+	    <a href="#/logout" data-translate="menu.logout" class="hover:text-white" style="font-family: 'Atari'">Logout</a>
 	  </nav>
+	  <div id="flagContainer" class="flex flex-row pt-10 m-5 justify-evenly">
+		  <div id="divEnglishFlag" class="w-10">
+			  <button id="englishFlag" class="btn">
+				  <img src="/public/flags/united-kingdom.png" alt="english flag">
+			  </button>
+		  </div>
+		  <div id="divFrenchFlag" class="w-10">
+			  <button id="frenchFlag" class="btn">
+				  <img src="/public/flags/france.png" alt="french flag">
+			  </button>
+		  </div>
+		  <div id="divWalesFlag" class="w-10">
+			  <button id="walesFlag" class="btn">
+				  <img src="/public/flags/wales.png" alt="wales flag">
+			  </button>
+		  </div>
+	  </div>
 	</div>
     </div>
 

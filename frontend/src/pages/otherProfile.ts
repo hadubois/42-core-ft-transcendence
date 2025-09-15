@@ -1,3 +1,5 @@
+import { t } from "../main.js";
+
 export function otherProfile(): string {
   let isLogged: boolean = true;
   const userName: string = "John";
@@ -11,13 +13,13 @@ export function otherProfile(): string {
         </div>
         
         <div class="flex flex-col text-center sm:text-left">
-          <p class="my-2 sm:my-3">NICKNAME:</p>
+          <p class="my-2 sm:my-3">${t("profile.nickname")}</p>
           <p class="font-bold">${userName.toUpperCase()}</p>
           
-          <p class="my-2 sm:my-3">W/L:</p>
+          <p class="my-2 sm:my-3">${t("profile.WL")}</p>
           <p class="font-bold">1/2</p>
           
-          <p class="my-2 sm:my-3">WIN RATE:</p>
+          <p class="my-2 sm:my-3">${t("profile.winrate")}</p>
           <p class="font-bold">33%</p>
         </div>
       </div>
@@ -28,7 +30,7 @@ export function otherProfile(): string {
         type="button"
         class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full w-40 sm:w-52 h-10 hover:bg-yellow-100 cursor-pointer transition"
         style="font-family: 'Atari'">
-        New friend
+        ${t("friends.newFriend")}
       </button>
   `;
 
@@ -36,7 +38,10 @@ export function otherProfile(): string {
   <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
     <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
       <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center pb-20" style="font-family: 'Atari'">
-        ${userName.toUpperCase()}'S PROFILE
+        ${t("otherProfile.xProfile").replace(
+          "{{username}}",
+          userName.toUpperCase()
+        )}
       </h1>
 
       ${loggedContent}
