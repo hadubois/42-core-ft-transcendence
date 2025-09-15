@@ -5,6 +5,7 @@ import { dirname, join } from "path";
 import fastifyWebsocket from "@fastify/websocket";
 import fastifyStatic from "@fastify/static";
 import { handleWss } from "./handleWss.js";
+import { openDB } from "../db/connections.ts";
 
 const app = fastify({
   logger: {
@@ -13,10 +14,14 @@ const app = fastify({
     },
   },
   https: {
-    key: fs.readFileSync("/certs/server.key"),
-    cert: fs.readFileSync("/certs/server.crt"),
+    key: fs.readFileSync("/app/certs/server.key"),
+    cert: fs.readFileSync("/app/certs/server.crt"),
   },
 });
+
+const { db } = openDB();
+app.decorate("db", db);
+
 
 async function start() {
   /* gestion des websockets */
@@ -34,13 +39,17 @@ async function start() {
   app.get("/name/:id", (req) => {
     app.log.info(req.params);
   });
+  app.get("/debug/users", () => {
+  const rows = app.db.prepare("SELECT id, email, username FROM users").all();
+  return rows;
+  });
 
   /* demarrage serv */
   await app.listen({ port: 443, host: "0.0.0.0" });
   console.log("up on https://localhost");
 }
 
-start().catch(err => {
+start().catch(err => { 	
   app.log.error(err);
   process.exit(1);
 });
