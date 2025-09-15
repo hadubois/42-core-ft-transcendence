@@ -22,7 +22,6 @@ const app = fastify({
 const { db } = openDB();
 app.decorate("db", db);
 
-
 async function start() {
   /* gestion des websockets */
   await app.register(fastifyWebsocket);
@@ -30,7 +29,8 @@ async function start() {
 
   /* gestion fichiers statiques */
   const __filename = fileURLToPath(import.meta.url);
-  const __dirname = dirname(__filename);
+  const __dirname = dirname(dirname(dirname(__filename)));
+  console.log(__dirname);
   await app.register(fastifyStatic, {
     root: join(__dirname, "public"),
   });
