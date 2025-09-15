@@ -2,7 +2,7 @@ export function handleChat(ws) {
     document.getElementById("container").innerHTML = `
         <div id=chatBox style="overflow-y: auto;
         margin: auto;
-        text-align: right;
+        text-align: left;
         width: 600px;
         height:150px;
         background-color: gray;"> </div>
@@ -14,30 +14,35 @@ export function handleChat(ws) {
 
     const inputMsg = document.getElementById("inputMsg")
     const btn = document.getElementById("sendBtn")
-    const chatBox = document.getElementById("chatBox")
 
     inputMsg.addEventListener("keydown", (e) => {
         if (e.code === "Enter") {
-            console.log("ok");
             const msg = inputMsg.value;
-            ws.send(msg);
-            addMsg(msg);
+            ws.send(JSON.stringify({type: "chat", data: msg}));
+            addMsg(msg, true);
             inputMsg.value = "";
         }
     })
 
     btn.addEventListener("click", () => {
         const msg = inputMsg.value;
-        ws.send(msg);
-        addMsg(msg);
+        ws.send(JSON.stringify({type: "chat", data: msg}));
+        addMsg(msg, true);
         inputMsg.value = "";
     });
 
-    function addMsg(msg) {
-        const elt = document.createElement("p")
-        elt.textContent = msg;
-        elt.classList.add("myMsg")
-        chatBox.appendChild(elt);
-        chatBox.scrollTop = chatBox.scrollHeight;
-    }
 };
+
+function addMsg(msg, isMine = false) {
+    const chatBox = document.getElementById("chatBox")
+    const elt = document.createElement("p")
+    elt.textContent = msg;
+    if (isMine)
+        elt.classList.add("myMsg")
+    chatBox.appendChild(elt);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+export function toChatBox(ws, msg) {
+    addMsg(msg);
+}
