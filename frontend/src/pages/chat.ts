@@ -60,19 +60,20 @@ export function ChatAfterRender(): void {
   ) as HTMLDivElement;
   const pseudo = "USERNAME";
 
-  wsService.connect("chat", pseudo);
+  wsService.connect("chatws", pseudo);
 
-  function appendMessage(author: string, message: string) {
+  function appendMessage(message: string) {
     const newMessage = document.createElement("div");
     newMessage.className = "break-words";
-    newMessage.innerHTML = `<strong>${author}:</strong> ${message}`;
+    newMessage.innerHTML = `<strong>${message.author}:</strong> ${message.msg}`;
     chatContainer?.appendChild(newMessage);
     chatContainer.scrollTop = chatContainer.scrollHeight;
   }
 
-  wsService.on("chat", (data) => {
-    appendMessage(data.author, data.message);
-  });
+  wsService.on("chat", appendMessage);
+  // wsService.on("chat", (data) => {
+  //   appendMessage(data.author, data.msg);
+  // });
 
   const sendMessage = () => {
     if (messageInput) {

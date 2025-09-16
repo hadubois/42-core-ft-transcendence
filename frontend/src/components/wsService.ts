@@ -7,7 +7,7 @@ class WSService {
   } = {};
 
   connect(type: string, alias: string) {
-    const url = "wss://" + location.host + "/wss";
+    const url = "wss://" + location.host + "/chatwss";
     this.socket = new WebSocket(url);
     console.log(this.socket);
 
@@ -16,17 +16,19 @@ class WSService {
     };
 
     this.socket.onmessage = (event: MessageEvent) => {
+      console.log("EVENT = " + event.data);
       const msg = JSON.parse(event.data);
-      console.log(msg.data);
+      if (msg.type != "chat")
+          return;
       if (msg.type && this.handlers[msg.type]) {
-        this.handlers[msg.type]?.forEach((cb) => cb(msg.data));
+        this.handlers[msg.type]?.forEach((cb) => cb(msg));
       }
     };
   }
 
   send(data: any) {
     if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify(data));
+      this.socket.send(data);
     }
   }
 
