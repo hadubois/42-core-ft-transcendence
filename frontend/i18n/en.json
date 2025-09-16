@@ -50,7 +50,13 @@
   "lobby": {
     "lobby": "LOBBY",
     "create": "Create game",
-    "join": "Join game"
+    "join": "Join game",
+    "share": "Please share this game id with your friend:",
+    "ready": "READY",
+    "joinExisting": "Please enter the game id you want to join:",
+    "gameId": "#GAMEID",
+    "playerReady": "READY",
+    "playerWaiting": "WAITING"
   },
   "history": {
     "matchHistory": "MATCH HISTORY"

@@ -47,6 +47,17 @@
     "playerWins": "ENNILLWYD GAN CHWARAEWR {{player}}",
     "start": "PWYSWCH YR AIL SPACE I DECHRAU"
   },
+  "lobby": {
+    "lobby": "LOBI",
+    "create": "Creu gêm",
+    "join": "Ymuno â gêm",
+    "share": "Rhannwch yr ID gêm hwn gyda'ch ffrind os gwelwch yn dda:",
+    "ready": "BAROD",
+    "joinExisting": "Rhowch ID y gêm yr hoffech ymuno â hi:",
+    "gameId": "#IDGÊM",
+    "playerReady": "BAROD",
+    "playerWaiting": "AR AROS"
+  },
   "history": {
     "matchHistory": "HANES GEMAU"
   },

@@ -47,6 +47,17 @@
     "playerWins": "LE JOUEUR {{player}} A GAGNÉ",
     "start": "APPUYEZ SUR ESPACE POUR COMMENCER"
   },
+  "lobby": {
+    "lobby": "SALON",
+    "create": "Créer une partie",
+    "join": "Rejoindre une partie",
+    "share": "Veuillez partager cet identifiant de partie avec votre ami :",
+    "ready": "PRÊT",
+    "joinExisting": "Veuillez entrer l'identifiant de la partie que vous voulez rejoindre :",
+    "gameId": "#IDPARTIE",
+    "playerReady": "PRÊT",
+    "playerWaiting": "EN ATTENTE"
+  },
   "history": {
     "matchHistory": "HISTORIQUE DES MATCHS"
   },
