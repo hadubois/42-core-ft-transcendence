@@ -4,7 +4,8 @@
     "profile": "Proffil",
     "friends": "Ffrindiau",
     "chat": "Sgwrs",
-    "game": "Gêm",
+    "game": "Gêm leol",
+    "remote": "Gêm o bell",
     "tournament": "Cystadleuaeth",
     "history": "Hanes",
     "logout": "Allgofnodi"
@@ -14,7 +15,8 @@
     "welcomeBack": "CROESO ÔL ",
     "context": "GÊM PONG 42",
     "features": "Darganfyddwch ein nodweddion a mwynhewch eich profiad!",
-    "play": "CHWARAE",
+    "local": "GÊM LEOL",
+    "remote": "GÊM O BELL",
     "profile": "PROFFIL",
     "logout": "ALLGOFNODI"
   },

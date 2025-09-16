@@ -4,7 +4,8 @@
     "profile": "Profile",
     "friends": "Friends",
     "chat": "Chat",
-    "game": "Game",
+    "game": "Local game",
+    "remote": "Remote game",
     "tournament": "Tournament",
     "history": "History",
     "logout": "Logout"
@@ -14,7 +15,8 @@
     "welcomeBack": "WELCOME BACK ",
     "context": "A 42 PONG GAME",
     "features": "Discover our features and enjoy your experience!",
-    "play": "PLAY GAME",
+    "local": "LOCAL GAME",
+    "remote": "REMOTE GAME",
     "profile": "PROFILE",
     "logout": "LOGOUT"
   },
@@ -44,6 +46,11 @@
     "game": "GAME",
     "playerWins": "PLAYER {{player}} WON",
     "start": "PRESS SPACE TO START"
+  },
+  "lobby": {
+    "lobby": "LOBBY",
+    "create": "Create game",
+    "join": "Join game"
   },
   "history": {
     "matchHistory": "MATCH HISTORY"

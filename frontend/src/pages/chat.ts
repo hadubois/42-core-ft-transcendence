@@ -77,7 +77,7 @@ export function ChatAfterRender(): void {
   const sendMessage = () => {
     if (messageInput) {
       const messageText = messageInput.value;
-      console.log(messageText);
+      console.log(pseudo + ": " + messageText);
       if (messageText.trim() !== "") {
         wsService.send(
           JSON.stringify({

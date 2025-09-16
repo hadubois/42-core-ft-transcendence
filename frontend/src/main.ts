@@ -10,6 +10,7 @@ import { error, errorAfterRender } from "./pages/error.js";
 import { Router } from "./router.js";
 import type { Page } from "./router.js";
 import "./components/Navbar.js";
+import { Lobby, LobbyAfterRender } from "./pages/lobby.js";
 
 let translations: Record<string, any> = {};
 let currentLang = "en";
@@ -58,6 +59,7 @@ async function initializeApp() {
     "/friends": { render: Friends, afterRender: FriendsAfterRender },
     "/history": { render: History, afterRender: HistoryAfterRender },
     "/game": { render: Game, afterRender: GameAfterRender },
+    "/lobby": { render: Lobby, afterRender: LobbyAfterRender },
     "/tournament": { render: Tournament, afterRender: TournamentAfterRender },
     "/otherProfile": {
       render: otherProfile,

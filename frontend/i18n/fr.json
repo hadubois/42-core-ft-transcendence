@@ -4,17 +4,19 @@
     "profile": "Profil",
     "friends": "Amis",
     "chat": "Discussion",
-    "game": "Jeu",
+    "game": "Jeu local",
+    "remote": "Jeu à distance",
     "tournament": "Tournoi",
     "history": "Historique",
     "logout": "Déconnexion"
   },
   "home": {
-    "welcome": "BIENVENUE SUR FT_TRANSCENDANCE!",
+    "welcome": "BIENVENUE SUR FT_TRANSCENDANCE !",
     "welcomeBack": "BON RETOUR ",
     "context": "UN JEU DE PONG 42",
     "features": "Découvrez nos fonctionnalités et profitez de votre expérience !",
-    "play": "JOUER",
+    "local": "JEU LOCAL",
+    "remote": "JEU À DISTANCE",
     "profile": "PROFIL",
     "logout": "DÉCONNEXION"
   },

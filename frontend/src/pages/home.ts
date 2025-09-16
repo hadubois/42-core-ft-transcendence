@@ -9,15 +9,19 @@ export function Home(): string {
   </h1>
   <div class="flex flex-col gap-4 items-center justify-center h-full w-full">
     <a href="#/game" data-link
-      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-52 text-center rounded-full" style="font-family: 'Atari'">
-      ${t("home.play")}
+      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-72  text-center rounded-full" style="font-family: 'Atari'">
+      ${t("home.local")}
+    </a>
+    <a href="#/lobby" data-link
+      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-72 text-center rounded-full" style="font-family: 'Atari'">
+      ${t("home.remote")}
     </a>
     <a href="#/profile" data-link
-      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-52 text-center rounded-full" style="font-family: 'Atari'">
+      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-72 text-center rounded-full" style="font-family: 'Atari'">
       ${t("home.profile")}
     </a>
     <a href="#/logout" data-link
-      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-52 text-center rounded-full" style="font-family: 'Atari'">
+      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-72 text-center rounded-full" style="font-family: 'Atari'">
       ${t("home.logout")}
     </a>
   </div>`;
