@@ -17,6 +17,7 @@ class WSService {
 
     this.socket.onmessage = (event: MessageEvent) => {
       const msg = JSON.parse(event.data);
+      console.log(msg.data);
       if (msg.type && this.handlers[msg.type]) {
         this.handlers[msg.type]?.forEach((cb) => cb(msg.data));
       }
