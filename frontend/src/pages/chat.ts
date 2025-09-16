@@ -1,5 +1,6 @@
 import { t } from "../main.js";
 import { NotLogged } from "../components/NotLogged.js";
+import { wsService } from "../components/wsService.js";
 
 export function Chat(): string {
   let isLogged: boolean = true;
@@ -59,15 +60,28 @@ export function ChatAfterRender(): void {
   ) as HTMLDivElement;
   const pseudo = "USERNAME";
 
+  wsService.connect("chat", pseudo);
+
+  function appendMessage(author: string, message: string) {
+    const newMessage = document.createElement("div");
+    newMessage.className = "break-words";
+    newMessage.innerHTML = `<strong>${author}:</strong> ${message}`;
+    chatContainer?.appendChild(newMessage);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+
+  wsService.on("chat", (data) => {
+    appendMessage(data.author, data.message);
+  });
+
   const sendMessage = () => {
     if (messageInput) {
       const messageText = messageInput.value;
       if (messageText.trim() !== "") {
-        const newMessage = document.createElement("div");
-        newMessage.className = "break-words";
-        newMessage.innerHTML = `<strong>${pseudo}:</strong> ${messageText}`;
-        chatContainer?.appendChild(newMessage);
-        chatContainer.scrollTop = chatContainer.scrollHeight;
+        wsService.send({
+          type: "chat",
+          data: { author: pseudo, message: messageText },
+        });
         messageInput.value = "";
       }
     }

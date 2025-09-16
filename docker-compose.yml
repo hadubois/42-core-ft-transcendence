@@ -2,7 +2,6 @@
 # HOT RELOAD POUR POUVOIR REFRESH
 # version: '3.9'
 services:
-
   frontend:
     image: node:18-alpine
     container_name: ft_frontend_dev
@@ -12,7 +11,7 @@ services:
       - /usr/src/app/node_modules
     command: sh -lc "npm install && (npm run dev &) && npx http-server -c-1 . -p 5173 -a 0.0.0.0"
     ports:
-      - "5173:5173"
+      - "8080:5173"
     environment:
       - NODE_ENV=development
 
@@ -26,7 +25,7 @@ services:
     volumes:
       - backend_data:/app/data
       - backend_certs:/app/certs
-      #- ./backend/src/server/public:/app/public # harif's site #
+      # - ./backend/src/server/public:/app/public # harif's site #
       - ./frontend:/app/public # adam's site #
     depends_on:
       - frontend
@@ -42,22 +41,20 @@ services:
 #       - "8080:80"
 #     restart: unless-stopped
 
-
-  # backend:
-  #   build:
-  #     context: ./backend
-  #     dockerfile: Dockerfile
-  #   env_file:
-  #     - ./.env
-  #   volumes:
-  #     - backend_data:/app/data
-  #     - backend_certs:/app/certs
-  #   restart: always
+# backend:
+#   build:
+#     context: ./backend
+#     dockerfile: Dockerfile
+#   env_file:
+#     - ./.env
+#   volumes:
+#     - backend_data:/app/data
+#     - backend_certs:/app/certs
+#   restart: always
 #     # ports:
 #     #   - "443:443"
 #     # networks:
 #     #   - Transcendence
-  
 
 volumes:
   backend_data:
