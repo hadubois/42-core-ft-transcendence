@@ -1,4 +1,5 @@
 import fastifyWebsocket from "@fastify/websocket";
+import { openDB } from "../db/connections.ts";
 
 
 function blockUser(Caller, Target) {
@@ -6,7 +7,7 @@ function blockUser(Caller, Target) {
   let BlockedUsers = await getBlockedUsers(Caller);
   if (!BlockedUsers)
   {
-    connection.query("INSERT INTO BLOCKED_USERS VALUES (?, ?)" [User], [Target],
+    connection.query("INSERT INTO BLOCKED_USERS VALUES (?, ?)", [Caller, Target],
     function (err, rows) {
       if(err)
       {
@@ -18,10 +19,24 @@ function blockUser(Caller, Target) {
     }
   );
   }
-  for (const Targets of BlockedUsers)
+  else
   {
-    if (Target == Targets)
-      return NULL;
+    for (const Targets of BlockedUsers)
+    {
+      if (Target == Targets)
+        return NULL;
+    }
+    BlockedUsers.push(Target);
+    connection.query("INSERT INTO BLOCKED_USERS VALUES (?, ?)", [Caller, BlockedUsers],
+    function (err, rows) {
+      if(err)
+      {
+        console.log("Query ERROR: " + err);
+        Failure(err);
+      }
+      else
+        Success(rows); 
+    });
   }
 }
 
@@ -31,7 +46,7 @@ function UnblockUser(Caller, Target) {
 
 async function getBlockedUsers(User) {
   return new Promise(function(Success, Failure) {
-    connection.query("SELECT * FROM BLOCKED_USERS WHERE owner = ?" [User],
+    connection.query("SELECT * FROM BLOCKED_USERS WHERE owner = ?", [User],
       function (err, rows) {
         if(err)
         {
