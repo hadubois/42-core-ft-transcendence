@@ -26,10 +26,12 @@ services:
     volumes:
       - backend_data:/app/data
       - backend_certs:/app/certs
-      - ./backend/server/public:/app/public # replace down volume by this for HOT RELOAD on ./backend/server/public/ dir#
+    #   - ./backend/server/public:/app/public # replace down volume by this for HOT RELOAD on ./backend/server/public/ dir#
       - ./frontend:/app/public
     depends_on:
       - frontend
+    env_file:
+      - ./.env
     restart: always
 
 # =======VERSION DE PROD=======
@@ -58,7 +60,6 @@ services:
 #     # networks:
 #     #   - Transcendence
   
-
 volumes:
   backend_data:
 

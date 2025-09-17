@@ -22,7 +22,6 @@ const app = fastify({
 const { db } = openDB();
 app.decorate("db", db);
 
-
 async function start() {
   /* gestion des websockets */
   await app.register(fastifyWebsocket);
@@ -40,9 +39,27 @@ async function start() {
     app.log.info(req.params);
   });
   app.get("/debug/users", () => {
-  const rows = app.db.prepare("SELECT id, email, username FROM users").all();
-  return rows;
+//   app.db.prepare("INSERT INTO users (email, username) VALUES ('morty@gmail.com', 'morty')").all();
+  const stmt = app.db.prepare("SELECT user_id, email, username FROM users");
+  app.log.info({ reader: stmt.reader }, "users stmt");
+  return stmt.all(); // doit marcher si reader === true
   });
+  // GET /debug/messages?sender=1&receiver=2
+	app.get("/debug/messages", (req) => {
+	const { sender, receiver } = req.query ?? {};
+	const sql = `
+		SELECT msg_id, sender_id, receiver_id, content, created_at
+		FROM messages
+		WHERE (? IS NULL OR sender_id = ?)
+		AND (? IS NULL OR receiver_id = ?)
+		ORDER BY created_at ASC
+		LIMIT 100
+	`;
+	return app.db.prepare(sql).all(
+		sender ?? null, sender ?? null,
+		receiver ?? null, receiver ?? null
+	);
+	});
 
   /* demarrage serv */
   await app.listen({ port: 443, host: "0.0.0.0" });
