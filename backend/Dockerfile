@@ -23,6 +23,10 @@ RUN	npm run build \
 	&& npm cache clean --force
 
 COPY entrypoint.sh 	./entrypoint.sh
+RUN set -eux; \
+    sed -i 's/\r$//' /app/entrypoint.sh; \
+    sed -i '1s/^\xEF\xBB\xBF//' /app/entrypoint.sh;
+
 
 RUN chmod +x entrypoint.sh && chown node:db ./entrypoint.sh \
 	&& chown -R node:db /app/certs && chown -R node:db /app

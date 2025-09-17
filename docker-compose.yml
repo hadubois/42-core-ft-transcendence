@@ -26,8 +26,8 @@ services:
     volumes:
       - backend_data:/app/data
       - backend_certs:/app/certs
-    #   - ./backend/server/public:/app/public # replace down volume by this for HOT RELOAD on ./backend/server/public/ dir#
-      - ./frontend:/app/public
+      #- ./backend/src/server/public:/app/public # harif's site #
+      - ./frontend:/app/public # adam's site #
     depends_on:
       - frontend
     env_file:

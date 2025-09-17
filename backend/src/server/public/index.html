@@ -9,19 +9,36 @@
         body {
             background-color: darkseagreen;
         }
+
+        .myMsg {
+            text-align: right;
+            margin: 0;
+            padding: 0 4px;
+        }
     
-        div {
+        #btnContainer {
             text-align: center;
+        }
+
+        #container {
+            text-align: center;
+            margin: 2%;
+        }
+
+        p {
+            margin: 0;
+            padding: 0 4px;
         }
     </style>
     <title>test_master_volume1</title>
 </head>
 <body>
-    <div>
+    <div id="btnContainer">
         <h1>welcome to my awesome web site for the masters of the secure world<br> vol.1</h1>
         <button id="gameBtn">game</button>
         <button id="chatBtn">chat</button>
     </div>
-    <script src="./src/handleBtns.js" defer></script>
+    <div id="container"></div>
+    <script type="module" src="./src/main.js" defer></script>
 </body>
 </html>
