@@ -32,5 +32,4 @@ USER node
 EXPOSE 443
 ENTRYPOINT [ "/app/entrypoint.sh" ]
 
-
 CMD [ "node", "src/server/initServer.js" ]
