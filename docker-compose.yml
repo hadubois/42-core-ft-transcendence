@@ -11,7 +11,7 @@ services:
       - /usr/src/app/node_modules
     command: sh -lc "npm install && (npm run dev &) && npx http-server -c-1 . -p 5173 -a 0.0.0.0"
     ports:
-      - "8080:5173"
+      - "5173:5173"
     environment:
       - NODE_ENV=development
 
@@ -21,7 +21,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     ports:
-      - 443:443
+      - 8080:443
     volumes:
       - backend_data:/app/data
       - backend_certs:/app/certs

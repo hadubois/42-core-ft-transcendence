@@ -15,6 +15,11 @@ import { Lobby, LobbyAfterRender } from "./pages/lobby.js";
 let translations: Record<string, any> = {};
 let currentLang = "en";
 let router: Router;
+let isConnected = false;
+
+export function setConnection(value: boolean) : void{
+	isConnected = value;
+}
 
 function updateStaticContent() {
   const elements = document.querySelectorAll("[data-translate]");

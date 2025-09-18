@@ -4,7 +4,7 @@ import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import fastifyWebsocket from "@fastify/websocket";
 import fastifyStatic from "@fastify/static";
-import { handleWss } from "./handleWss.js";
+import { handleWss } from "./HandleWss.js";
 import { openDB } from "../db/connections.ts";
 
 const app = fastify({

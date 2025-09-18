@@ -1,41 +1,24 @@
-type MessageHandler = (data: any) => void;
+import { setConnection } from "../main.js";
+import { appendMessage } from "../pages/chat.js";
 
-class WSService {
-  private socket: WebSocket | null = null;
-  private handlers: {
-    [type: string]: MessageHandler[];
-  } = {};
-
-  connect(type: string, alias: string) {
+export function initWebSocket():WebSocket {
     const url = "wss://" + location.host + "/wss";
-    this.socket = new WebSocket(url);
-    console.log(this.socket);
-
-    this.socket.onopen = () => {
-      this.socket?.send(JSON.stringify({ type, name: alias }));
+    const ws = new WebSocket(url);
+    ws.onopen = () => {
+        setConnection(true);
+		console.log("Connection opened");
     };
 
-    this.socket.onmessage = (event: MessageEvent) => {
-      const msg = JSON.parse(event.data);
-      console.log(msg.data);
-      if (msg.type && this.handlers[msg.type]) {
-        this.handlers[msg.type]?.forEach((cb) => cb(msg.data));
-      }
+    ws.onmessage = (raw) => {
+        console.log("Received raw " + raw);
+        const msg = JSON.parse(raw.data);
+        console.log("Received msg type == " + msg.type);
+		if (msg.type === "chat")
+			appendMessage(msg);
     };
-  }
 
-  send(data: any) {
-    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify(data));
+    ws.onclose = () => {
+       setConnection(false);
     }
-  }
-
-  on(type: string, handler: MessageHandler) {
-    if (!this.handlers[type]) {
-      this.handlers[type] = [];
-    }
-    this.handlers[type].push(handler);
-  }
+    return ws;
 }
-
-export const wsService = new WSService();

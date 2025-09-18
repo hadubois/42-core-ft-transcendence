@@ -1,6 +1,6 @@
 import { t } from "../main.js";
 import { NotLogged } from "../components/NotLogged.js";
-import { wsService } from "../components/wsService.js";
+import { initWebSocket } from "../components/wsService.js";
 
 export function Chat(): string {
   let isLogged: boolean = true;
@@ -48,6 +48,18 @@ export function Chat(): string {
   </div>`;
 }
 
+let ws = initWebSocket();
+
+export function appendMessage(message: string) { 
+	const chatContainer = document.getElementById("chat_container") as HTMLDivElement;
+	
+	const newMessage = document.createElement("div");
+    newMessage.className = "break-words";
+    newMessage.innerHTML = `<strong>${message.author}:</strong> ${message.msg}`;
+    chatContainer?.appendChild(newMessage);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+
 export function ChatAfterRender(): void {
   const sendButton = document.getElementById(
     "send_button"
@@ -55,31 +67,25 @@ export function ChatAfterRender(): void {
   const messageInput = document.getElementById(
     "message_input"
   ) as HTMLInputElement;
-  const chatContainer = document.getElementById(
-    "chat_container"
-  ) as HTMLDivElement;
+
   const pseudo = "USERNAME";
 
-  wsService.connect("chat", pseudo);
 
-  function appendMessage(author: string, message: string) {
-    const newMessage = document.createElement("div");
-    newMessage.className = "break-words";
-    newMessage.innerHTML = `<strong>${author}:</strong> ${message}`;
-    chatContainer?.appendChild(newMessage);
-    chatContainer.scrollTop = chatContainer.scrollHeight;
-  }
+//   ws.connect("chatws", pseudo);
 
-  wsService.on("chat", (data) => {
-    appendMessage(data.author, data.message);
-  });
+
+
+//   ws.on("chat", appendMessage);
+  // ws.on("chat", (data) => {
+  //   appendMessage(data.author, data.msg);
+  // });
 
   const sendMessage = () => {
     if (messageInput) {
       const messageText = messageInput.value;
       console.log(pseudo + ": " + messageText);
       if (messageText.trim() !== "") {
-        wsService.send(
+        ws.send(
           JSON.stringify({
             type: "chat",
             data: { author: pseudo, message: messageText },
