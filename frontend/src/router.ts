@@ -21,17 +21,22 @@ export class Router {
   public loadRoute() {
     const hash = window.location.hash || "#/";
     const path = hash.slice(1);
+    let page: Page | undefined;
+    let id: string | undefined;
+
     if (path.startsWith("game/")) {
-      const gameId = path.slice("/game".length);
-      const page = this.routes["/game"];
-      if (page) {
-        this.app.innerHTML = page!.render(gameId);
-        page.afterRender(gameId);
-      }
+      id = path.slice("game/".length);
+      page = this.routes["/game"];
+    } else if (path.startsWith("lobby/")) {
+      id = path.slice("lobby/".length);
+      page = this.routes["/lobby"];
     } else {
-      const page = this.routes[path] || this.routes["404"];
-      this.app.innerHTML = page!.render();
-      page!.afterRender();
+      page = this.routes[path] || this.routes["404"];
+    }
+
+    if (page) {
+      this.app.innerHTML = page.render(id);
+      page.afterRender(id);
     }
   }
 }

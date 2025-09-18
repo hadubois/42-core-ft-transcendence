@@ -1,5 +1,6 @@
 import { NotLogged } from "../components/NotLogged.js";
 import { t } from "../main.js";
+import { createGameID, joinLobby } from "../components/createGame.js";
 
 let joiningGame = false;
 let creatingGame = false;
@@ -9,70 +10,83 @@ let playersReady = [
   { ready: true, nickname: "Jane" },
 ];
 
+function getGameIdFromHash(): string | null {
+  const match = window.location.hash.match(/#\/lobby\/([^/]+)/);
+  return match ? match[1] ?? null : null;
+}
+
 export function getLoggedContent(): string {
   let loggedContent = "";
 
   if (!joiningGame && !creatingGame) {
     return (loggedContent = `
-      <div class="p-10 space-y-5 w-full h-full flex flex-1 flex-col items-center justify-center">
-        <button type="button"
-            id="createGameBtn"
-            class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
-            style="font-family: 'Atari'">${t("lobby.create")}
-        </button>
-        <button type="button"
-            id="joinGameBtn"
-            class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
-            style="font-family: 'Atari'">${t("lobby.join")}
-        </button>
-      </div>
-      `);
+    <div class="p-6 sm:p-10 space-y-6 w-full h-full flex flex-1 flex-col items-center justify-center">
+
+      <button type="button"
+          id="createGameBtn"
+          class="bg-[#d9a43b] text-[#353c4a] rounded-full w-64 h-12 sm:h-14 hover:bg-yellow-100 cursor-pointer transition mb-2 sm:mb-4"
+          style="font-family: 'Atari'">
+          ${t("lobby.create")}
+      </button>
+
+      <button type="button"
+          id="joinGameBtn"
+          class="bg-[#d9a43b] text-[#353c4a] rounded-full w-64 h-12 sm:h-14 hover:bg-yellow-100 cursor-pointer transition"
+          style="font-family: 'Atari'">
+          ${t("lobby.join")}
+      </button>
+    </div>
+  `);
   } else if (creatingGame) {
+    const gameID = getGameIdFromHash();
     return (loggedContent = `
-      <div class="p-10 space-y-5 w-full h-full flex flex-1 flex-col items-center justify-center">
-          <p class="px-5 text-2xl" style="font-family: 'Atari'">
-            ${t("lobby.share")} GAMEID
-          </p>
-        <div class="flex flex-row justify-center">
-          <div id="waitingColumn" class=" text-red-500 px-16 text-2xl py-10" style="font-family: 'Atari'">
-            <p class="font-bold ">
-            ${t("lobby.playerWaiting")}</p>
-          </div>
-          <div id="readyColumn" class="text-green-500 px-16 text-2xl py-10" style="font-family: 'Atari'">
-            <p class="font-bold">
-            ${t("lobby.playerReady")}</p>
-          </div>
+    <div class="p-6 sm:p-10 space-y-6 w-full h-full flex flex-1 flex-col items-center justify-center">
+
+      <p class="px-4 text-base sm:text-lg md:text-xl text-center" style="font-family: 'Atari'">
+        ${t("lobby.share")} <span class="font-bold">${gameID}</span>
+      </p>
+
+      <div class="flex flex-col sm:flex-row justify-center gap-6 sm:gap-16 mt-6">
+        <div id="waitingColumn" class="text-red-500 text-base sm:text-lg md:text-xl text-center" style="font-family: 'Atari'">
+          <p class="font-bold">${t("lobby.playerWaiting")}</p>
         </div>
-        <div id="loadingBar" class="hidden mt-8">
-          <progress max="100" value="0" class="w-96"></progress>
+        <div id="readyColumn" class="text-green-500 text-base sm:text-lg md:text-xl text-center" style="font-family: 'Atari'">
+          <p class="font-bold">${t("lobby.playerReady")}</p>
         </div>
-        <button type="button"
-            id="readyBtn"
-            class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
-            style="font-family: 'Atari'">
-            ${t("lobby.ready")}
-        </button>
       </div>
-      `);
+
+      <div id="loadingBar" class="hidden mt-6 sm:mt-8 w-full sm:w-96">
+        <progress max="100" value="0" class="w-full"></progress>
+      </div>
+
+      <button type="button"
+          id="readyBtn"
+          class="bg-[#d9a43b] text-[#353c4a] rounded-full w-64 h-12 hover:bg-yellow-100 cursor-pointer transition"
+          style="font-family: 'Atari'">
+          ${t("lobby.ready")}
+      </button>
+    </div>
+  `);
   } else if (joiningGame) {
     return (loggedContent = `
-      <div class="p-10 space-y-5 w-full h-full flex flex-1 flex-col items-center justify-center">
-        <p class="px-5 text-2xl" style="font-family: 'Atari'">
+      <div class="p-6 sm:p-10 space-y-6 w-full h-full flex flex-1 flex-col items-center justify-center">
+
+        <p class="px-4 text-base sm:text-lg md:text-xl text-center mb-2 sm:mb-4" style="font-family: 'Atari'">
           ${t("lobby.joinExisting")}
         </p>
-        <div class="flex mb-3 w-3/4 mx-auto mt-auto">
+
+        <div class="flex flex-col sm:flex-row w-full sm:w-3/4 lg:w-1/2 mt-4 gap-3 sm:gap-0">
           <input 
             type="text"
-            id="message_input"
+            id="gameID_input"
             placeholder="GAMEID..."
-            class="border rounded-l-lg px-4 py-2 flex-1 break-words"
+            class="border rounded-lg sm:rounded-l-lg sm:rounded-r-none px-4 py-2 h-12 sm:h-14 flex-1 text-center sm:text-left"
             style="font-family: 'Atari'"
           />
           <button
             id="joinLobby"
-            class="bg-[#d9a43b] text-[#353c4a] rounded-r-lg px-4 py-2 hover:bg-yellow-100 transition"
-            style="font-family: 'Atari'"
-          >
+            class="bg-[#d9a43b] text-[#353c4a] rounded-lg sm:rounded-r-lg sm:rounded-l-none px-4 py-2 h-12 sm:h-14 min-w-[120px] sm:min-w-[150px] hover:bg-yellow-100 transition"
+            style="font-family: 'Atari'">
             ${t("lobby.join")}
           </button>
         </div>
@@ -139,7 +153,13 @@ export function LobbyAfterRender(): void {
         progress.value = value;
         if (value >= 100) {
           clearInterval(interval);
-          console.log("Partie commencée !");
+          const gameId = getGameIdFromHash();
+          if (gameId) {
+            window.location.hash = `#/game/${gameId}`;
+            console.log("Game started!");
+          } else {
+            console.error("No gameID found in URL");
+          }
         }
       }, 300);
     } else {
@@ -168,10 +188,16 @@ export function LobbyAfterRender(): void {
 
   const createGame = document.getElementById("createGameBtn");
   if (createGame) {
-    createGame.addEventListener("click", () => {
+    createGame.addEventListener("click", async () => {
       console.log("New game creation asked");
-      creatingGame = true;
-      renderLobby();
+      try {
+        const gameId = await createGameID();
+        creatingGame = true;
+        window.location.hash = `#/lobby/${gameId}`;
+        renderLobby;
+      } catch (e) {
+        console.error("Error creating game");
+      }
     });
   }
 
@@ -181,6 +207,21 @@ export function LobbyAfterRender(): void {
       console.log("Join existing game asked");
       joiningGame = true;
       renderLobby();
+    });
+  }
+
+  const joinLobbyBtn = document.getElementById("joinLobby");
+  if (joinLobbyBtn) {
+    joinLobbyBtn.addEventListener("click", async () => {
+      const input = document.getElementById("gameID_input") as HTMLInputElement;
+      const gameId = input.value.trim();
+      if (!gameId) return;
+
+      try {
+        await joinLobby(gameId);
+      } catch (e) {
+        alert("Erreur: " + e);
+      }
     });
   }
 
