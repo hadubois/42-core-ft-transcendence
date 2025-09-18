@@ -1,63 +1,30 @@
 import fastifyWebsocket from "@fastify/websocket";
 import { openDB } from "../db/connections.ts";
 
+const { db, dbPath } = openDB();
 
 function blockUser(Caller, Target) {
-  /* REQUETE SQL POUR BLOQUER UN USER */
-  let BlockedUsers = await getBlockedUsers(Caller);
-  if (!BlockedUsers)
-  {
-    connection.query("INSERT INTO BLOCKED_USERS VALUES (?, ?)", [Caller, Target],
-    function (err, rows) {
-      if(err)
-      {
-        console.log("Query ERROR: " + err);
-        Failure(err);
-      }
-      else
-        Success(rows); 
-    }
-  );
-  }
-  else
-  {
-    for (const Targets of BlockedUsers)
-    {
-      if (Target == Targets)
-        return NULL;
-    }
-    BlockedUsers.push(Target);
-    connection.query("INSERT INTO BLOCKED_USERS VALUES (?, ?)", [Caller, BlockedUsers],
-    function (err, rows) {
-      if(err)
-      {
-        console.log("Query ERROR: " + err);
-        Failure(err);
-      }
-      else
-        Success(rows); 
-    });
-  }
+  const row = getBlockedUsers(Caller);
+  if (row.includes(Target))
+    return;
+  row.push(Target);
+  const result = db.prepare("INSERT INTO BLOCKED_USERS VALUES (?, ?) " + "ON CONFLICT(owner) DO UPDATE SET blocked_users=?").get(Caller, row, row);
 }
 
 function UnblockUser(Caller, Target) {
-    /* REQUETE SQL POUR BLOQUER UN USER */
+  const row = getBlockedUsers(Caller);
+  if (row.includes(Target))
+  {
+    row = row.filter(x => x !== Target)
+  	const result = db.prepare("INSERT INTO BLOCKED_USERS VALUES (?, ?) " + "ON CONFLICT(owner) DO UPDATE SET blocked_users=?").get(Caller, row, row);
+  }
 }
 
-async function getBlockedUsers(User) {
-  return new Promise(function(Success, Failure) {
-    connection.query("SELECT * FROM BLOCKED_USERS WHERE owner = ?", [User],
-      function (err, rows) {
-        if(err)
-        {
-          console.log("Query ERROR: " + err);
-          Failure(err);
-        }
-        else
-          Success(rows); 
-      }
-    );   
-  });
+function getBlockedUsers(Caller) {
+	const row = db.prepare("SELECT * FROM BLOCKED_USERS WHERE owner = ?").get(Caller);
+  if (!row)
+    return [];
+  return JSON.parse(row);
 }
 
 let Clients = new Set();
