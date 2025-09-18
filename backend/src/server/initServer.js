@@ -6,6 +6,7 @@ import fastifyWebsocket from "@fastify/websocket";
 import fastifyStatic from "@fastify/static";
 import { handleWss } from "./handleWss.js";
 import { openDB } from "../db/connections.ts";
+import cookie from "@fastify/cookie";
 
 const app = fastify({
   logger: {
@@ -21,6 +22,7 @@ const app = fastify({
 
 const { db } = openDB();
 app.decorate("db", db);
+app.register(cookie, { secret: process.env.SESSION_SECRET });
 
 async function start() {
   /* gestion des websockets */
