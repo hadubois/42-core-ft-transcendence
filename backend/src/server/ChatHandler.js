@@ -27,29 +27,20 @@ function getBlockedUsers(Caller) {
   return JSON.parse(row);
 }
 
-let Clients = new Set();
 function broadcastMsg(Clients, msg) {
-  for (const key of Clients)
+	console.log(Clients);
+  for (const [key, value] of Clients)
   {
     key.send(msg);
   }
 }
 
-export function handleWss(app) {
+export function handleChatWss(connection, data, username, ClientsMap) {
 
-  app.get("/chatwss", { websocket: true }, (connection, req) => {
     const ws = connection;
-    Clients.add(ws);
-    console.log("Added ws to Clients Set");
-    ws.on("message", (raw) => {
-      const msg = JSON.parse(raw.toString());
-      console.log(raw.toString());
-      console.log(msg);
-      console.log(msg.type);
-      app.log.info("[Chat Websocket] received: %s", msg.data);
-      if (msg.type === "chat")
-        broadcastMsg(Clients, JSON.stringify({type: "chat", author: msg.data.author, msg: msg.data.message}));
-    });
-    ws.on("close", () => app.log.info("[ws] close"));
-  });
-}
+	const msg = JSON.parse(data.toString());
+	console.log(data.toString());
+	console.log(msg);
+	console.log(msg.type);
+	broadcastMsg(ClientsMap, JSON.stringify({type: "chat", author: username, msg: msg.data.message}));
+};
