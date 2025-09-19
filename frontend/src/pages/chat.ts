@@ -48,7 +48,10 @@ export function Chat(): string {
   </div>`;
 }
 
-let ws = initWebSocket();
+let ws: WebSocket | null = null;
+initWebSocket().then((value) => {
+  ws = value;
+})
 
 export function appendMessage(message: string) { 
 	const chatContainer = document.getElementById("chat_container") as HTMLDivElement;

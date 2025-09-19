@@ -12,8 +12,8 @@ RUN apk update \
 COPY package*.json	./
 COPY ./src/server/initServer.js ./
 COPY ./src/server/HandleWss.js ./
-COPY ./src/server/ChatHandler.js ./
 COPY ./src/server/routes.js ./
+COPY ./src/server/ChatHandler.js ./
 RUN	npm ci
 
 COPY tsconfig.json	./

@@ -1,4 +1,6 @@
 import { NotLogged } from "../components/NotLogged.js";
+import { initWebSocket } from "../components/wsService.js";
+import { isConnected } from "../main.js";
 import { t } from "../main.js";
 
 let joiningGame = false;
@@ -49,7 +51,7 @@ export function Lobby(): string {
   </div>`;
 }
 
-export function LobbyAfterRender(): void {
+export async function LobbyAfterRender(): Promise<void> {
   const createGame = document.getElementById("createGameBtn");
   const joinGame = document.getElementById("joinGameBtn");
 
@@ -64,6 +66,21 @@ export function LobbyAfterRender(): void {
     joinGame.addEventListener("click", () => {
       console.log("Join existing game asked");
       joiningGame = true;
+    });
+  }
+
+  /* regex test */
+  const ws = await initWebSocket();
+
+  const foo: string = "salut les gars";
+  const bar: string = "game_create";
+  const jul: string = "master_game";
+  const pul: string = "gamepoulet";
+  const foobar = [foo, bar, jul, pul];
+
+  if (isConnected) {
+    foobar.forEach((elt) => {
+      ws.send(JSON.stringify({ type: elt }));
     });
   }
 

@@ -1,24 +1,29 @@
-import { setConnection } from "../main.js";
+import { isConnected, setConnection } from "../main.js";
 import { appendMessage } from "../pages/chat.js";
 
-export function initWebSocket():WebSocket {
+export function initWebSocket(): Promise<WebSocket> {
     const url = "wss://" + location.host + "/wss";
     const ws = new WebSocket(url);
-    ws.onopen = () => {
-        setConnection(true);
-		console.log("Connection opened");
-    };
+    return new Promise((resolve, reject) => {
+        ws.onopen = () => {
+            setConnection(true);
+            console.log("Connection opened");
+            resolve(ws);
+        };
 
-    ws.onmessage = (raw) => {
-        console.log("Received raw " + raw);
-        const msg = JSON.parse(raw.data);
-        console.log("Received msg type == " + msg.type);
-		if (msg.type === "chat")
-			appendMessage(msg);
-    };
+        ws.onmessage = (raw) => {
+            const msg = JSON.parse(raw.data);
+            console.log("Received msg type == " + msg.type);
+            if (msg.type === "chat")
+                appendMessage(msg);
+        };
 
-    ws.onclose = () => {
-       setConnection(false);
-    }
-    return ws;
+        ws.onerror = () => {
+            reject(new Error("Can not connect to server."))
+        }
+
+        ws.onclose = () => {
+            setConnection(false);
+        }
+    })
 }
