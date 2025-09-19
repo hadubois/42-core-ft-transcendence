@@ -17,8 +17,8 @@ let currentLang = "en";
 let router: Router;
 let isConnected = false;
 
-export function setConnection(value: boolean) : void{
-	isConnected = value;
+export function setConnection(value: boolean): void {
+  isConnected = value;
 }
 
 function updateStaticContent() {
