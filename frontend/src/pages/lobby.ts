@@ -2,6 +2,7 @@ import { NotLogged } from "../components/NotLogged.js";
 import { initWebSocket } from "../components/wsService.js";
 import { isConnected } from "../main.js";
 import { t } from "../main.js";
+import { ws } from "../components/wsService.js";
 
 let joiningGame = false;
 let creatingGame = false;
@@ -70,8 +71,6 @@ export async function LobbyAfterRender(): Promise<void> {
   }
 
   /* regex test */
-  const ws = await initWebSocket();
-
   const foo: string = "salut les gars";
   const bar: string = "game_create";
   const jul: string = "master_game";
@@ -86,3 +85,6 @@ export async function LobbyAfterRender(): Promise<void> {
 
   console.log("Lobby page loaded");
 }
+
+export function lobbyRouter(msg: object) {
+};

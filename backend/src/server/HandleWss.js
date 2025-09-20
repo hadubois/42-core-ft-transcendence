@@ -1,5 +1,6 @@
 import fastifyWebsocket from "@fastify/websocket";
 import { handleChatWss } from "./ChatHandler.js";
+import { gameRouter } from "./game/router.js";
 
 export function handleWss(app) {
 	let ClientsMap = new Map();
@@ -12,12 +13,20 @@ export function handleWss(app) {
 
 		ws.on("message", (raw) => {
 			const msg = JSON.parse(raw.toString());
-			if (msg.type === "chat")
-				handleChatWss(ws, raw, username, ClientsMap);
-			if (/^game/.test(msg.type))
-				ws.send(JSON.stringify({type: msg.type}))
-			else {
-				ws.send(JSON.stringify({type: "invalid type " + msg.type}))
+			switch (msg.type) {
+				case "pong":
+					ws.isConnected = true;
+					break;
+
+				case "chat":
+					handleChatWss(ws, raw, username, ClientsMap);
+					break;
+
+				default:
+					if (/^game_/.test(msg.type))
+						gameRouter(ws, msg);
+					else
+						ws.send(JSON.stringify({ type: "error", data: "[server] Unknow message type: " + msg.type }))
 			}
 		});
 
@@ -26,6 +35,9 @@ export function handleWss(app) {
 			app.log.info("[ws] close")
 		});
 
-		ws.send(JSON.stringify({ type: "hello", data: "Hello from [server]" }))
+		ws.send(JSON.stringify({ type: "ping", data: "[server] first ping" }))
+		setInterval(() => {
+			ws.send(JSON.stringify({ type: "ping", data: "[server] ping" }))
+		}, 1e4)
 	});
 }
