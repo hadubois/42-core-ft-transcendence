@@ -39,5 +39,16 @@ export function handleWss(app) {
 		setInterval(() => {
 			ws.send(JSON.stringify({ type: "ping", data: "[server] ping" }))
 		}, 1e4)
+
+		/* Gestion d'erreurs */
+		ws.on("error", (err) => {
+			console.log(`[server] error on client ${connection.id}: ${err.message}`);
+		});
+		process.on("uncaughtException", (err) => {
+			console.error("[server] uncaught exception:", err);
+		});
+		process.on("unhandledRejection", (err) => {
+			console.error("[server] unhandled rejection:", err);
+		});
 	});
 }

@@ -37,7 +37,7 @@ export function Lobby(): string {
 
   return `
     <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
-      <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
+      <div id="container" class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
         <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
         ${t("lobby.lobby")}
       </h1>
@@ -58,33 +58,74 @@ export async function LobbyAfterRender(): Promise<void> {
 
   if (createGame) {
     createGame.addEventListener("click", () => {
+      ws?.send(JSON.stringify({type: "game_create", data: {username: "MORTYauthentique"}}))
       console.log("New game creation asked");
-      creatingGame = true;
     });
   }
 
   if (joinGame) {
     joinGame.addEventListener("click", () => {
+      const container = document.getElementById("container") as HTMLDivElement;
+      container.innerHTML = `
+      <input id="gameIdInput" type="text" placeHolder="gameId"/>
+      <button id=sumbitGameId>submit</button>
+      `;
+      const button = document.getElementById("sumbitGameId")?.addEventListener("click", () => {
+        const input = document.getElementById("gameIdInput") as HTMLInputElement;
+        ws?.send(JSON.stringify({type: "game_join", data: {roomId: input.value, username: "LUCASindomptable"}}))
+        input.value = "";
+      })
       console.log("Join existing game asked");
-      joiningGame = true;
-    });
-  }
-
-  /* regex test */
-  const foo: string = "salut les gars";
-  const bar: string = "game_create";
-  const jul: string = "master_game";
-  const pul: string = "gamepoulet";
-  const foobar = [foo, bar, jul, pul];
-
-  if (isConnected) {
-    foobar.forEach((elt) => {
-      ws.send(JSON.stringify({ type: elt }));
     });
   }
 
   console.log("Lobby page loaded");
 }
 
-export function lobbyRouter(msg: object) {
+export function displayWaitPlayer2(gameId: string) {
+  const container = document.getElementById("container") as HTMLDivElement;
+  container.innerHTML = `
+    <p>
+      Your gameId is: ${gameId} <br>
+      waiting for a 2nd player
+    </p>
+  `;
+}
+
+export let gameConfig: any = null;
+export function initRenderer(config: any) {
+  const container = document.getElementById("container") as HTMLDivElement;
+  gameConfig = config;
+  container.innerHTML = `
+    <p> LOADING... </p>
+      `;
+}
+
+export function lobbyRouter(msg: any) {
+  console.log("[" + msg.type + "]")
+  switch (msg.type) {
+    case "game_created":
+      displayWaitPlayer2(msg.data);
+      creatingGame = true;
+      break;
+
+    case "game_joined":
+      joiningGame = true;
+      break;
+
+    case "game_init":
+      initRenderer(msg.data);
+      break;
+
+    case "game_loop":
+      console.log(msg.data)
+      break;
+
+    case "error":
+      console.log(msg.data)
+      break;
+
+    default:
+      console.debug("[client] Unknow message type: " + msg.type)
+  }
 };

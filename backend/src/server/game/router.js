@@ -1,12 +1,17 @@
+import { createRoom } from "./lobby.js";
+import { joinRoom } from "./lobby.js";
+
 export function gameRouter(ws, msg) {
     switch (msg.type) {
         case "game_create":
-            ws.send(JSON.stringify({ type: "game_create" }));
+            createRoom(ws)
             break;
 
         case "game_join":
-            ws.send(JSON.stringify({ type: "game_create" }));
+            joinRoom(ws, msg.data)
             break;
+
+        /* TODO ajouter un etat ready or not */
 
         default:
             ws.send(JSON.stringify({ type: "invalid type " + msg.type }));
