@@ -1,11 +1,19 @@
 import { NotLogged } from "../components/NotLogged.js";
 import { t } from "../main.js";
-import { createGameID, joinLobby } from "../components/createGame.js";
+import { createGameID, joinLobby } from "../components/multi/createGame.js";
+import { ws } from "../components/connect.js";
 
 let joiningGame = false;
 let creatingGame = false;
 
-let playersReady = [
+export function setCreatingGame(value: boolean): void {
+  creatingGame = value;
+}
+export function setJoiningGame(value: boolean): void {
+  joiningGame = value;
+}
+
+export let playersReady = [
   { ready: false, nickname: "John" },
   { ready: true, nickname: "Jane" },
 ];
@@ -118,60 +126,68 @@ export function Lobby(): string {
     </div>`;
 }
 
-export function LobbyAfterRender(): void {
-  function updatePlayersDisplay() {
-    const waitingCol = document.getElementById("waitingColumn");
-    const readyCol = document.getElementById("readyColumn");
-    const loadingBar = document.getElementById("loadingBar");
-    const progress = loadingBar?.querySelector("progress");
+export function updatePlayersDisplay() {
+  const waitingCol = document.getElementById("waitingColumn");
+  const readyCol = document.getElementById("readyColumn");
+  const loadingBar = document.getElementById("loadingBar");
+  const progress = loadingBar?.querySelector("progress");
 
-    if (!waitingCol || !readyCol || !loadingBar || !progress) return;
+  if (!waitingCol || !readyCol || !loadingBar || !progress) return;
 
-    waitingCol.innerHTML = `<p class="font-bold">${t(
-      "lobby.playerWaiting"
-    )}</p>`;
-    readyCol.innerHTML = `<p class="font-bold">${t("lobby.playerReady")}</p>`;
+  waitingCol.innerHTML = `<p class="font-bold">${t("lobby.playerWaiting")}</p>`;
+  readyCol.innerHTML = `<p class="font-bold">${t("lobby.playerReady")}</p>`;
 
-    playersReady.forEach((p) => {
-      const pElem = document.createElement("p");
-      pElem.textContent = p.nickname;
-      if (p.ready) {
-        readyCol.appendChild(pElem);
-      } else {
-        waitingCol.appendChild(pElem);
-      }
-    });
-
-    if (playersReady.every((p) => p.ready)) {
-      loadingBar.classList.remove("hidden");
-
-      let value = 0;
-      progress.value = 0;
-
-      const interval = setInterval(() => {
-        value += 10;
-        progress.value = value;
-        if (value >= 100) {
-          clearInterval(interval);
-          const gameId = getGameIdFromHash();
-          if (gameId) {
-            window.location.hash = `#/game/${gameId}`;
-            console.log("Game started!");
-          } else {
-            console.error("No gameID found in URL");
-          }
-        }
-      }, 300);
+  playersReady.forEach((p) => {
+    const pElem = document.createElement("p");
+    pElem.textContent = p.nickname;
+    if (p.ready) {
+      readyCol.appendChild(pElem);
     } else {
-      loadingBar.classList.add("hidden");
+      waitingCol.appendChild(pElem);
     }
-  }
+  });
 
+  if (playersReady.every((p) => p.ready)) {
+    loadingBar.classList.remove("hidden");
+
+    let value = 0;
+    progress.value = 0;
+
+    const interval = setInterval(() => {
+      value += 10;
+      progress.value = value;
+      if (value >= 100) {
+        clearInterval(interval);
+        const gameId = getGameIdFromHash();
+        if (gameId) {
+          window.location.hash = `#/game/${gameId}`;
+          console.log("Game started!");
+        } else {
+          console.error("No gameID found in URL");
+        }
+      }
+    }, 300);
+  } else {
+    loadingBar.classList.add("hidden");
+  }
+}
+
+export function LobbyAfterRender(): void {
   const readyBtn = document.getElementById("readyBtn");
   if (readyBtn) {
     readyBtn.addEventListener("click", () => {
-      playersReady[0]!.ready = true;
-      updatePlayersDisplay();
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(
+          JSON.stringify({
+            type: "lobby",
+            data: {
+              action: "player_ready",
+              gameId: getGameIdFromHash(),
+              ready: true,
+            },
+          })
+        );
+      }
     });
   }
 

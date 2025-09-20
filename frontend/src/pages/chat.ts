@@ -1,6 +1,6 @@
 import { t } from "../main.js";
 import { NotLogged } from "../components/NotLogged.js";
-import { ws } from "../components/utils.js";
+import { ws } from "../components/connect.js";
 
 export function Chat(): string {
   let isLogged: boolean = true;
