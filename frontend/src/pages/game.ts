@@ -12,6 +12,9 @@ import {
 import { MiddleLine } from "../components/MiddleLine.js";
 import { t } from "../main.js";
 
+let gameLoopId: number | null = null;
+let isGameRunning = false;
+
 function isMobilePortrait(): boolean {
   return (
     window.matchMedia("(orientation: portrait)").matches &&
@@ -53,8 +56,8 @@ export function Game(): string {
       ${
         isPortrait
           ? `
-        <div id="touch-zone-1" class="absolute left-0 right-0" style="top: 80px; height: 35%; z-index: 15; background: transparent;"></div>
-        <div id="touch-zone-2" class="absolute left-0 right-0" style="bottom: 80px; height: 35%; z-index: 15; background: transparent;"></div>
+        <div id="touch-zone-2" class="absolute left-0 right-0" style="top: 80px; height: 35%; z-index: 15; background: transparent;"></div>
+        <div id="touch-zone-1" class="absolute left-0 right-0" style="bottom: 80px; height: 35%; z-index: 15; background: transparent;"></div>
       `
           : ""
       }
@@ -84,6 +87,8 @@ export function Game(): string {
 }
 
 export function GameAfterRender(): void {
+  cleanup();
+
   const canvas = document.getElementById("gameCanvas") as HTMLCanvasElement;
   const overlay = document.getElementById("overlay") as HTMLDivElement;
   const overlayText = overlay?.querySelector("h1");
@@ -98,6 +103,22 @@ export function GameAfterRender(): void {
     return;
   }
 
+  function cleanup() {
+    if (gameLoopId !== null) {
+      cancelAnimationFrame(gameLoopId);
+      gameLoopId = null;
+    }
+    isGameRunning = false;
+    state.gameOver = true;
+    state.winner = "";
+    state.score1 = 0;
+    state.score2 = 0;
+    paddle1.velocityY = 0;
+    paddle2.velocityY = 0;
+    if (paddle1.velocityX !== undefined) paddle1.velocityX = 0;
+    if (paddle2.velocityX !== undefined) paddle2.velocityX = 0;
+  }
+
   const keyPressed = new Set<String>();
   document.addEventListener("keydown", (e) => {
     keyPressed.add(e.key);
@@ -106,10 +127,9 @@ export function GameAfterRender(): void {
     keyPressed.delete(e.key);
   });
 
-  // Contrôles tactiles pour mobile
   const setupTouchControls = () => {
-    const touchZone2 = document.getElementById("touch-zone-1");
-    const touchZone1 = document.getElementById("touch-zone-2");
+    const touchZone1 = document.getElementById("touch-zone-1");
+    const touchZone2 = document.getElementById("touch-zone-2");
 
     const handleTouch = (e: TouchEvent | MouseEvent, paddleNum: number) => {
       e.preventDefault();
@@ -192,6 +212,7 @@ export function GameAfterRender(): void {
   document.addEventListener("keydown", (e) => {
     if (e.key === " ") {
       if (state.gameOver) {
+        state.gameOver = false;
         resetGame(window.innerHeight > window.innerWidth);
         overlay?.classList.add("hidden");
       }
@@ -200,7 +221,6 @@ export function GameAfterRender(): void {
 
   const handleInput = () => {
     if (!isPortraitMode) {
-      // Contrôles clavier (desktop)
       paddle1.velocityY = 0;
       paddle2.velocityY = 0;
 
@@ -211,7 +231,6 @@ export function GameAfterRender(): void {
       if (keyPressed.has("ArrowDown"))
         paddle2.velocityY = config.paddleVelocityY;
     }
-    // En mobile portrait → contrôles tactiles déjà gérés, rien à faire ici
   };
 
   const showOverlay = (message: string) => {
@@ -249,23 +268,19 @@ export function GameAfterRender(): void {
     config.canvasHeight = canvas.height;
 
     if (isPortraitMode) {
-      // Paddles horizontaux (mobiles)
       paddle1.width = config.canvasWidth * 0.15;
       paddle1.height = 8;
       paddle2.width = config.canvasWidth * 0.15;
       paddle2.height = 8;
     } else {
-      // Paddles verticaux (desktop)
       paddle1.width = Math.max(8, config.canvasWidth * 0.008);
       paddle1.height = config.canvasHeight * 0.2;
       paddle2.width = paddle1.width;
       paddle2.height = paddle1.height;
     }
-
-    resetGame(isPortraitMode);
+    // resetGame(isPortraitMode);
   }
 
-  // Détection d'orientation
   const checkOrientation = () => {
     const newOrientation = isMobilePortrait();
     if (newOrientation !== isPortraitMode) {
@@ -281,6 +296,9 @@ export function GameAfterRender(): void {
   window.addEventListener("resize", () => setTimeout(checkOrientation, 100));
 
   function gameLoop(): void {
+    if (!isGameRunning) {
+      return;
+    }
     if (middleLine) {
       if (state.gameOver) {
         middleLine.classList.add("hidden");
@@ -306,10 +324,35 @@ export function GameAfterRender(): void {
     score1El.textContent = String(state.score1);
     score2El.textContent = String(state.score2);
     renderer.draw(state, paddle1, paddle2, ball);
-    requestAnimationFrame(gameLoop);
+    gameLoopId = requestAnimationFrame(gameLoop);
   }
 
-  gameLoop();
+  function startGame() {
+    if (!isGameRunning) {
+      isGameRunning = true;
+      gameLoopId = requestAnimationFrame(gameLoop);
+    }
+  }
+
+  function stopGame() {
+    cleanup();
+  }
+
+  const handlePageUnload = () => {
+    stopGame();
+  };
+
+  const handleVisibilityChange = () => {
+    if (document.hidden) {
+      stopGame();
+    }
+  };
+
+  window.addEventListener("beforeunload", handlePageUnload);
+  window.addEventListener("pagehide", handlePageUnload);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+
+  startGame();
 
   const resizeObserver = new ResizeObserver(() => {
     resizeCanvas();

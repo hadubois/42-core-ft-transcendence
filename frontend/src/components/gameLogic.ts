@@ -22,7 +22,7 @@ export const paddle1: GameObject = {
   width: config.paddleWidth,
   height: config.paddleHeight,
   velocityY: 0,
-  velocityX: 0, // Ajout pour le mode portrait
+  velocityX: 0,
 };
 
 export const paddle2: GameObject = {
@@ -31,7 +31,7 @@ export const paddle2: GameObject = {
   width: config.paddleWidth,
   height: config.paddleHeight,
   velocityY: config.paddleVelocityY,
-  velocityX: 0, // Ajout pour le mode portrait
+  velocityX: 0,
 };
 
 export const ball: GameObject = {
@@ -44,13 +44,11 @@ export const ball: GameObject = {
 };
 
 export function resetGame(isPortraitMode: boolean) {
-  // Réinitialiser l’état du jeu
   state.score1 = 0;
   state.score2 = 0;
   state.gameOver = false;
   state.winner = "";
 
-  // Recentrer la balle
   ball.x = config.canvasWidth / 2;
   ball.y = config.canvasHeight / 2;
   ball.velocityX =
@@ -59,14 +57,12 @@ export function resetGame(isPortraitMode: boolean) {
     Math.random() > 0.5 ? config.ballVelocityY : -config.ballVelocityY;
 
   if (isPortraitMode) {
-    // Paddles horizontaux
     paddle1.x = (config.canvasWidth - paddle1.width) / 2;
     paddle1.y = config.canvasHeight - paddle1.height - 10;
 
     paddle2.x = (config.canvasWidth - paddle2.width) / 2;
     paddle2.y = 10;
   } else {
-    // Paddles verticaux
     paddle1.x = 10;
     paddle1.y = (config.canvasHeight - paddle1.height) / 2;
 
@@ -140,7 +136,6 @@ export function updateState(
   const isPortrait = isMobilePortrait();
 
   if (isPortrait) {
-    // Mode portrait : mouvement horizontal
     let newPosition1 = p1.x + (p1.velocityX || 0);
     if (!outOfBounds(newPosition1, p1.width, true)) {
       p1.x = newPosition1;
@@ -171,7 +166,6 @@ export function updateState(
       b.velocityY! = -Math.abs(b.velocityY!);
     }
   } else {
-    // Mode landscape : TON CODE ORIGINAL EXACT
     let newPosition = p1.y + p1.velocityY!;
     if (!outOfBounds(newPosition, p1.height)) {
       p1.y = newPosition;
@@ -181,7 +175,6 @@ export function updateState(
       p2.y = newPosition;
     }
 
-    // gestion balle
     b.x += b.velocityX!;
     b.y += b.velocityY!;
 
@@ -189,7 +182,6 @@ export function updateState(
       ball.velocityY! *= -1;
     }
 
-    // collisions, score
     handleCollision(b, p1);
     handleCollision(b, p2);
 
