@@ -1,6 +1,7 @@
 import { t } from "../main.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { initWebSocket } from "../components/wsService.js";
+import { ws } from "../components/wsService.js";
 
 export function Chat(): string {
   let isLogged: boolean = true;
@@ -48,8 +49,6 @@ export function Chat(): string {
   </div>`;
 }
 
-let ws = initWebSocket();
-
 export function appendMessage(message: string) { 
 	const chatContainer = document.getElementById("chat_container") as HTMLDivElement;
 	
@@ -83,7 +82,7 @@ export function ChatAfterRender(): void {
   const sendMessage = () => {
     if (messageInput) {
       const messageText = messageInput.value;
-      console.log(pseudo + ": " + messageText);
+      // console.log(pseudo + ": " + messageText);
       if (messageText.trim() !== "") {
         ws.send(
           JSON.stringify({
