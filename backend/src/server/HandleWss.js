@@ -15,7 +15,7 @@ export function handleWss(app) {
 			const msg = JSON.parse(raw.toString());
 			switch (msg.type) {
 				case "pong":
-					ws.isConnected = true;
+					//ws.isConnected = true;
 					break;
 
 				case "chat":
