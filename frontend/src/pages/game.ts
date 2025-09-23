@@ -1,4 +1,3 @@
-import { NotLogged } from "../components/NotLogged.js";
 import { config } from "../components/gameConfig.js";
 import { GameRenderer } from "../components/gameRenderer.js";
 import {
@@ -11,6 +10,7 @@ import {
 } from "../components/gameLogic.js";
 import { MiddleLine } from "../components/MiddleLine.js";
 import { t } from "../main.js";
+import { setupAliasFormListener } from "../components/askAlias.js";
 
 let gameLoopId: number | null = null;
 let isGameRunning = false;
@@ -21,11 +21,30 @@ function isMobilePortrait(): boolean {
     window.matchMedia("(max-width: 768px)").matches
   );
 }
-// NOT LOGGED = ASKALIAS
+
+let isLogged: boolean = false;
+let player1Alias: string | null = null;
+let player2Alias: string | null = null;
+
+export function setAlias(j1: string, j2: string): void {
+  player1Alias = j1;
+  player2Alias = j2;
+
+  console.log(`j1 = ${player1Alias}, j2 = ${player2Alias}`);
+  const appElement = document.getElementById("app");
+  if (appElement) {
+    appElement.innerHTML = Game(); // re-render la page avec l'interface jeu
+    setTimeout(() => {
+      GameAfterRender();
+    }, 0);
+    console.log(document.body.innerHTML);
+  }
+}
+
 export function Game(): string {
-  let isLogged: boolean = true;
   const isPortrait = isMobilePortrait();
 
+  // GAME STARTED
   const loggedContent: string = `
   <div class="relative w-full h-full">
       <div class="absolute ${
@@ -70,6 +89,34 @@ export function Game(): string {
   </div>
   `;
 
+  // ALIAS BEFORE GAME START
+  let notLoggedContent: string = "";
+  if (!player1Alias || !player2Alias) {
+    notLoggedContent = `
+  <div class="flex flex-col items-center justify-center h-full w-full bg-gray-700 rounded-2xl p-6 text-e5a938" style="font-family: Atari, monospace;">
+    <h2 class="text-4xl mb-6">Entrez les pseudos des joueurs</h2>
+    <label for="aliasJ1" class="mb-2 text-lg">Pseudo Joueur 1 (touches W/S)</label>
+    <input id="aliasJ1" type="text" maxlength="24"
+      class="mb-4 w-64 rounded bg-gray-800 border border-e5a938 text-white text-center text-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-e5a938" 
+      placeholder="Joueur1" />
+    
+    <label for="aliasJ2" class="mb-2 text-lg">Pseudo Joueur 2 (touches ↑/↓)</label>
+    <input id="aliasJ2" type="text" maxlength="24"
+      class="mb-6 w-64 rounded bg-gray-800 border border-e5a938 text-white text-center text-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-e5a938"
+      placeholder="Joueur2" />
+    
+    <button id="startGameBtn"
+        class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
+        style="font-family: 'Atari'">
+      Commencer la partie
+    </button>
+  </div>
+  `;
+  } else {
+    notLoggedContent = loggedContent;
+  }
+
+  // MAIN CONTENT
   return `
   <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
     <div id="game-screen" class="flex flex-col items-center rounded-2xl text-[#e5a938] bg-gray-700 relative ${
@@ -80,13 +127,14 @@ export function Game(): string {
           ? loggedContent
           : `<h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
             ${t("game.game")}
-          </h1>` + NotLogged()
+          </h1>` + notLoggedContent
       }
     </div>
   </div>`;
 }
 
 export function GameAfterRender(): void {
+  setupAliasFormListener();
   cleanup();
 
   const canvas = document.getElementById("gameCanvas") as HTMLCanvasElement;
@@ -235,6 +283,11 @@ export function GameAfterRender(): void {
 
   const showOverlay = (message: string) => {
     if (overlay && overlayText) {
+      if (state.winner === "1" && player1Alias) {
+        message = t("game.playerWins").replace("{{player}}", player1Alias);
+      } else if (state.winner === "2" && player2Alias) {
+        message = t("game.playerWins").replace("{{player}}", player2Alias);
+      }
       overlayText.textContent = message;
       overlay.classList.remove("hidden");
     }
