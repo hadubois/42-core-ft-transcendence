@@ -2,6 +2,7 @@ import { t } from "../main.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { initWebSocket } from "../components/wsService.js";
 import { ws } from "../components/wsService.js";
+import { injectConnectButton } from "../components/connectButton.js";
 
 export function Chat(): string {
   let isLogged: boolean = true;
@@ -49,15 +50,17 @@ export function Chat(): string {
   </div>`;
 }
 
-export function appendMessage(message: string) { 
-	const chatContainer = document.getElementById("chat_container") as HTMLDivElement;
-	
-	const newMessage = document.createElement("div");
-    newMessage.className = "break-words";
-    newMessage.innerHTML = `<strong>${message.author}:</strong> ${message.msg}`;
-    chatContainer?.appendChild(newMessage);
-    chatContainer.scrollTop = chatContainer.scrollHeight;
-  }
+export function appendMessage(message: string) {
+  const chatContainer = document.getElementById(
+    "chat_container"
+  ) as HTMLDivElement;
+
+  const newMessage = document.createElement("div");
+  newMessage.className = "break-words";
+  newMessage.innerHTML = `<strong>${message.author}:</strong> ${message.msg}`;
+  chatContainer?.appendChild(newMessage);
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
 
 export function ChatAfterRender(): void {
   const sendButton = document.getElementById(
@@ -69,12 +72,9 @@ export function ChatAfterRender(): void {
 
   const pseudo = "USERNAME";
 
+  //   ws.connect("chatws", pseudo);
 
-//   ws.connect("chatws", pseudo);
-
-
-
-//   ws.on("chat", appendMessage);
+  //   ws.on("chat", appendMessage);
   // ws.on("chat", (data) => {
   //   appendMessage(data.author, data.msg);
   // });
@@ -84,7 +84,7 @@ export function ChatAfterRender(): void {
       const messageText = messageInput.value;
       // console.log(pseudo + ": " + messageText);
       if (messageText.trim() !== "") {
-        ws.send(
+        ws!.send(
           JSON.stringify({
             type: "chat",
             data: { author: pseudo, message: messageText },
@@ -104,6 +104,8 @@ export function ChatAfterRender(): void {
       }
     });
   }
+
+  injectConnectButton();
 
   console.log("Chat page loaded");
 }

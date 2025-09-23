@@ -1,3 +1,4 @@
+import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { t } from "../main.js";
 
@@ -51,5 +52,7 @@ export function Profile(): string {
 }
 
 export function ProfileAfterRender(): void {
+  injectConnectButton();
+
   console.log("Profile page loaded");
 }

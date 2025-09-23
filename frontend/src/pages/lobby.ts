@@ -5,6 +5,7 @@ import { t } from "../main.js";
 import { ws } from "../components/wsService.js";
 import { multiplayerGameRenderer } from "../components/multiplayerGame/renderer.js";
 import { createGameID, joinLobby } from "../components/createGame.js";
+import { injectConnectButton } from "../components/connectButton.js";
 
 let joiningGame = false;
 let creatingGame = false;
@@ -123,6 +124,8 @@ export function Lobby(): string {
 }
 
 export async function LobbyAfterRender(): Promise<void> {
+  injectConnectButton();
+
   function updatePlayersDisplay() {
     const waitingCol = document.getElementById("waitingColumn");
     const readyCol = document.getElementById("readyColumn");
@@ -193,11 +196,16 @@ export async function LobbyAfterRender(): Promise<void> {
   const createGame = document.getElementById("createGameBtn");
   if (createGame) {
     createGame.addEventListener("click", async () => {
-      ws?.send(JSON.stringify({type: "game_create", data: {username: "MORTYauthentique"}}))
+      ws?.send(
+        JSON.stringify({
+          type: "game_create",
+          data: { username: "MORTYauthentique" },
+        })
+      );
       console.log("New game creation asked");
       try {
         const gameId = await createGameID();
-          window.location.hash = `#/lobby/${gameId}`;
+        window.location.hash = `#/lobby/${gameId}`;
         renderLobby;
       } catch (e) {
         console.error("Error creating game");
@@ -213,11 +221,20 @@ export async function LobbyAfterRender(): Promise<void> {
       <input id="gameIdInput" type="text" placeHolder="gameId"/>
       <button id=sumbitGameId>submit</button>
       `;
-      const button = document.getElementById("sumbitGameId")?.addEventListener("click", () => {
-        const input = document.getElementById("gameIdInput") as HTMLInputElement;
-        ws?.send(JSON.stringify({type: "game_join", data: {roomId: input.value, username: "LUCASindomptable"}}))
-        input.value = "";
-      })
+      const button = document
+        .getElementById("sumbitGameId")
+        ?.addEventListener("click", () => {
+          const input = document.getElementById(
+            "gameIdInput"
+          ) as HTMLInputElement;
+          ws?.send(
+            JSON.stringify({
+              type: "game_join",
+              data: { roomId: input.value, username: "LUCASindomptable" },
+            })
+          );
+          input.value = "";
+        });
       console.log("Join existing game asked");
       renderLobby();
     });
@@ -268,7 +285,7 @@ export function initRenderer(config: any) {
 }
 
 export function lobbyRouter(msg: any) {
-  console.log("[" + msg.type + "]")
+  console.log("[" + msg.type + "]");
   switch (msg.type) {
     case "game_created":
       displayWaitPlayer2(msg.data);
@@ -284,14 +301,14 @@ export function lobbyRouter(msg: any) {
       break;
 
     case "game_loop":
-      console.log(msg.data)
+      console.log(msg.data);
       break;
 
     case "error":
-      console.log(msg.data)
+      console.log(msg.data);
       break;
 
     default:
-      console.debug("[client] Unknow message type: " + msg.type)
+      console.debug("[client] Unknow message type: " + msg.type);
   }
-};
+}

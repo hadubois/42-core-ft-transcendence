@@ -21,7 +21,7 @@ function isMobilePortrait(): boolean {
     window.matchMedia("(max-width: 768px)").matches
   );
 }
-
+// NOT LOGGED = ASKALIAS
 export function Game(): string {
   let isLogged: boolean = true;
   const isPortrait = isMobilePortrait();

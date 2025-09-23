@@ -1,3 +1,4 @@
+import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { t } from "../main.js";
 
@@ -53,6 +54,8 @@ export function FriendsAfterRender(): void {
       console.log("New friend asked");
     });
   }
+
+  injectConnectButton();
 
   console.log("Friends page loaded");
 }

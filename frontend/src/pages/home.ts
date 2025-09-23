@@ -1,3 +1,4 @@
+import { connectButton } from "../components/connectButton.js";
 import { t } from "../main.js";
 
 export function Home(): string {
@@ -39,10 +40,7 @@ export function Home(): string {
     <p class="sm:text-2xl md:text-3xl lg:text-3xl m-10 font-semibold text-center">
       ${t("home.features")}
     </p>
-    <a href="/auth/42" 
-      class="bg-blue-600 rounded-xl p-2 text-white font-semibold w-52 text-center">
-      ${t("common.connectButton")}
-    </a>
+    <div id="connect-btn-container-main"></div>
   </div>`;
 
   return `
@@ -60,5 +58,10 @@ export function Home(): string {
 }
 
 export function HomeAfterRender(): void {
+  const container = document.getElementById("connect-btn-container-main");
+  if (container) {
+    container.innerHTML = "";
+    container.appendChild(connectButton());
+  }
   console.log("Home page loaded");
 }

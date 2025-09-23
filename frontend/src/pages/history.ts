@@ -1,3 +1,4 @@
+import { injectConnectButton } from "../components/connectButton.js";
 import { HistoryCard } from "../components/History_card.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { t } from "../main.js";
@@ -31,5 +32,6 @@ export function History(): string {
 }
 
 export function HistoryAfterRender(): void {
+  injectConnectButton();
   console.log("History page loaded");
 }

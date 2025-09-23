@@ -1,3 +1,4 @@
+import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { t } from "../main.js";
 
@@ -102,6 +103,7 @@ export function Tournament(): string {
 }
 
 export function TournamentAfterRender(): void {
+  injectConnectButton();
   // Écouteurs d'événements JS pour gestion des joueurs, du tirage au sort (shuffle), du passage au match suivant, etc.
   // Utilise un algo de shuffle Fisher-Yates pour le tirage
   // À compléter selon ton architecture SPA[2].

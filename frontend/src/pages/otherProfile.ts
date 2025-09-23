@@ -1,3 +1,4 @@
+import { injectConnectButton } from "../components/connectButton.js";
 import { t } from "../main.js";
 
 export function otherProfile(): string {
@@ -56,5 +57,7 @@ export function otherProfile(): string {
 }
 
 export function otherProfileAfterRender(): void {
+  injectConnectButton();
+
   console.log("Other profile page loaded");
 }
