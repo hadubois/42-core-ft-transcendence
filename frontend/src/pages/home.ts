@@ -2,7 +2,7 @@ import { t } from "../main.js";
 
 export function Home(): string {
   const userName: string = "John";
-  let isLogged: boolean = true;
+  let isLogged: boolean = false;
   const loggedContent = `
   <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
     ${t("home.welcomeBack")} ${userName.toUpperCase() ?? "USER"}!
@@ -39,7 +39,7 @@ export function Home(): string {
     <p class="sm:text-2xl md:text-3xl lg:text-3xl m-10 font-semibold text-center">
       ${t("home.features")}
     </p>
-    <a href="https://developers.google.com/identity/protocols/oauth2?hl=fr" 
+    <a href="/auth/42" 
       class="bg-blue-600 rounded-xl p-2 text-white font-semibold w-52 text-center">
       ${t("common.connectButton")}
     </a>

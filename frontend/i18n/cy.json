@@ -70,7 +70,7 @@
   "common": {
     "loading": "Llwytho...",
     "notFound": "Tudalen heb ei chanfod",
-    "connectButton": "Cysylltu gyda Google"
+    "connectButton": "Cysylltu gyda 42"
   },
   "error": {
     "error": "GWALL 404",

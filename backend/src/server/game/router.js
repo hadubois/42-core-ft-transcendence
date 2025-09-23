@@ -1,17 +1,30 @@
-import { createRoom } from "./lobby.js";
-import { joinRoom } from "./lobby.js";
+import { RoomManager } from "./RoomManager.js";
+import { Game } from "./Game.js";
+
+export const manager = new RoomManager();
 
 export function gameRouter(ws, msg) {
     switch (msg.type) {
         case "game_create":
-            createRoom(ws)
+            if (!manager.createRoom(ws))
+                ws.send(JSON.stringify({ type: "error", data: "[server] Impossible to create room" }));
             break;
 
         case "game_join":
-            joinRoom(ws, msg.data)
+            manager.joinRoom(msg.data, ws)
+        /*
             break;
 
-        /* TODO ajouter un etat ready or not */
+        case "game_ready":
+        */
+            manager.printRooms();
+            const game = manager.findGameBySocket(ws);
+            if (!game)
+                console.log("NO GAME FOUND")
+
+            if (manager.canStart(game) >= 2)
+                manager.initGame(game);
+            break;
 
         default:
             ws.send(JSON.stringify({ type: "invalid type " + msg.type }));

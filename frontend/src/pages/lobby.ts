@@ -3,6 +3,7 @@ import { initWebSocket } from "../components/wsService.js";
 import { isConnected } from "../main.js";
 import { t } from "../main.js";
 import { ws } from "../components/wsService.js";
+import { multiplayerGameRenderer } from "../components/multiplayerGame/renderer.js";
 import { createGameID, joinLobby } from "../components/createGame.js";
 
 let joiningGame = false;
@@ -257,8 +258,13 @@ export function initRenderer(config: any) {
   const container = document.getElementById("container") as HTMLDivElement;
   gameConfig = config;
   container.innerHTML = `
-    <p> LOADING... </p>
-      `;
+  <canvas id="gameCanvas" class="w-full h-full bg-red-700 rounded-2xl"></canvas>
+  `;
+  const canvas = document.getElementById("gameCanvas") as HTMLCanvasElement;
+  const renderer = new multiplayerGameRenderer(canvas);
+  console.log(config);
+  renderer.setConfig(config);
+  renderer.loagind();
 }
 
 export function lobbyRouter(msg: any) {

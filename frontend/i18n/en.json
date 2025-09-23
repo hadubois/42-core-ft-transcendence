@@ -70,7 +70,7 @@
   "common": {
     "loading": "Loading...",
     "notFound": "Page not found",
-    "connectButton": "Connect with google"
+    "connectButton": "Connect with 42"
   },
   "error": {
     "error": "404 ERROR",

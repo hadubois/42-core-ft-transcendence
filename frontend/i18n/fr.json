@@ -70,7 +70,7 @@
   "common": {
     "loading": "Chargement...",
     "notFound": "Page non trouvée",
-    "connectButton": "Se connecter avec Google"
+    "connectButton": "Se connecter avec 42"
   },
   "error": {
     "error": "ERREUR 404",
