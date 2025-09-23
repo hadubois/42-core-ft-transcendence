@@ -5,7 +5,7 @@ WORKDIR /app
 RUN apk update \
 	&& apk add --no-cache ca-certificates openssl sqlite sqlite-dev python3 make g++ \
 	&& addgroup -S db && addgroup node db \
-	&& mkdir -p /app/data /app/certs && chown -R node:node /app \
+	&& mkdir -p /app/data /app/certs && chown -R node:db /app \
 	&& ln -s /app/certs /certs
 
 
@@ -33,8 +33,8 @@ RUN set -eux; \
     sed -i '1s/^\xEF\xBB\xBF//' /app/entrypoint.sh;
 
 
-RUN chmod +x entrypoint.sh && chown node:node ./entrypoint.sh \
-	&& chown -R node:node /app/certs
+RUN chmod +x entrypoint.sh && chown node:db ./entrypoint.sh \
+	&& chown -R node:db /app/certs && chown -R node:db /app
 
 
 USER node

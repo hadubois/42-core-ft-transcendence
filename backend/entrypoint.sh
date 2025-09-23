@@ -39,10 +39,11 @@ else
 	exit 1
 fi 
 
-
 if [ "$#" -gt 0 ]; then
 	exec "$@"
 fi
 
+log "Creating minimum basic seed for DB tests. Running : node dist/scripts/seed-basic.js"
+exec node dist/scripts/seed-basic.js
 log "No CMD provided. Running default: node dist/scripts/smoke-db.js"
 exec node dist/scripts/smoke-db.js

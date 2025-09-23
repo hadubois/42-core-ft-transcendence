@@ -1,8 +1,8 @@
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE IF NOT EXISTS friends (
-    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    friend_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS `friends` (
+    user_id     SMALLINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    friend_id   SMALLINT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     created_at  INTEGER NOT NULL DEFAULT (strftime('%s','now')),
     PRIMARY KEY (user_id, friend_id),
     CHECK (user_id <> friend_id)
