@@ -76,5 +76,13 @@
     "error": "404 ERROR",
     "noExists": "The page you asked does not exists!",
     "goHome": "Return to home"
+  },
+  "alias": {
+    "enterNicknames": "Enter the players' nicknames",
+    "player1Input": "Player 1 nickname (keys W/S)",
+    "player1Placeholder": "Player1",
+    "player2Input": "Player 2 nickname (keys ↑/↓)",
+    "player2Placeholder": "Player2",
+    "startGame": "Start the game"
   }
 }

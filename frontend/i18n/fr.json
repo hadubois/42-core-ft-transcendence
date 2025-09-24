@@ -76,5 +76,13 @@
     "error": "ERREUR 404",
     "noExists": "La page que vous avez demandée n'existe pas !",
     "goHome": "Retour à l'accueil"
+  },
+  "alias": {
+    "enterNicknames": "Entrez les pseudos des joueurs",
+    "player1Input": "Pseudo Joueur 1 (touches W/S)",
+    "player1Placeholder": "Joueur1",
+    "player2Input": "Pseudo Joueur 2 (touches ↑/↓)",
+    "player2Placeholder": "Joueur2",
+    "startGame": "Commencer la partie"
   }
 }

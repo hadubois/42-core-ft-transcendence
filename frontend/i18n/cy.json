@@ -76,5 +76,13 @@
     "error": "GWALL 404",
     "noExists": "Nid yw'r dudalen a ofynnoch yn bodoli!",
     "goHome": "Dychwelyd i'r hafan"
+  },
+  "alias": {
+    "enterNicknames": "Rhowch lyfnw enwau'r chwaraewyr",
+    "player1Input": "Llyfnw Chwaraewr 1 (bysellau W/S)",
+    "player1Placeholder": "Chwaraewr1",
+    "player2Input": "Llyfnw Chwaraewr 2 (bysellau ↑/↓)",
+    "player2Placeholder": "Chwaraewr2",
+    "startGame": "Dechrau'r gêm"
   }
 }
