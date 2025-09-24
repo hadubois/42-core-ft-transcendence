@@ -1,4 +1,3 @@
-
 export class multiplayerGameRenderer {
   private canvas: HTMLCanvasElement;
   private context: CanvasRenderingContext2D;
@@ -16,18 +15,19 @@ export class multiplayerGameRenderer {
     }
   }
 
-  private scaleX(x: number, config: any) {
-    return x * this.canvas.width/ config.GAME.WIDTH;
+  private scaleX(x: number) {
+    return x * this.canvas.width/ this.config.GAME.WIDTH;
   }
 
-  private scaleY(y: number, config: any) {
-    return y * this.canvas.height / config.GAME.HEIGHT;
+  private scaleY(y: number) {
+    return y * this.canvas.height / this.config.GAME.HEIGHT;
   }
   
   private reloadCanvas() {
     this.canvas.width = this.canvas.clientWidth;
     this.canvas.height = this.canvas.clientHeight;
     this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.context.fillStyle = "white";
   }
 
   public setConfig(config: any) {
@@ -40,7 +40,23 @@ export class multiplayerGameRenderer {
   }
 
   public draw(state: any) {
+    console.log("[state] ", state)
     this.reloadCanvas();
-  }
 
+    state.players.forEach((elt: any) => {
+      this.context.fillRect(
+        this.scaleX(elt.x),
+        this.scaleY(elt.y),
+        this.scaleX(this.config.PADDLE.WIDTH),
+        this.scaleY(this.config.PADDLE.HEIGHT)
+      );
+    });
+
+    this.context.fillRect(
+      this.scaleX(state.ball.x),
+      this.scaleY(state.ball.y),
+      this.scaleX(this.config.BALL.SIZE),
+      this.scaleY(this.config.BALL.SIZE)
+    );
+  }
 }

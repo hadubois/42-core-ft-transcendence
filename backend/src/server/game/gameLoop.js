@@ -1,14 +1,15 @@
-import { state } from "./state.js";
-
 export class GameLoop {
-    constructor() {
+    constructor(state) {
         this.state = state;
+        this.
     }
 
     run() {
     }
 
-    update() {
+    stop() {
+    }
 
+    update() {
     }
 };

@@ -50,11 +50,6 @@ export class RoomManager {
     return game.getReadyCount();
   }
 
-  initGame(game) {
-    game.player1.send(JSON.stringify({ type: "game_init", data: config }))
-    game.player2.send(JSON.stringify({ type: "game_init", data: config }))
-  }
-
   printRooms() {
     this.rooms.forEach((elt) => console.log("[elt]: ", elt.id));
   }
