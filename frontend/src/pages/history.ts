@@ -1,11 +1,9 @@
 import { injectConnectButton } from "../components/connectButton.js";
 import { HistoryCard } from "../components/History_card.js";
 import { NotLogged } from "../components/NotLogged.js";
-import { t } from "../main.js";
+import { isConnected, t } from "../main.js";
 
 export function History(): string {
-  let isLogged: boolean = true;
-
   const loggedContent: string = `
   <div class="p-10 space-y-5 w-full flex-grow overflow-y-auto">
     ${HistoryCard(11, 2, "2025-08-20")}
@@ -21,7 +19,7 @@ export function History(): string {
         ${t("history.matchHistory")}
       </h1>
       
-      ${isLogged ? loggedContent : NotLogged()}
+      ${isConnected ? loggedContent : NotLogged()}
     
       <a href="/" aria-label="home">
         <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">

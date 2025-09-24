@@ -1,9 +1,8 @@
 import { connectButton } from "../components/connectButton.js";
-import { t } from "../main.js";
+import { isConnected, t } from "../main.js";
 
 export function Home(): string {
   const userName: string = "John";
-  let isLogged: boolean = false;
   const loggedContent = `
   <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
     ${t("home.welcomeBack")} ${userName.toUpperCase() ?? "USER"}!
@@ -47,7 +46,7 @@ export function Home(): string {
       <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938]">
       <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
 
-        ${isLogged ? loggedContent : guestContent}
+        ${isConnected ? loggedContent : guestContent}
 
         <a href="/" aria-label="home">
           <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">

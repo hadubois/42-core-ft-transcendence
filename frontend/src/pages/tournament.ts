@@ -1,9 +1,8 @@
 import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
-import { t } from "../main.js";
+import { isConnected, t } from "../main.js";
 
 export function Tournament(): string {
-  let isLogged: boolean = true;
   let players: string[] = [];
   let matches: Array<[string, string | null]> = [];
   let currentMatchIndex: number = 0;
@@ -89,7 +88,7 @@ export function Tournament(): string {
       </h1>
 
       ${
-        isLogged
+        isConnected
           ? players.length === 0 || matches.length === 0
             ? playersSection
             : tournamentBracket

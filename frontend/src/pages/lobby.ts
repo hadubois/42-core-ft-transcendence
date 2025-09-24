@@ -9,7 +9,6 @@ let joiningGame = false;
 let creatingGame = false;
 
 export function Lobby(): string {
-  let isLogged: boolean = true;
 
   const creationContent: string = ``;
 
@@ -43,7 +42,7 @@ export function Lobby(): string {
         ${t("lobby.lobby")}
       </h1>
       
-      ${isLogged ? loggedContent : NotLogged()}
+      ${isConnected ? loggedContent : NotLogged()}
     
       <a href="/" aria-label="home">
         <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">

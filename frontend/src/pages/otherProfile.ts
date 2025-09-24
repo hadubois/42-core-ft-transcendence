@@ -1,8 +1,7 @@
 import { injectConnectButton } from "../components/connectButton.js";
-import { t } from "../main.js";
+import { isConnected, t } from "../main.js";
 
 export function otherProfile(): string {
-  let isLogged: boolean = true;
   const userName: string = "John";
 
   const loggedContent: string = `
@@ -48,7 +47,7 @@ export function otherProfile(): string {
       ${loggedContent}
       
 
-      ${isLogged ? addFriend : ""}
+      ${isConnected ? addFriend : ""}
       <a href="/" aria-label="home">
         <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
       </a>

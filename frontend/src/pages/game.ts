@@ -9,7 +9,7 @@ import {
   resetGame,
 } from "../components/gameLogic.js";
 import { MiddleLine } from "../components/MiddleLine.js";
-import { t } from "../main.js";
+import { isConnected, t } from "../main.js";
 import { setupAliasFormListener } from "../components/askAlias.js";
 
 let gameLoopId: number | null = null;
@@ -22,7 +22,6 @@ function isMobilePortrait(): boolean {
   );
 }
 
-let isLogged: boolean = false;
 let player1Alias: string | null = null;
 let player2Alias: string | null = null;
 
@@ -124,7 +123,7 @@ export function Game(): string {
       isPortrait ? "w-full h-full" : "w-3/4 h-3/4"
     }"> 
       ${
-        isLogged
+        isConnected
           ? loggedContent
           : `<h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
             ${t("game.game")}

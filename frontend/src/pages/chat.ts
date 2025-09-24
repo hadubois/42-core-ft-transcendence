@@ -1,12 +1,10 @@
-import { t } from "../main.js";
+import { isConnected, t } from "../main.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { initWebSocket } from "../components/wsService.js";
 import { ws } from "../components/wsService.js";
 import { injectConnectButton } from "../components/connectButton.js";
 
 export function Chat(): string {
-  let isLogged: boolean = true;
-
   const loggedContent: string = `
   <div class="py-5 flex flex-col flex-1 w-full h-full">
       <div
@@ -40,7 +38,7 @@ export function Chat(): string {
         ${t("chat.liveChat")}
       </h1>
     
-      ${isLogged ? loggedContent : NotLogged()}
+      ${isConnected ? loggedContent : NotLogged()}
     
       <a href="/" aria-label="home">
         <img src="/public/logo/logo.png" alt="Logo" class="h-10 sm:h-12 md:h-20 w-auto mt-4">

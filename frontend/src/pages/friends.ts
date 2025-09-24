@@ -1,12 +1,10 @@
 import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
-import { t } from "../main.js";
+import { isConnected, t } from "../main.js";
 
 const friends: string[] = [];
 
 export function Friends(): string {
-  let isLogged: boolean = true;
-
   const friendsList =
     friends.length === 0
       ? `<li>${t("friends.noFriends")}</li>`
@@ -36,7 +34,7 @@ export function Friends(): string {
         ${t("friends.friends")}
       </h1>
         
-        ${isLogged ? loggedContent : NotLogged()}
+        ${isConnected ? loggedContent : NotLogged()}
 
       <a href="/" aria-label="home">
           <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
