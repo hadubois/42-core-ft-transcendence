@@ -1,4 +1,4 @@
-import { t } from "../main.js";
+import { setConnection, t } from "../main.js";
 
 export function connectButton(onConnect?: (user: any) => void): HTMLElement {
   const button = document.createElement("button");
@@ -8,6 +8,7 @@ export function connectButton(onConnect?: (user: any) => void): HTMLElement {
 
   button.addEventListener("click", () => {
     window.location.href = "/auth/42";
+    setConnection(true);
   });
 
   return button;
