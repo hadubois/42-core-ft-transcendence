@@ -93,22 +93,28 @@ export function Game(): string {
   if (!player1Alias || !player2Alias) {
     notLoggedContent = `
   <div class="flex flex-col items-center justify-center h-full w-full bg-gray-700 rounded-2xl px-4 py-6 text-[#e5a938]" style="font-family: Atari, monospace;">
-    <h2 class="text-2xl sm:text-4xl mb-6 text-center">Entrez les pseudos des joueurs</h2>
+    <h2 class="text-2xl sm:text-4xl mb-6 text-center">
+    ${t("alias.enterNicknames")}
+    </h2>
     
-    <label for="aliasJ1" class="mb-2 text-base sm:text-lg text-center">Pseudo Joueur 1 (touches W/S)</label>
+    <label for="aliasJ1" class="mb-2 text-base sm:text-lg text-center">
+    ${t("alias.player1Input")}
+    </label>
     <input id="aliasJ1" type="text" maxlength="24"
       class="mb-4 w-full max-w-sm rounded bg-gray-800 border border-[#e5a938] text-white text-center text-base sm:text-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e5a938]" 
-      placeholder="Joueur1" />
+      placeholder=${t("alias.player1Placeholder")} />
     
-    <label for="aliasJ2" class="mb-2 text-base sm:text-lg text-center">Pseudo Joueur 2 (touches ↑/↓)</label>
+    <label for="aliasJ2" class="mb-2 text-base sm:text-lg text-center">
+    ${t("alias.player2Input")}
+    </label>
     <input id="aliasJ2" type="text" maxlength="24"
       class="mb-6 w-full max-w-sm rounded bg-gray-800 border border-[#e5a938] text-white text-center text-base sm:text-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e5a938]"
-      placeholder="Joueur2" />
+      placeholder=${t("alias.player1Placeholder")} />
     
     <button id="startGameBtn"
         class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full w-full max-w-sm sm:w-60 h-16 hover:bg-yellow-100 cursor-pointer transition text-lg"
         style="font-family: 'Atari'">
-      Commencer la partie
+      ${t("alias.startGame")}
     </button>
   </div>
   `;
