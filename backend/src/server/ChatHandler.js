@@ -104,12 +104,13 @@ function ParseClientMsg(connection, caller, msg, ClientsMap) {
  * @param {string} username - identifiant du client
  * @param {Map<string, WebSocket>} ClientsMap - map contenant tous les sockets connectés
  */
-export function handleChatWss(connection, data, username, ClientsMap) {
+export function handleChatWss(connection, data, ClientsMap) {
 
 		const ws = connection;
 	const msg = JSON.parse(data.toString());
 	console.log(data.toString());
 	console.log(msg);
 	console.log(msg.type);
-	ParseClientMsg(connection, username, msg, ClientsMap);
+	console.log(msg.type);
+	ParseClientMsg(connection, ClientsMap[connection], msg, ClientsMap);
 };
