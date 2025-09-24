@@ -1,15 +1,33 @@
 import fastifyWebsocket from "@fastify/websocket";
 import { handleChatWss } from "./ChatHandler.js";
 import { gameRouter } from "./game/router.js";
+import { openDB } from "../db/connections.ts";
+
+const { db, dbPath } = openDB();
+
+export function updateClientMap(ClientsMap, ws) {
+
+}
 
 export function handleWss(app) {
 	let ClientsMap = new Map();
 
 	app.get("/wss", { websocket: true }, (connection, req) => {
 		const ws = connection;
+		const cookieName = process.env.COOKIE_NAME || "session_id";
+  		const sid = req.cookies?.[cookieName];
 
-		let username = "HarifGoat"; /* RECUPERER L'ID Via l'auth 42 */
-		ClientsMap.set(ws, username);
+		if (!sid) {
+			connection.socket.close(1008, "Authentication required");
+			return;
+ 		}
+
+		let row = db.prepare("SELECT us.username FROM users us JOIN sessions se ON se.user_id = us.user_id WHERE se.session_id = ?").get(sid);
+		if (!row) {
+			ws.close(1008, "Authentication required");
+			return;
+		}
+		ClientsMap.set(ws, row.username);
 
 		ws.on("message", (raw) => {
 			const msg = JSON.parse(raw.toString());
