@@ -19,6 +19,8 @@ export const state = {
   ball: {
     x: config.GAME.WIDTH/2 - config.BALL.SIZE/2,
     y: config.GAME.HEIGHT/2 - config.BALL.SIZE/2,
+    vX: 2,
+    vY: 2,
   },
 
   isRunning: false,
