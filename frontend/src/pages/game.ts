@@ -93,20 +93,21 @@ export function Game(): string {
   let notLoggedContent: string = "";
   if (!player1Alias || !player2Alias) {
     notLoggedContent = `
-  <div class="flex flex-col items-center justify-center h-full w-full bg-gray-700 rounded-2xl p-6 text-e5a938" style="font-family: Atari, monospace;">
-    <h2 class="text-4xl mb-6">Entrez les pseudos des joueurs</h2>
-    <label for="aliasJ1" class="mb-2 text-lg">Pseudo Joueur 1 (touches W/S)</label>
+  <div class="flex flex-col items-center justify-center h-full w-full bg-gray-700 rounded-2xl px-4 py-6 text-[#e5a938]" style="font-family: Atari, monospace;">
+    <h2 class="text-2xl sm:text-4xl mb-6 text-center">Entrez les pseudos des joueurs</h2>
+    
+    <label for="aliasJ1" class="mb-2 text-base sm:text-lg text-center">Pseudo Joueur 1 (touches W/S)</label>
     <input id="aliasJ1" type="text" maxlength="24"
-      class="mb-4 w-64 rounded bg-gray-800 border border-e5a938 text-white text-center text-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-e5a938" 
+      class="mb-4 w-full max-w-sm rounded bg-gray-800 border border-[#e5a938] text-white text-center text-base sm:text-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e5a938]" 
       placeholder="Joueur1" />
     
-    <label for="aliasJ2" class="mb-2 text-lg">Pseudo Joueur 2 (touches ↑/↓)</label>
+    <label for="aliasJ2" class="mb-2 text-base sm:text-lg text-center">Pseudo Joueur 2 (touches ↑/↓)</label>
     <input id="aliasJ2" type="text" maxlength="24"
-      class="mb-6 w-64 rounded bg-gray-800 border border-e5a938 text-white text-center text-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-e5a938"
+      class="mb-6 w-full max-w-sm rounded bg-gray-800 border border-[#e5a938] text-white text-center text-base sm:text-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e5a938]"
       placeholder="Joueur2" />
     
     <button id="startGameBtn"
-        class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
+        class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full w-full max-w-sm sm:w-60 h-16 hover:bg-yellow-100 cursor-pointer transition text-lg"
         style="font-family: 'Atari'">
       Commencer la partie
     </button>
@@ -118,7 +119,7 @@ export function Game(): string {
 
   // MAIN CONTENT
   return `
-  <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
+  <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938] pt-20 sm:pt-0">
     <div id="game-screen" class="flex flex-col items-center rounded-2xl text-[#e5a938] bg-gray-700 relative ${
       isPortrait ? "w-full h-full" : "w-3/4 h-3/4"
     }"> 
