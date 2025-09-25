@@ -1,20 +1,20 @@
 export const config = {
   GAME: {
-    WIDTH: 100,
-    HEIGHT: 50,
+    WIDTH: 200,
+    HEIGHT: 100,
     TO_WIN: 3
   },
 
   PADDLE: {
-    MARGIN: 2,
-    WIDTH: 2,
-    HEIGHT: 10,
-    VELOCITY_Y: 1
+    MARGIN: 4,
+    WIDTH: 4,
+    HEIGHT: 20,
+    VELOCITY_Y: 4,
   },
 
   BALL: {
-    SIZE: 2,
-    VELOCITY_X: 2,
-    VELOCITY_Y: 2
+    SIZE: 4,
+    VELOCITY_X: 50,
+    VELOCITY_Y: 50,
   }
 };
