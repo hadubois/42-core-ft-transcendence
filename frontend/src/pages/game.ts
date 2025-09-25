@@ -36,7 +36,7 @@ export function setAlias(j1: string, j2: string): void {
     setTimeout(() => {
       GameAfterRender();
     }, 0);
-    console.log(document.body.innerHTML);
+    // console.log(document.body.innerHTML);
   }
 }
 
@@ -134,11 +134,7 @@ export function Game(): string {
     <div id="game-screen" class="flex flex-col items-center rounded-2xl text-[#e5a938] bg-gray-700 relative ${
       isPortrait ? "w-full h-full" : "w-3/4 h-3/4"
     }"> 
-      ${
-        `<h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
-            ${t("game.game")}
-          </h1>` + notLoggedContent
-      }
+      ${notLoggedContent}
     </div>
   </div>`;
 }
@@ -159,6 +155,25 @@ export function GameAfterRender(): void {
   if (!canvas) {
     console.error("Canvas not found");
     return;
+  }
+
+  if (isMobilePortrait() && canvas) {
+    console.log("1");
+    const startOnTouch = (e: TouchEvent | MouseEvent) => {
+      console.log("2");
+
+      if (state.gameOver) {
+        state.gameOver = false;
+        resetGame(true);
+        overlay?.classList.add("hidden");
+        console.log("3");
+      }
+    };
+    console.log("4");
+    canvas.addEventListener("touchstart", startOnTouch, { passive: false });
+    canvas.addEventListener("mousedown", startOnTouch);
+    overlay?.addEventListener("touchstart", startOnTouch, { passive: false });
+    overlay?.addEventListener("mousedown", startOnTouch);
   }
 
   function cleanup() {
