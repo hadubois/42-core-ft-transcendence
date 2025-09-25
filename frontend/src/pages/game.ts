@@ -41,6 +41,12 @@ export function setAlias(j1: string, j2: string): void {
 }
 
 export function Game(): string {
+  // let username = "Rachid";
+
+  // if (isConnected) {
+  //   setAlias(username, `${username}1`);
+  // }
+
   const isPortrait = isMobilePortrait();
 
   // GAME STARTED
@@ -109,7 +115,7 @@ export function Game(): string {
     </label>
     <input id="aliasJ2" type="text" maxlength="24"
       class="mb-6 w-full max-w-sm rounded bg-gray-800 border border-[#e5a938] text-white text-center text-base sm:text-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e5a938]"
-      placeholder=${t("alias.player1Placeholder")} />
+      placeholder=${t("alias.player2Placeholder")} />
     
     <button id="startGameBtn"
         class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full w-full max-w-sm sm:w-60 h-16 hover:bg-yellow-100 cursor-pointer transition text-lg"
@@ -129,9 +135,7 @@ export function Game(): string {
       isPortrait ? "w-full h-full" : "w-3/4 h-3/4"
     }"> 
       ${
-        isConnected
-          ? loggedContent
-          : `<h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
+        `<h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
             ${t("game.game")}
           </h1>` + notLoggedContent
       }
