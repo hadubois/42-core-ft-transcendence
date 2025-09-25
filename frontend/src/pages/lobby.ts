@@ -4,22 +4,19 @@ import { isConnected } from "../main.js";
 import { t } from "../main.js";
 import { ws } from "../components/wsService.js";
 import { multiplayerGameRenderer } from "../components/multiplayerGame/renderer.js";
+import { injectConnectButton } from "../components/connectButton.js";
 
 let joiningGame = false;
 let creatingGame = false;
 
 export function Lobby(): string {
-
   const creationContent: string = ``;
 
   const joinContent: string = ``;
 
   if (!joiningGame && !creatingGame) {
-
   } else if (creatingGame) {
-
   } else if (joiningGame) {
-
   }
 
   const loggedContent: string = `
@@ -58,7 +55,12 @@ export async function LobbyAfterRender(): Promise<void> {
 
   if (createGame) {
     createGame.addEventListener("click", () => {
-      ws?.send(JSON.stringify({ type: "game_create", data: { username: "MORTYauthentique" } }))
+      ws?.send(
+        JSON.stringify({
+          type: "game_create",
+          data: { username: "MORTYauthentique" },
+        })
+      );
       console.log("New game creation asked");
     });
   }
@@ -70,14 +72,24 @@ export async function LobbyAfterRender(): Promise<void> {
       <input id="gameIdInput" type="text" placeHolder="gameId"/>
       <button id=sumbitGameId>submit</button>
       `;
-      const button = document.getElementById("sumbitGameId")?.addEventListener("click", () => {
-        const input = document.getElementById("gameIdInput") as HTMLInputElement;
-        ws?.send(JSON.stringify({ type: "game_join", data: { roomId: input.value, username: "LUCASindomptable" } }))
-        input.value = "";
-      })
+      const button = document
+        .getElementById("sumbitGameId")
+        ?.addEventListener("click", () => {
+          const input = document.getElementById(
+            "gameIdInput"
+          ) as HTMLInputElement;
+          ws?.send(
+            JSON.stringify({
+              type: "game_join",
+              data: { roomId: input.value, username: "LUCASindomptable" },
+            })
+          );
+          input.value = "";
+        });
       console.log("Join existing game asked");
     });
   }
+  injectConnectButton();
 
   console.log("Lobby page loaded");
 }
@@ -109,21 +121,21 @@ export function initRenderer(config: any, state: any): any {
 
   window.addEventListener("keydown", (e) => {
     if (e.code === "ArrowUp")
-      ws?.send(JSON.stringify({ type: "game_move", data: "up" }))
+      ws?.send(JSON.stringify({ type: "game_move", data: "up" }));
     else if (e.code === "ArrowDown")
-      ws?.send(JSON.stringify({ type: "game_move", data: "down" }))
+      ws?.send(JSON.stringify({ type: "game_move", data: "down" }));
   });
 
   window.addEventListener("keyup", (e) => {
     if (e.code === "ArrowUp" || e.code === "ArrowDown")
-      ws?.send(JSON.stringify({ type: "game_move", data: "stop" }))
-  })
+      ws?.send(JSON.stringify({ type: "game_move", data: "stop" }));
+  });
 
   return initRenderer;
 }
 
 export function lobbyRouter(msg: any) {
-  console.log("[" + msg.type + "]")
+  console.log("[" + msg.type + "]");
   switch (msg.type) {
     case "game_created":
       displayWaitPlayer2(msg.data);
@@ -143,10 +155,10 @@ export function lobbyRouter(msg: any) {
       break;
 
     case "error":
-      console.log(msg.data)
+      console.log(msg.data);
       break;
 
     default:
-      console.debug("[client] Unknow message type: " + msg.type)
+      console.debug("[client] Unknow message type: " + msg.type);
   }
-};
+}
