@@ -4,22 +4,19 @@ import { isConnected } from "../main.js";
 import { t } from "../main.js";
 import { ws } from "../components/wsService.js";
 import { multiplayerGameRenderer } from "../components/multiplayerGame/renderer.js";
+import { injectConnectButton } from "../components/connectButton.js";
 
 let joiningGame = false;
 let creatingGame = false;
 
 export function Lobby(): string {
-
   const creationContent: string = ``;
 
   const joinContent: string = ``;
 
   if (!joiningGame && !creatingGame) {
-
   } else if (creatingGame) {
-
   } else if (joiningGame) {
-
   }
 
   const loggedContent: string = `
@@ -37,7 +34,7 @@ export function Lobby(): string {
 
   return `
     <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
-      <div id="container" class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
+      <div id="container" class="flex flex-col items-center rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
         <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
         ${t("lobby.lobby")}
       </h1>
@@ -58,7 +55,12 @@ export async function LobbyAfterRender(): Promise<void> {
 
   if (createGame) {
     createGame.addEventListener("click", () => {
-      ws?.send(JSON.stringify({ type: "game_create", data: { username: "MORTYauthentique" } }))
+      ws?.send(
+        JSON.stringify({
+          type: "game_create",
+          data: { username: "MORTYauthentique" },
+        })
+      );
       console.log("New game creation asked");
     });
   }
@@ -70,14 +72,24 @@ export async function LobbyAfterRender(): Promise<void> {
       <input id="gameIdInput" type="text" placeHolder="gameId"/>
       <button id=sumbitGameId>submit</button>
       `;
-      const button = document.getElementById("sumbitGameId")?.addEventListener("click", () => {
-        const input = document.getElementById("gameIdInput") as HTMLInputElement;
-        ws?.send(JSON.stringify({ type: "game_join", data: { roomId: input.value, username: "LUCASindomptable" } }))
-        input.value = "";
-      })
+      const button = document
+        .getElementById("sumbitGameId")
+        ?.addEventListener("click", () => {
+          const input = document.getElementById(
+            "gameIdInput"
+          ) as HTMLInputElement;
+          ws?.send(
+            JSON.stringify({
+              type: "game_join",
+              data: { roomId: input.value, username: "LUCASindomptable" },
+            })
+          );
+          input.value = "";
+        });
       console.log("Join existing game asked");
     });
   }
+  injectConnectButton();
 
   console.log("Lobby page loaded");
 }
@@ -99,31 +111,68 @@ export function initRenderer(config: any, state: any): any {
   const container = document.getElementById("container") as HTMLDivElement;
   gameConfig = config;
   container.innerHTML = `
-    <canvas id="gameCanvas" class="w-full h-full bg-red-700 rounded-2xl"></canvas>
+    <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>
   `;
   const canvas = document.getElementById("gameCanvas") as HTMLCanvasElement;
-  const initRenderer = new multiplayerGameRenderer(canvas);
-  initRenderer.setConfig(config);
-  initRenderer.loagind();
-  initRenderer.draw(state);
+  renderer = new multiplayerGameRenderer(canvas);
+  renderer.setConfig(config);
+  renderer.loagind();
 
-  window.addEventListener("keydown", (e) => {
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+
+  return renderer;
+}
+
+  function onKeyDown(e: any) {
     if (e.code === "ArrowUp")
-      ws?.send(JSON.stringify({ type: "game_move", data: "up" }))
+      ws?.send(JSON.stringify({ type: "game_move", data: "up" }));
     else if (e.code === "ArrowDown")
-      ws?.send(JSON.stringify({ type: "game_move", data: "down" }))
-  });
+      ws?.send(JSON.stringify({ type: "game_move", data: "down" }));
+  }
 
-  window.addEventListener("keyup", (e) => {
+  function onKeyUp(e: any) {
     if (e.code === "ArrowUp" || e.code === "ArrowDown")
-      ws?.send(JSON.stringify({ type: "game_move", data: "stop" }))
-  })
+      ws?.send(JSON.stringify({ type: "game_move", data: "stop" }));
+  }
 
-  return initRenderer;
+let lastTimestamp: number | null = null;
+const stateBuffer: any[] = [];
+const BUFFER_MS = 50;
+
+function renderLoop() {
+  const now = Date.now();
+  const renderTime = now - BUFFER_MS;
+
+  while (stateBuffer.length >= 2 && stateBuffer[1].timestamp <= renderTime) {
+    stateBuffer.shift();
+  }
+
+  const [older, newer] = stateBuffer;
+  if (older && newer) {
+    const ratio = (renderTime - older.timestamp) / (newer.timestamp - older.timestamp);
+
+    const interpState = {
+      ball: {
+        x: older.ball.x + (newer.ball.x - older.ball.x) * ratio,
+        y: older.ball.y + (newer.ball.y - older.ball.y) * ratio
+      },
+      players: older.players.map((p, i) => ({
+        x: p.x + (newer.players[i].x - p.x) * ratio,
+        y: p.y + (newer.players[i].y - p.y) * ratio,
+        score: newer.players[i].score
+      }))
+    };
+
+    if (older && newer && renderer) {
+      renderer.draw(interpState);
+    }
+  }
+
+  requestAnimationFrame(renderLoop);
 }
 
 export function lobbyRouter(msg: any) {
-  console.log("[" + msg.type + "]")
   switch (msg.type) {
     case "game_created":
       displayWaitPlayer2(msg.data);
@@ -136,17 +185,29 @@ export function lobbyRouter(msg: any) {
 
     case "game_init":
       renderer = initRenderer(msg.data.config, msg.data.state);
+      requestAnimationFrame(renderLoop);
+      lastTimestamp = Date.now();
       break;
 
     case "game_update":
-      renderer.draw(msg.data);
+      if (msg.data.isRunning && msg.data.timestamp > (lastTimestamp ?? 0)) {
+        stateBuffer.push(msg.data);
+        lastTimestamp = Date.now();
+      }
+      break;
+
+    case "game_over":
+      console.info(msg.data)
+      renderer.displayWinner(msg.data);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
       break;
 
     case "error":
-      console.log(msg.data)
+      console.log(msg.data);
       break;
 
     default:
-      console.debug("[client] Unknow message type: " + msg.type)
+      console.debug("[client] Unknow message type: " + msg.type);
   }
-};
+}

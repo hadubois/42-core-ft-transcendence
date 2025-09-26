@@ -1,5 +1,5 @@
 COMPOSE_FILE = ./docker-compose.yml
-COMPOSE      = docker  compose -f $(COMPOSE_FILE)
+COMPOSE      = docker compose -f $(COMPOSE_FILE)
 
 all: up
 

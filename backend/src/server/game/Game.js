@@ -7,6 +7,7 @@ export class Game {
     this.player1 = ws;
     this.player2 = null;
     this.inTournament = false;
+    this.dt = 0;
 
     this.state = JSON.parse(JSON.stringify(initialState));
 
@@ -63,7 +64,7 @@ export class Game {
   run() {
     this.state.isRunning = true;
     this.lastNow = Date.now();
-    this.interval = setInterval(() => this.update(), 1000 / 60);
+    this.interval = setInterval(() => this.update(), 1000 / 30);
   }
 
   stop() {
@@ -88,8 +89,13 @@ export class Game {
   update() {
     this.updateBall();
 
-    if (this.state.ball.y <= 0 || this.state.ball.y >= config.GAME.HEIGHT - config.BALL.SIZE)
+    if (this.state.ball.y <= 0) {
+      this.state.ball.y = 0;
       this.state.ball.velocity_y *= -1;
+    } else if (this.state.ball.y + this.state.ball.height >= config.GAME.HEIGHT) {
+      this.state.ball.y = config.GAME.HEIGHT - this.state.ball.height;
+      this.state.ball.velocity_y *= -1;
+    }
 
     if (this.state.ball.x <= 0 || this.state.ball.x >= config.GAME.WIDTH - this.state.ball.width) {
       this.score();
@@ -97,8 +103,9 @@ export class Game {
       this.state.players.forEach((p) => {
         if (p.score >= 3) {
           this.state.winner = `player${p.id}`;
-          this.broadcast("game_over", this.state.winner);
+          this.broadcast("game_over", this.state);
           this.stop();
+          return;
         }
       })
 
@@ -106,16 +113,23 @@ export class Game {
         this.restart();
     }
 
-    this.state.players.forEach(player => {
+    this.state.players.forEach(p => {
+      if (p.dir !== 0) {
+        let newY = p.y + p.dir * config.PADDLE.VELOCITY_Y * this.dt;
+        newY = Math.max(0, Math.min(newY, config.GAME.HEIGHT - config.PADDLE.HEIGHT));
+        p.y = newY;
+      }
+
       const paddle = {
-        x: player.x,
-        y: player.y,
-        width: player.width ?? config.PADDLE.WIDTH,
-        height: player.height ?? config.PADDLE.HEIGHT
+        x: p.x,
+        y: p.y,
+        width: p.width ?? config.PADDLE.WIDTH,
+        height: p.height ?? config.PADDLE.HEIGHT
       };
       this.handleCollision(this.state.ball, paddle);
     });
 
+    this.state.timestamp = Date.now();
     const payload = JSON.stringify({ type: "game_update", data: this.state });
     this.player1?.send(payload);
     this.player2?.send(payload);
@@ -123,14 +137,14 @@ export class Game {
 
   updateBall() {
     const now = Date.now();
-    const dt = (now - this.lastNow) / 1000;
+    this.dt = (now - this.lastNow) / 1000;
     this.lastNow = now;
 
-    this.state.ball.x += this.state.ball.velocity_x * dt;
-    this.state.ball.y += this.state.ball.velocity_y * dt;
+    this.state.ball.x += this.state.ball.velocity_x * this.dt;
+    this.state.ball.y += this.state.ball.velocity_y * this.dt;
   }
 
-  updatePaddle(ws, key) {
+  updatePaddleDir(ws, key) {
     const playerId = this.findPlayerId(ws);
 
     if (!playerId) {
@@ -138,29 +152,7 @@ export class Game {
       return;
     }
 
-    const step = this.getPaddleDirection(key);
-    const idx = playerId - 1;
-    const newPos = this.state.players[idx].y + step;
-    if (!this.outOfBounds(newPos)) {
-      this.state.players[idx].y = newPos;
-      
-    } /* else if (newPos >= config.GAME.HEIGHT - config.GAME.HEIGHT)
-      newPos
-      */
-
-    this.state.players.forEach(player => {
-      const paddle = {
-        x: player.x,
-        y: player.y,
-        width: player.width ?? config.PADDLE.WIDTH,
-        height: player.height ?? config.PADDLE.HEIGHT
-      };
-      this.handleCollision(this.state.ball, paddle);
-    });
-
-    const payload = JSON.stringify({ type: "game_update", data: this.state });
-    this.player1?.send(payload);
-    this.player2?.send(payload);
+    this.state.players[playerId - 1].dir = this.getPaddleDirection(key);
   }
 
   /* utils */
@@ -168,10 +160,6 @@ export class Game {
     const payload = JSON.stringify({ type: type, data: data });
     this.player1?.send(payload);
     this.player2?.send(payload);
-  }
-
-  outOfBounds(y) {
-    return (y <= 0) || (y >= config.GAME.HEIGHT - config.PADDLE.HEIGHT);
   }
 
   detectCollision(a, b) {

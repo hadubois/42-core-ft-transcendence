@@ -35,7 +35,7 @@ export function gameRouter(ws, msg) {
             let game = manager.findGameBySocket(ws);
             if (!game)
                 ws.send(JSON.stringify({ type: "error", data: "game not found" }))
-            game.updatePaddle(ws, msg.data);
+            game.updatePaddleDir(ws, msg.data);
             break;
         }
 
