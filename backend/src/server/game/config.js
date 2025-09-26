@@ -9,7 +9,7 @@ export const config = {
     MARGIN: 4,
     WIDTH: 4,
     HEIGHT: 20,
-    VELOCITY_Y: 4,
+    VELOCITY_Y: 8,
   },
 
   BALL: {

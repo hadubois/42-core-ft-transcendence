@@ -7,12 +7,14 @@ export const state = {
       x: config.PADDLE.MARGIN,
       y: config.GAME.HEIGHT/2 - config.PADDLE.HEIGHT/2,
       score: 0,
+      dir: 0,
     },
     {
       id: 2,
       x: config.GAME.WIDTH - config.PADDLE.WIDTH - config.PADDLE.MARGIN,
       y: config.GAME.HEIGHT/2 - config.PADDLE.HEIGHT/2,
       score: 0,
+      dir: 0,
     }
   ],
 
