@@ -27,7 +27,9 @@ export function handleWss(app) {
 			ws.close(1008, "Authentication required");
 			return;
 		}
+
 		ClientsMap.set(ws, row.username);
+		console.log("New user ", ws , " name -> ", row.username);
 
 		ws.on("message", (raw) => {
 			const msg = JSON.parse(raw.toString());
@@ -37,7 +39,7 @@ export function handleWss(app) {
 					break;
 
 				case "chat":
-					handleChatWss(ws, raw, username, ClientsMap);
+					handleChatWss(ws, raw, ClientsMap);
 					break;
 
 				default:

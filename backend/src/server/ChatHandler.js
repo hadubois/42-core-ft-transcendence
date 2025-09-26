@@ -32,7 +32,6 @@ function getBlockedUsers(Caller) {
 }
 
 function broadcastMsg(Clients, msg, username) {
-	console.log(Clients);
 	for (const [key, value] of Clients)
 	{
 		// let row = getBlockedUsers(key);
@@ -62,6 +61,44 @@ function CheckIfConnected(name, ClientsMap) {
 	return false;
 }
 
+function HandlePrivateMSG(splitted, ClientsMap, connection, caller)
+{
+	if (splitted[0] == "/pm" && splitted[1])
+	{
+		let msgCmdLess = "";
+		let i = 2;
+		let Target = splitted[1];
+		if (splitted[1][0] == '"')
+		{
+			Target = Target.substring(1);
+			while (splitted[i] && splitted[i].indexOf('"') == -1)
+			{
+				Target += " " + splitted[i];
+				i++;
+			}
+			console.log(Target, splitted[i].indexOf('"'), splitted[i]);
+			
+			if (splitted[i].indexOf('"') != -1) {
+				Target += " " + splitted[i].substring(0, splitted[i].indexOf('"'));
+				msgCmdLess += splitted[i].substring(splitted[i].indexOf('"') + 1) + " ";
+			}
+			i++;
+		}
+		while (splitted[i])
+		{
+			msgCmdLess += splitted[i++].toString();
+			if (splitted[i])
+				msgCmdLess += " ";
+		}
+		console.log("Target = ", Target);
+		if (!CheckIfConnected(Target, ClientsMap))
+			connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "Player not connected!"}));
+		else
+			connection.send(JSON.stringify({type: "chat", author: 'PM from ' + caller, msg: msgCmdLess}));
+		return true;
+	}
+	return false;
+}
 function ParseClientMsg(connection, caller, msg, ClientsMap) {
 	let splitted = msg.data.message.split(' ');
 
@@ -76,23 +113,9 @@ function ParseClientMsg(connection, caller, msg, ClientsMap) {
 	// 	UnblockUser(caller);
 	// 	return;
 	// }
-	if (splitted[0] == "/pm" && splitted[1])
-	{
-		let msgCmdLess = "";
-		let i = 2;
-		while (splitted[i])
-		{
-			msgCmdLess += splitted[i++].toString();
-			if (splitted[i])
-				msgCmdLess += " ";
-		}
-
-		if (!CheckIfConnected(splitted[1], ClientsMap))
-			connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "Player not connected!"}));
-		else
-			connection.send(JSON.stringify({type: "chat", author: 'PM from ' + caller, msg: msgCmdLess}));
+	if (HandlePrivateMSG(splitted, ClientsMap, connection, caller))
 		return;
-	}
+	console.log("name -> ", caller)
 	broadcastMsg(ClientsMap, JSON.stringify({type: "chat", author: caller, msg: msg.data.message}), caller);
 }
 
@@ -106,11 +129,10 @@ function ParseClientMsg(connection, caller, msg, ClientsMap) {
  */
 export function handleChatWss(connection, data, ClientsMap) {
 
-		const ws = connection;
 	const msg = JSON.parse(data.toString());
 	console.log(data.toString());
 	console.log(msg);
 	console.log(msg.type);
 	console.log(msg.type);
-	ParseClientMsg(connection, ClientsMap[connection], msg, ClientsMap);
+	ParseClientMsg(connection, ClientsMap.get(connection), msg, ClientsMap);
 };
