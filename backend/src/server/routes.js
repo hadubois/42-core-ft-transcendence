@@ -30,6 +30,40 @@ export function handleRoutes(app) {
   const insSession = app.db.prepare(
     "INSERT INTO sessions (session_id, user_id, expires_at, last_ip, last_ua) VALUES (?, ?, ?, ?, ?)"
   );
+
+  app.get("/api/me", async (req, reply) => {
+    const cookieName = process.env.COOKIE_NAME || "session_id";
+    const sid = req.cookies?.[cookieName];
+    if (!sid) return reply.code(401).send({ error: "not authentificated" });
+    const session = app.db
+      .prepare("SELECT * FROM sessions WHERE session_id=?")
+      .get(sid);
+    if (!session) return reply.code(401).send({ error: "invalid session" });
+
+    const user = app.db
+      .prepare(
+        "SELECT user_id, email, username, avatar_url FROM users WHERE user_id=?"
+      )
+      .get(session.user_id);
+    if (!user) return reply.code(401).send({ error: "user not found" });
+
+    return { user };
+  });
+
+  app.get("/logout", async (req, reply) => {
+    const cookieName = process.env.COOKIE_NAME || "session_id";
+    const sid = req.cookies?.[cookieName];
+    if (sid) {
+      app.db.prepare("DELETE FROM sessions WHERE session_id=?").run(sid);
+      reply.clearCookie(cookieName, {
+        path: "/",
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+      });
+    }
+    reply.redirect("/");
+  });
   // 42 Oauthy2 ------------------------------------------------------------------------------
 
   app.get("/auth/42", async (req, reply) => {

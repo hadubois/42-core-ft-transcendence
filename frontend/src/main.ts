@@ -11,14 +11,15 @@ import { Router } from "./router.js";
 import type { Page } from "./router.js";
 import "./components/Navbar.js";
 import { Lobby, LobbyAfterRender } from "./pages/lobby.js";
+import { initWebSocket } from "./components/wsService.js";
 
 let translations: Record<string, any> = {};
 let currentLang = "en";
 let router: Router;
 export let isConnected = false;
 
-export function setConnection(value: boolean) : void{
-	isConnected = value;
+export function setConnection(value: boolean): void {
+  isConnected = value;
 }
 
 function updateStaticContent() {
@@ -29,6 +30,21 @@ function updateStaticContent() {
       el.textContent = t(key);
     }
   });
+}
+
+export async function checkConnection(): Promise<void> {
+  try {
+    const res = await fetch("/api/me", { credentials: "include" });
+    isConnected = res.ok;
+    if (!res.ok && res.status !== 401) {
+      console.error(
+        "Erreur inattendue lors de la vérification de connexion:",
+        res.status
+      );
+    }
+  } catch {
+    isConnected = false;
+  }
 }
 
 export async function setLanguage(lang: string) {
@@ -54,6 +70,11 @@ export function t(key: string): string {
 }
 
 async function initializeApp() {
+  await checkConnection();
+  if (isConnected) {
+    await initWebSocket();
+  }
+
   const savedLang = localStorage.getItem("lang") || "en";
   await setLanguage(savedLang);
 

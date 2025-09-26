@@ -1,29 +1,44 @@
-import { isConnected, setConnection } from "../main.js";
+import { setConnection } from "../main.js";
 import { appendMessage } from "../pages/chat.js";
 import { lobbyRouter } from "../pages/lobby.js";
 
 export let ws: WebSocket | null = null;
+
 export function setWs(newWs: WebSocket | null) {
   ws = newWs;
 }
 
+export function getWs(): WebSocket | null {
+  return ws;
+}
+
 export function initWebSocket(): Promise<WebSocket> {
-  const url = "wss://" + location.host + "/wss";
-  const ws = new WebSocket(url);
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    return Promise.resolve(ws);
+  }
+
+  if (ws && ws.readyState === WebSocket.CONNECTING) {
+    return new Promise((resolve, reject) => {
+      ws!.addEventListener("open", () => resolve(ws!));
+      ws!.addEventListener("error", () => reject(new Error("WebSocket error")));
+    });
+  }
+
+  ws = new WebSocket("wss://" + location.host + "/wss");
 
   return new Promise((resolve, reject) => {
-    ws.onopen = () => {
+    ws!.onopen = () => {
       setConnection(true);
-      resolve(ws);
+      resolve(ws!);
     };
 
-    ws.onmessage = (raw) => {
+    ws!.onmessage = (raw) => {
       const msg = JSON.parse(raw.data);
 
       switch (msg.type) {
         case "ping":
           console.log(msg.data);
-          ws.send(JSON.stringify({ type: "pong", data: "[client] pong" }));
+          ws!.send(JSON.stringify({ type: "pong", data: "[client] pong" }));
           break;
 
         case "chat":
@@ -36,15 +51,15 @@ export function initWebSocket(): Promise<WebSocket> {
 
         default:
           if (/^game_/.test(msg.type)) lobbyRouter(msg);
-          else console.debug("[client] Unknow message type: " + msg.type);
+          else console.debug("[client] Unknown message type: " + msg.type);
       }
     };
 
-    ws.onerror = () => {
+    ws!.onerror = () => {
       reject(new Error("Can not connect to server."));
     };
 
-    ws.onclose = () => {
+    ws!.onclose = () => {
       setConnection(false);
     };
   });

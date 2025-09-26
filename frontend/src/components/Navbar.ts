@@ -8,6 +8,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const french = document.getElementById("frenchFlag");
   const wales = document.getElementById("walesFlag");
   const menuItems = sideMenu.querySelectorAll("a, img");
+  const logoutLink = document.getElementById("logout-link");
+
+  if (logoutLink) {
+    logoutLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      fetch("/logout", { credentials: "include" }).then(() => {
+        window.location.hash = "#/";
+        window.location.reload();
+      });
+    });
+  }
 
   if (english) {
     english.addEventListener("click", () => {

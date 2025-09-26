@@ -20,10 +20,11 @@ export function Home(): string {
       class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-72 text-center rounded-full" style="font-family: 'Atari'">
       ${t("home.profile")}
     </a>
-    <a href="#/logout" data-link
+    <button 
+      id="logout-link-btn"
       class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-72 text-center rounded-full" style="font-family: 'Atari'">
       ${t("home.logout")}
-    </a>
+    </button>
   </div>`;
 
   const guestContent = `
@@ -62,5 +63,19 @@ export function HomeAfterRender(): void {
     container.innerHTML = "";
     container.appendChild(connectButton());
   }
+
+  const logoutLink = document.getElementById("logout-link-btn");
+  if (logoutLink) {
+    logoutLink.addEventListener("click", (e) => {
+      console.log("DISCONNECTION ASKED");
+
+      e.preventDefault();
+      fetch("/logout", { credentials: "include" }).then(() => {
+        window.location.hash = "#/";
+        window.location.reload();
+      });
+    });
+  }
+
   console.log("Home page loaded");
 }
