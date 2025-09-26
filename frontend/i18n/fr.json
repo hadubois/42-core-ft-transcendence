@@ -28,7 +28,9 @@
     "profile": "PROFIL",
     "WL": "G/P",
     "nickname": "PSEUDO",
-    "winrate": "TAUX DE VICTOIRE"
+    "winrate": "TAUX DE VICTOIRE",
+    "edit": "ÉDITER",
+    "validate": "VALIDER"
   },
   "otherProfile": {
     "xProfile": "PROFIL DE {{username}}"
@@ -36,7 +38,9 @@
   "friends": {
     "noFriends": "Vous n'avez actuellement aucun ami",
     "friends": "AMIS",
-    "newFriend": "Nouvel ami"
+    "newFriend": "Nouvel ami",
+    "enterPseudo": "Veuillez entrer un pseudo",
+    "notFound": "Utilisateur non trouvé"
   },
   "chat": {
     "liveChat": "DISCUSSION EN DIRECT",

@@ -1,37 +1,42 @@
 import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
-import { isConnected, t } from "../main.js";
+import { isConnected, t, currentUser } from "../main.js";
+
+// TODO FETCH FOR BACKEND
 
 export function Profile(): string {
-  const userName: string = "John";
+  const userName: string = currentUser?.username || "User";
+  const avatarUrl: string =
+    currentUser?.avatar_url || "https://avatar.iran.liara.run/public";
 
   const loggedContent: string = `
   <div class="flex flex-col sm:flex-row flex-1 justify-center items-center sm:items-start w-full gap-6 sm:gap-12 px-4 sm:px-10" style="font-family: 'Atari'">
-        
-        <div class="flex flex-col items-center justify-center lg:pr-10">
-          <img src="https://avatar.iran.liara.run/public" class="w-28 h-28 sm:w-36 sm:h-36 rounded-full object-cover"/>	
-          
-          <label 
-            for="avatar-upload"
-            class="mt-4 text-sm sm:text-base flex justify-center items-center text-center bg-[#d9a43b] text-[#353c4a] rounded-full w-40 sm:w-52 h-12 hover:bg-yellow-100 cursor-pointer transition">
-              ${t("profile.newPicture")}
-          </label>
-          <input id="avatar-upload" type="file" accept="image/*" class="hidden" />
-        </div>
-        
-        <div class="flex flex-col text-center sm:text-left">
-          <p class="my-2 sm:my-3">${t("profile.nickname")}</p>
-		  <input placeholder=${userName.toUpperCase() ?? "Username"}
-		  		 class="mb-3 w-full sm:w-40 md:w-64 lg:w-auto border border-gray-400 rounded-lg p-2 h-10"></input
-
-          
-          <p class="my-2 sm:my-3">${t("profile.WL")}</p>
-          <p class="font-bold">1/2</p>
-          
-          <p class="my-2 sm:my-3">${t("profile.winrate")}</p>
-          <p class="font-bold">33%</p>
-        </div>
+    <div class="flex flex-col items-center justify-center lg:pr-10">
+      <img id="profile-avatar" src="${avatarUrl}" class="w-28 h-28 sm:w-36 sm:h-36 rounded-full object-cover border-2"/>
+      <input id="avatar-upload" type="file" accept="image/*" class="hidden" />
+      <button id="avatar-upload-btn"
+        class="mt-4 text-sm sm:text-base flex justify-center items-center text-center bg-[#d9a43b] text-[#353c4a] rounded-full w-40 sm:w-52 h-12 hover:bg-yellow-100 cursor-pointer transition">
+        ${t("profile.newPicture")}
+      </button>
+    </div>
+    <div class="flex flex-col text-center sm:text-left">
+      <p class="my-2 sm:my-3">${t("profile.nickname")}</p>
+      <div class="flex items-center justify-center sm:justify-start gap-5">
+        <span id="profile-username" class="font-bold text-lg">${userName.toUpperCase()}</span>
+        <input id="username-input" type="text" value="${userName}" class="hidden border border-gray-400 rounded-lg p-2 h-10 w-40 md:w-64 lg:w-auto"/>
+        <button id="edit-username-btn" class="bg-[#d9a43b] text-[#353c4a] rounded px-3 py-1 text-xs hover:bg-yellow-100 transition">
+          ${t("profile.edit")}
+        </button>
+        <button id="validate-username-btn" class="bg-green-500 text-white rounded px-3 py-1 text-xs hidden">
+          ${t("profile.validate")}
+        </button>
       </div>
+      <p class="my-2 sm:my-3">${t("profile.WL")}</p>
+      <p class="font-bold">1/2</p>
+      <p class="my-2 sm:my-3">${t("profile.winrate")}</p>
+      <p class="font-bold">33%</p>
+    </div>
+  </div>
   `;
 
   return `
@@ -40,18 +45,97 @@ export function Profile(): string {
       <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center pb-20" style="font-family: 'Atari'">
         ${t("profile.profile")}
       </h1>
-
       ${isConnected ? loggedContent : NotLogged()}
-      
-	  <a href="/" aria-label="home">
-      	<img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
-	  </a>
+      <a href="/" aria-label="home">
+        <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
+      </a>
     </div>
   </div>`;
 }
 
 export function ProfileAfterRender(): void {
   injectConnectButton();
+
+  const avatarUploadBtn = document.getElementById("avatar-upload-btn");
+  const avatarInput = document.getElementById(
+    "avatar-upload"
+  ) as HTMLInputElement;
+  const avatarImg = document.getElementById(
+    "profile-avatar"
+  ) as HTMLImageElement;
+  const avatarValidateBtn = document.getElementById("avatar-validate-btn");
+
+  if (avatarUploadBtn && avatarInput && avatarImg && avatarValidateBtn) {
+    avatarUploadBtn.onclick = () => avatarInput.click();
+
+    avatarInput.onchange = () => {
+      const file = avatarInput.files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          avatarImg.src = e.target?.result as string;
+          avatarValidateBtn.classList.remove("hidden");
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+
+    avatarValidateBtn.onclick = async () => {
+      const file = avatarInput.files?.[0];
+      if (file) {
+        const formData = new FormData();
+        formData.append("avatar", file);
+        try {
+          await fetch("/api/user/avatar", {
+            method: "POST",
+            body: formData,
+            credentials: "include",
+          });
+          avatarValidateBtn.classList.add("hidden");
+        } catch (e) {
+          alert("Erreur lors de l'upload");
+        }
+      }
+    };
+  }
+
+  const editBtn = document.getElementById("edit-username-btn");
+  const validateBtn = document.getElementById("validate-username-btn");
+  const usernameSpan = document.getElementById("profile-username");
+  const usernameInput = document.getElementById(
+    "username-input"
+  ) as HTMLInputElement;
+
+  if (editBtn && validateBtn && usernameSpan && usernameInput) {
+    editBtn.onclick = () => {
+      usernameSpan.classList.add("hidden");
+      usernameInput.classList.remove("hidden");
+      editBtn.classList.add("hidden");
+      validateBtn.classList.remove("hidden");
+      usernameInput.focus();
+    };
+
+    validateBtn.onclick = async () => {
+      const newUsername = usernameInput.value.trim();
+      if (newUsername && newUsername !== usernameSpan.textContent) {
+        try {
+          await fetch("/api/user/username", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ username: newUsername }),
+          });
+          usernameSpan.textContent = newUsername.toUpperCase();
+        } catch (e) {
+          alert("Erreur lors du changement de pseudo");
+        }
+      }
+      usernameSpan.classList.remove("hidden");
+      usernameInput.classList.add("hidden");
+      editBtn.classList.remove("hidden");
+      validateBtn.classList.add("hidden");
+    };
+  }
 
   console.log("Profile page loaded");
 }

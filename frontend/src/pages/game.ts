@@ -9,7 +9,7 @@ import {
   resetGame,
 } from "../components/gameLogic.js";
 import { MiddleLine } from "../components/MiddleLine.js";
-import { isConnected, t } from "../main.js";
+import { isConnected, t, currentUser } from "../main.js";
 import { setupAliasFormListener } from "../components/askAlias.js";
 
 let gameLoopId: number | null = null;
@@ -97,6 +97,8 @@ export function Game(): string {
   // ALIAS BEFORE GAME START
   let notLoggedContent: string = "";
   if (!player1Alias || !player2Alias) {
+    const player1Default =
+      isConnected && currentUser?.username ? currentUser.username : "";
     notLoggedContent = `
   <div class="flex flex-col items-center justify-center h-full w-full bg-gray-700 rounded-2xl px-4 py-6 text-[#e5a938]" style="font-family: Atari, monospace;">
     <h2 class="text-2xl sm:text-4xl mb-6 text-center">
@@ -108,7 +110,8 @@ export function Game(): string {
     </label>
     <input id="aliasJ1" type="text" maxlength="24"
       class="mb-4 w-full max-w-sm rounded bg-gray-800 border border-[#e5a938] text-white text-center text-base sm:text-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#e5a938]" 
-      placeholder=${t("alias.player1Placeholder")} />
+      placeholder=${t("alias.player1Placeholder")}
+      value="${player1Default}" />
     
     <label for="aliasJ2" class="mb-2 text-base sm:text-lg text-center">
     ${t("alias.player2Input")}

@@ -17,6 +17,7 @@ let translations: Record<string, any> = {};
 let currentLang = "en";
 let router: Router;
 export let isConnected = false;
+export let currentUser: any = null;
 
 export function setConnection(value: boolean): void {
   isConnected = value;
@@ -36,14 +37,21 @@ export async function checkConnection(): Promise<void> {
   try {
     const res = await fetch("/api/me", { credentials: "include" });
     isConnected = res.ok;
-    if (!res.ok && res.status !== 401) {
-      console.error(
-        "Erreur inattendue lors de la vérification de connexion:",
-        res.status
-      );
+    if (res.ok) {
+      const data = await res.json();
+      currentUser = data.user;
+    } else {
+      currentUser = null;
+      if (res.status !== 401) {
+        console.error(
+          "Unexpected error while checking connection: ",
+          res.status
+        );
+      }
     }
   } catch {
     isConnected = false;
+    currentUser = null;
   }
 }
 

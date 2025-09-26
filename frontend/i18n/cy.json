@@ -28,7 +28,9 @@
     "profile": "PROFFIL",
     "WL": "W/L",
     "nickname": "ENW CUDD",
-    "winrate": "CYFRADD BUDDUGOLIAD"
+    "winrate": "CYFRADD BUDDUGOLIAD",
+    "edit": "GOLYGU",
+    "validate": "DILYSU"
   },
   "otherProfile": {
     "xProfile": "PROFFIL {{username}}"
@@ -36,7 +38,9 @@
   "friends": {
     "noFriends": "Nid oes gennych unrhyw ffrindiau ar hyn o bryd",
     "friends": "FFRINDIAU",
-    "newFriend": "Ffrind newydd"
+    "newFriend": "Ffrind newydd",
+    "enterPseudo": "Rhowch lysenw os gwelwch yn dda", 
+    "notFound": "Defnyddiwr heb ei ddarganfod"
   },
   "chat": {
     "liveChat": "SGWRS BYW",

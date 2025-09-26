@@ -1,13 +1,18 @@
 import { connectButton } from "../components/connectButton.js";
-import { isConnected, t } from "../main.js";
+import { currentUser, isConnected, t } from "../main.js";
 
 export function Home(): string {
-  const userName: string = "John";
+  const userName: string =
+    currentUser?.username || currentUser?.nickname || "User";
   const loggedContent = `
   <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
     ${t("home.welcomeBack")} ${userName.toUpperCase() ?? "USER"}!
   </h1>
   <div class="flex flex-col gap-4 items-center justify-center h-full w-full">
+      <a href="#/chat" data-link
+      class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-72  text-center rounded-full" style="font-family: 'Atari'">
+      ${t("menu.chat").toUpperCase()}
+    </a>
     <a href="#/game" data-link
       class="p-3 m-1 text-[#353c4a] bg-[#d9a43b] hover:bg-yellow-100 font-semibold w-72  text-center rounded-full" style="font-family: 'Atari'">
       ${t("home.local")}

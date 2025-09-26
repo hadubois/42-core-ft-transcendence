@@ -16,14 +16,22 @@ export function Friends(): string {
           ${friendsList}
         </ul>
       </div>
-      
-      <button 
-        type="button"
-        id="newFriendButton"
-        class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
-        style="font-family: 'Atari'">
-        ${t("friends.newFriend")}
-      </button>
+      <div class="flex flex-row items-center gap-3 mt-4 sm:mt-6">
+        <input 
+          id="newFriendInput"
+          type="text"
+          placeholder="JOHN WICK"
+          class="rounded-lg border border-gray-400 px-3 py-2 text-black text-base focus:outline-none focus:ring-2 focus:ring-[#e5a938]"
+          style="font-family: 'Atari'; min-width: 120px;"
+        />
+        <button 
+          type="button"
+          id="newFriendButton"
+          class="bg-[#d9a43b] text-[#353c4a] rounded-full h-12 px-6 hover:bg-yellow-100 cursor-pointer transition"
+          style="font-family: 'Atari'">
+          ${t("friends.newFriend")}
+        </button>
+      </div>
     `;
 
   return `
@@ -46,10 +54,36 @@ export function Friends(): string {
 
 export function FriendsAfterRender(): void {
   const friendButton = document.getElementById("newFriendButton");
+  const friendInput = document.getElementById(
+    "newFriendInput"
+  ) as HTMLInputElement;
 
-  if (friendButton) {
-    friendButton.addEventListener("click", () => {
-      console.log("New friend asked");
+  if (friendButton && friendInput) {
+    friendButton.addEventListener("click", async () => {
+      const pseudo = friendInput.value.trim();
+      if (!pseudo) {
+        alert("Veuillez entrer un pseudo.");
+        return;
+      }
+      try {
+        const res = await fetch(
+          `/api/user/exists?username=${encodeURIComponent(pseudo)}`
+        );
+        const data = await res.json();
+        if (data.exists) {
+          friends.push(pseudo);
+          friendInput.value = "";
+          const appElement = document.getElementById("app");
+          if (appElement) {
+            appElement.innerHTML = Friends();
+            FriendsAfterRender();
+          }
+        } else {
+          alert("User not found");
+        }
+      } catch (e) {
+        alert("Verification error");
+      }
     });
   }
 
