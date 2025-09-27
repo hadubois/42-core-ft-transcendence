@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS `BLOCKED_USERS`(
 	reason		VARCHAR(255),
 	created_at	INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
 	PRIMARY KEY 	(owner, blocked_users),
-	CHECK		(owner <> blocked_id)
+	CHECK		(owner <> blocked_users)
 );
 
 -- Pour accélérer les recherches d’utilisateurs bloqués
