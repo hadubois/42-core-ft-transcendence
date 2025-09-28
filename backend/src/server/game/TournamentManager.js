@@ -6,9 +6,9 @@ export class TournamentManager {
         this.tournaments = new Map(); // [id, Tournament]
     };
 
-    createTournament(ws) {
+    createTournament(ws, name) {
         const id = generateId();
-        const tournament = new Tournament(id, ws);
+        const tournament = new Tournament(id, ws, name);
         if (tournament)
             this.tournaments.set(id, tournament);
         return tournament;

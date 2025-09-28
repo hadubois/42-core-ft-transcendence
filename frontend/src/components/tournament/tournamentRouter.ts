@@ -11,7 +11,7 @@ export function tournamentRouter(msg: any) {
             if (!msg.data.full)
                 waitPlayers(msg.data);
             else
-                displayReadyBtn();
+                displayReadyBtn(msg.data);
             break;
 
         default: console.log("[error] unknow type: ", msg.type)

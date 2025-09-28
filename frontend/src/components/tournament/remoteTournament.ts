@@ -75,23 +75,45 @@ export function displayTournamenId(id: string) {
 }
 
 export function waitPlayers(data: any) {
+  const players = data.readyPlayers;
+
   container.innerHTML = `
-  <p style="font-family: 'Atari'"/>
+  <p
+    style="font-family: 'Atari'"
+    class="text-center"
+  >
     You are in ${data.id}<br>
-    players ${data.readyNb}/4
+    players ${players.length}/4<br>
+   [${players.join(", ")}]
   </p>
   `;
 }
 
-export function displayReadyBtn() {
+export function displayReadyBtn(data: any) {
+  const players = data.readyPlayers;
   container.innerHTML = `
-    <p style="font-family: 'Atari'; text-align: center"/>
-      all players in <br>
-      next match player1 vs player2<br>
+    <p
+    style="font-family: 'Atari'"
+    class="text-center"
+    >
+      next matches<br>
     </p>
+    <p
+    style="font-family: 'Atari'"
+    class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
+    >
+      ${players[0]} vs ${players[1]}
+    </p>
+    <p
+    style="font-family: 'Atari'"
+    class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
+    >
+      ${players[2]} vs ${players[3]}<br>
+    </p>
+
     <button
       id="readyBtn"
-      class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
+      class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition"
       style="font-family: 'Atari'"
     />
       ready

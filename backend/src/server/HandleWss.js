@@ -30,7 +30,6 @@ export function handleWss(app) {
 		}
 
 		ClientsMap.set(ws, row.username);
-		console.log("New user ", ws , " name -> ", row.username);
 
 		ws.on("message", (raw) => {
 			const msg = JSON.parse(raw.toString());
@@ -47,7 +46,7 @@ export function handleWss(app) {
 					if (/^game_/.test(msg.type))
 						gameRouter(ws, msg);
 					else if (/^tournament_/.test(msg.type))
-						tournamentRouter(ws, msg);
+						tournamentRouter(ws, msg, ClientsMap.get(ws));
 					else
 						ws.send(JSON.stringify({ type: "error", data: "[server] Unknow message type: " + msg.type }))
 			}
@@ -65,7 +64,7 @@ export function handleWss(app) {
 
 		/* Gestion d'erreurs */
 		ws.on("error", (err) => {
-			console.log(`[server] error on client ${connection.id}: ${err.message}`);
+			console.error(`[server] error on client ${connection.id}: ${err.message}`);
 		});
 		process.on("uncaughtException", (err) => {
 			console.error("[server] uncaught exception:", err);

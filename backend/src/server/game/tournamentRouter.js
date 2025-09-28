@@ -1,12 +1,13 @@
 import { TournamentManager } from "./TournamentManager.js";
+import { shuffleArray } from "./utils.js";
 
 const tManager = new TournamentManager();
 let tournament;
 
-export function tournamentRouter(ws, msg) {
+export function tournamentRouter(ws, msg, name) {
     switch (msg.type) {
         case "tournament_create": {
-            const tournament = tManager.createTournament(ws);
+            const tournament = tManager.createTournament(ws, name);
             if (tournament)
                 ws.send(JSON.stringify({ type: "tournament_created", data: tournament.id }))
             break;
@@ -15,13 +16,15 @@ export function tournamentRouter(ws, msg) {
         case "tournament_join":
             tournament = tManager.findTournament(msg.data)
             if (tournament && !tournament.full) {
-                tournament.addPlayer(ws);
+                tournament.addPlayer(ws, name);
+                const players = tournament.getPlayersName();
+
                 tournament.players.forEach(pWs => {
-                    pWs.send(JSON.stringify({
+                    pWs.ws.send(JSON.stringify({
                         type: "tournament_joined",
                         data: {
                             id: tournament.id,
-                            readyNb: tournament.players.length,
+                            readyPlayers: players,
                             full: tournament.full
                         }
                     }))
