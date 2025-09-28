@@ -1,6 +1,7 @@
 import { setConnection } from "../main.js";
 import { appendMessage } from "../pages/chat.js";
 import { lobbyRouter } from "../pages/lobby.js";
+import { tournamentRouter } from "./tournament/tournamentRouter.js";
 
 export let ws: WebSocket | null = null;
 
@@ -51,6 +52,8 @@ export function initWebSocket(): Promise<WebSocket> {
 
         default:
           if (/^game_/.test(msg.type)) lobbyRouter(msg);
+          else if (/^tournament_/.test(msg.type))
+            tournamentRouter(msg);
           else console.debug("[client] Unknown message type: " + msg.type);
       }
     };

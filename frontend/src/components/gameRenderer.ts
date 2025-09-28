@@ -68,4 +68,9 @@ export class GameRenderer {
     }
     this.context.textAlign = "center";
   }
+
+  public displayText(text1: string, text2: string) {
+     this.context.fillText(text1, this.canvas.width * 1/2, this.canvas.height/2);
+     this.context.fillText(text2, this.canvas.width * 1/2, this.canvas.width/2);
+  }
 }

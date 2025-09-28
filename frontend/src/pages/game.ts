@@ -86,7 +86,7 @@ export function Game(): string {
           : ""
       }
       
-      <div id="overlay" class="absolute inset-0 flex items-center justify-center ${
+      <div id="overlay" style="white-space: pre-line" class="absolute inset-0 flex items-center justify-center ${
         state.gameOver ? "" : "hidden"
       }">
         <h1 class="text-4xl text-[#e5a938]" style="font-family: 'Atari'"></h1>
@@ -142,22 +142,24 @@ export function Game(): string {
   </div>`;
 }
 
-export function GameAfterRender(): void {
-  setupAliasFormListener();
+export function GameAfterRender(alias1?: string | null, alias2?: string | null): string {
+  if (alias1 && alias2) {
+    setAlias(alias1, alias2);
+  } else
+    setupAliasFormListener();
   cleanup();
 
   const canvas = document.getElementById("gameCanvas") as HTMLCanvasElement;
   const overlay = document.getElementById("overlay") as HTMLDivElement;
   const overlayText = overlay?.querySelector("h1");
-  const score1El = document.getElementById("score1") as HTMLSpanElement;
-  const score2El = document.getElementById("score2") as HTMLSpanElement;
+  const score1El = document.getElementById("score1") as HTMLSpanElement | null;
+  const score2El = document.getElementById("score2") as HTMLSpanElement | null;
   const middleLine = document.getElementById("middle-line") as HTMLDivElement;
 
   let isPortraitMode = isMobilePortrait();
 
   if (!canvas) {
     console.error("Canvas not found");
-    return;
   }
 
   if (isMobilePortrait() && canvas) {
@@ -394,7 +396,7 @@ export function GameAfterRender(): void {
           t("game.playerWins").replace("{{player}}", state.winner.toUpperCase())
         );
       } else {
-        showOverlay(t("game.start"));
+        showOverlay(`${player1Alias} vs ${player2Alias} \n press space`);
       }
     } else {
       handleInput();
@@ -402,8 +404,9 @@ export function GameAfterRender(): void {
       hideOverlay();
     }
 
-    score1El.textContent = String(state.score1);
-    score2El.textContent = String(state.score2);
+    if (score1El) score1El.textContent = String(state.score1);
+    if (score2El) score2El.textContent = String(state.score2);
+
     renderer.draw(state, paddle1, paddle2, ball);
     gameLoopId = requestAnimationFrame(gameLoop);
   }
@@ -442,4 +445,5 @@ export function GameAfterRender(): void {
   resizeObserver.observe(canvas);
   resizeCanvas();
   console.log("Game page loaded");
+  return state.winner;
 }

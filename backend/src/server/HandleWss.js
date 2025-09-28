@@ -1,4 +1,5 @@
 import fastifyWebsocket from "@fastify/websocket";
+import { tournamentRouter } from "./game/tournamentRouter.js";
 import { handleChatWss } from "./ChatHandler.js";
 import { gameRouter } from "./game/router.js";
 import { openDB } from "../db/connections.ts";
@@ -45,6 +46,8 @@ export function handleWss(app) {
 				default:
 					if (/^game_/.test(msg.type))
 						gameRouter(ws, msg);
+					else if (/^tournament_/.test(msg.type))
+						tournamentRouter(ws, msg);
 					else
 						ws.send(JSON.stringify({ type: "error", data: "[server] Unknow message type: " + msg.type }))
 			}
