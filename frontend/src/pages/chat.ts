@@ -54,7 +54,14 @@ export function appendMessage(message: string) {
 
   const newMessage = document.createElement("div");
   newMessage.className = "break-words";
-  newMessage.innerHTML = `<strong>${message.author}:</strong> ${message.msg}`;
+  newMessage.innerHTML = `
+    <strong>
+      <a href="/profile/${encodeURIComponent(message.author)}" 
+        class="text-blue-400 hover:underline">
+        ${message.author}
+      </a>:
+    </strong> ${message.msg}
+  `;
   chatContainer?.appendChild(newMessage);
   chatContainer.scrollTop = chatContainer.scrollHeight;
 }
