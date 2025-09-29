@@ -6,13 +6,9 @@ import { openDB } from "../db/connections.ts";
 
 const { db, dbPath } = openDB();
 
-export function updateClientMap(ClientsMap, ws) {
-
-}
+export let ClientsMap = new Map();
 
 export function handleWss(app) {
-	let ClientsMap = new Map();
-
 	app.get("/wss", { websocket: true }, (connection, req) => {
 		const ws = connection;
 		const cookieName = process.env.COOKIE_NAME || "session_id";

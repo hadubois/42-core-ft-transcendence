@@ -1,5 +1,6 @@
 import { config } from "./config.js";
 import { state as initialState } from "./state.js";
+import { ClientsMap } from "../HandleWss.js";
 
 export class Game {
   constructor(id, ws) {
@@ -56,6 +57,8 @@ export class Game {
 
   /* game states */
   init(ws) {
+    this.state.players[0].name = ClientsMap.get(this.player1)
+    this.state.players[1].name = ClientsMap.get(this.player2)
     const payload = JSON.stringify({ type: "game_init", data: { config, state: this.state } });
     ws.send(payload);
   }

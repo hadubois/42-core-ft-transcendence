@@ -8,6 +8,7 @@ export const state = {
       y: config.GAME.HEIGHT/2 - config.PADDLE.HEIGHT/2,
       score: 0,
       dir: 0,
+      name: null,
     },
     {
       id: 2,
@@ -15,6 +16,7 @@ export const state = {
       y: config.GAME.HEIGHT/2 - config.PADDLE.HEIGHT/2,
       score: 0,
       dir: 0,
+      name: null,
     }
   ],
 
