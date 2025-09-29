@@ -5,7 +5,7 @@ import { dirname, join } from "path";
 import fastifyWebsocket from "@fastify/websocket";
 import fastifyStatic from "@fastify/static";
 import { handleWss } from "./HandleWss.js";
-import { openDB } from "../db/connections.js";
+import { openDB } from "../db/connections.ts";
 import cookie from "@fastify/cookie";
 import { handleRoutes } from './routes.js';
 import { setupApiRoutes } from './api.js';
