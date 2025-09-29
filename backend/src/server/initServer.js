@@ -5,9 +5,10 @@ import { dirname, join } from "path";
 import fastifyWebsocket from "@fastify/websocket";
 import fastifyStatic from "@fastify/static";
 import { handleWss } from "./HandleWss.js";
-import { openDB } from "../db/connections.ts";
+import { openDB } from "../db/connections.js";
 import cookie from "@fastify/cookie";
 import { handleRoutes } from './routes.js';
+import { setupApiRoutes } from './api.js';
 
 const app = fastify({
   logger: {
@@ -46,6 +47,7 @@ async function start() {
 
 	// OAuth 42 + other routes in routes.js
 	handleRoutes(app);
+	setupApiRoutes(app);
 	/* demarrage serv */
 	await app.listen({ port: 443, host: "0.0.0.0" });
 	console.log("up on https://localhost");

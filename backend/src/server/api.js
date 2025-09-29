@@ -1,0 +1,171 @@
+
+
+function is_sid_valid(app, req) {
+  	const cookieName = process.env.COOKIE_NAME || "session_id";
+	const sid = (req.cookies?.[cookieName] ?? "").toString();
+	if (!sid) {
+		return { ok: false, code: 401, reason: "missing session" };
+	}
+
+	const now = Math.floor(Date.now() / 1000);
+	const row = app.db
+		.prepare("SELECT session_id, user_id FROM sessions WHERE session_id=? AND expires_at > ?")
+		.get(sid, now);
+
+	if (!row) {
+		return { ok: false, code: 401, reason: "invalid or expired session" };
+	}
+	return { ok: true, user_id: row.user_id, session_id: row.session_id };
+}
+
+export function setupApiRoutes(app) {
+
+	app.get("/api/home", async (req, reply) => {
+		try {
+			const check_sid = is_sid_valid(app, req);
+			if (!check_sid.ok) {
+				return reply.code(check_sid.code).send({ error: check_sid.reason });
+			}
+			const row = app.db.prepare("SELECT username FROM users WHERE user_id=?").get(check_sid.user_id);
+			if (!row) return reply.code(404).send({ error: "user not found" });
+			reply.send({ username: row.username });
+		} catch (err) {
+			req.log.error(err);
+			reply.code(500).send({ error: "Internal Server Error" });
+		}
+	});
+
+	app.get("/api/users/:id/profile", async (req, reply) => {
+		try {
+			const idParam = String(req.params.id || "").trim();
+			const uid = Number(idParam);
+			if (!Number.isInteger(uid) || uid <= 0) {
+			return reply.code(400).send({ error: "invalid user id" });
+			}
+
+			const check_sid = is_sid_valid(app, req);
+			if (!check_sid.ok) {
+				return reply.code(check_sid.code).send({ error: check_sid.reason });
+			}
+
+			// pour les profils prives.
+			// if (check_sid.user_id != idParam)
+			// 	return reply.code(check_sid.code).send({ error: "permission denied" });
+
+			const row = app.db.prepare(`
+			WITH my_matches AS (
+				SELECT winner_id
+				FROM matches
+				WHERE (player1_id = ? OR player2_id = ?)
+				AND match_status = 'finished'
+			),
+			tally AS (
+				SELECT
+				SUM(CASE WHEN winner_id = ? THEN 1 ELSE 0 END) AS wins,
+				SUM(CASE WHEN winner_id <> ? THEN 1 ELSE 0 END) AS losses
+				FROM my_matches
+			)
+			SELECT u.username, u.avatar_url,
+					COALESCE(t.wins,0)   AS wins,
+					COALESCE(t.losses,0) AS losses,
+					CASE WHEN (COALESCE(t.wins,0)+COALESCE(t.losses,0))=0 THEN 0.0
+						ELSE 1.0*COALESCE(t.wins,0)/(COALESCE(t.wins,0)+COALESCE(t.losses,0))
+					END AS win_rate
+			FROM users u, tally t
+			WHERE u.user_id = ?;
+			`).get(uid, uid, uid, uid, uid);
+
+			if (!row) return reply.code(404).send({ error: "user not found" });
+
+			reply.send(row);
+		} catch (err) {
+			req.log.error(err);
+			reply.code(500).send({ error: "Internal Server Error" });
+		}
+	});
+
+
+	app.get("/api/users/:id/friends", async (req, reply) => {
+		try {
+			const check_sid = is_sid_valid(app, req);
+			if (!check_sid.ok) {
+			return reply.code(check_sid.code).send({ error: check_sid.reason });
+			}
+
+			const idParam = String(req.params.id || "").trim();
+			const uid = Number(idParam);
+			if (!Number.isInteger(uid) || uid <= 0) {
+			return reply.code(400).send({ error: "invalid user id" });
+			}
+
+			// restreindre à “voir seulement ses propres amis”
+			if (check_sid.user_id !== uid) {
+			  return reply.code(403).send({ error: "forbidden" });
+			}
+
+			// Query: friends -> users
+			const rows = app.db.prepare(`
+			SELECT u.user_id, u.username, u.avatar_url
+			FROM friends f
+			JOIN users  u ON u.user_id = f.friend_id
+			WHERE f.user_id = ?
+			ORDER BY u.username ASC;
+			`).all(uid);
+
+			reply.send(rows); // ex: [{user_id:7, username:"morty", avatar_url:"..."}, ...]
+		} catch (err) {
+			req.log.error(err);
+			reply.code(500).send({ error: "Internal Server Error" });
+		}
+	});
+
+	app.get("/api/users/:id/history", async (req, reply) => {
+		try {
+			// 1) Auth
+			const check_sid = is_sid_valid(app, req);
+			if (!check_sid.ok) {
+			return reply.code(check_sid.code).send({ error: check_sid.reason });
+			}
+
+			// 2) Param id
+			const idParam = String(req.params.id || "").trim();
+			const uid = Number(idParam);
+			if (!Number.isInteger(uid) || uid <= 0) {
+			return reply.code(400).send({ error: "invalid user id" });
+			}
+
+			// restreindre à soi-même
+			if (check_sid.user_id !== uid) return reply.code(403).send({ error: "forbidden" });
+
+			// 4) Query
+			const rows = app.db.prepare(`
+			WITH my_matches AS (
+				SELECT m.match_id, m.started_at, m.winner_id
+				FROM matches m
+				WHERE (m.player1_id = ? OR m.player2_id = ?)
+				AND m.match_status = 'finished'
+			),
+			points AS (
+				SELECT s.match_id,
+					SUM(CASE WHEN s.user_id = ? THEN s.points ELSE 0 END) AS my_points,
+					SUM(CASE WHEN s.user_id <> ? THEN s.points ELSE 0 END) AS opp_points
+				FROM scores s
+				GROUP BY s.match_id
+			)
+			SELECT mm.match_id,
+					mm.started_at            AS date_epoch_sec,
+					CASE WHEN mm.winner_id = ? THEN 'win' ELSE 'lose' END AS outcome,
+					COALESCE(p.my_points,0)  AS my_score,
+					COALESCE(p.opp_points,0) AS opponent_score
+			FROM my_matches mm
+			LEFT JOIN points p ON p.match_id = mm.match_id
+			ORDER BY mm.started_at DESC;
+			`).all(uid, uid, uid, uid, uid);
+
+			reply.send(rows);
+		} catch (err) {
+			req.log.error(err);
+			reply.code(500).send({ error: "Internal Server Error" });
+		}
+	});
+}
