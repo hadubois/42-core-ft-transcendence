@@ -65,7 +65,8 @@
     "playerWaiting": "AR AROS"
   },
   "history": {
-    "matchHistory": "HANES GEMAU"
+    "matchHistory": "HANES GEMAU",
+    "noHistory": "Nid oes gennych unrhyw hanes ar hyn o bryd"
   },
   "tournament": {
     "tournament": "CYSTADLEUAETH",

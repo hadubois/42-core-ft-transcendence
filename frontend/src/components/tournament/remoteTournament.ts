@@ -48,11 +48,11 @@ export function handleRemoteTournament(containerElt: HTMLDivElement, ws: WebSock
 
     createBtn.addEventListener("click", () => {
         ws?.send(JSON.stringify({type: "tournament_create", data: ws}))
-        container.innerHTML = createHTML;
+        container!.innerHTML = createHTML;
     });
 
     joinBtn.addEventListener("click", () => {
-        container.innerHTML = joinHTML;
+        container!.innerHTML = joinHTML;
 
         const submitBtn = document.getElementById("submitBtn") as HTMLButtonElement;
         const idInput = document.getElementById("idInput") as HTMLInputElement;
@@ -67,7 +67,7 @@ function sendTournamentId(idInput: HTMLInputElement, ws: WebSocket) {
 }
 
 export function displayTournamenId(id: string) {
-  container.innerHTML = `
+  container!.innerHTML = `
   <p style="font-family: 'Atari'"/>
     tournament id -> ${id}
   </p>
@@ -77,7 +77,7 @@ export function displayTournamenId(id: string) {
 export function waitPlayers(data: any) {
   const players = data.readyPlayers;
 
-  container.innerHTML = `
+  container!.innerHTML = `
   <p
     style="font-family: 'Atari'"
     class="text-center"
@@ -91,7 +91,7 @@ export function waitPlayers(data: any) {
 
 export function displaySemi(data: any, ws: WebSocket) {
   const players = data.readyPlayers;
-  container.innerHTML = `
+  container!.innerHTML = `
     <p
     style="font-family: 'Atari'"
     class="text-center"

@@ -65,7 +65,8 @@
     "playerWaiting": "WAITING"
   },
   "history": {
-    "matchHistory": "MATCH HISTORY"
+    "matchHistory": "MATCH HISTORY",
+    "noHistory": "You currently have no history"
   },
   "tournament": {
     "tournament": "TOURNAMENT",

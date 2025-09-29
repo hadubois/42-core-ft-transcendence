@@ -3,12 +3,25 @@ import { HistoryCard } from "../components/History_card.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { isConnected, t } from "../main.js";
 
+let historyList: Array<{
+  player1Score: number;
+  player2Score: number;
+  date: string;
+}> = [];
+
 export function History(): string {
+  const content =
+    historyList.length === 0
+      ? `<p class="flex-1 w-full overflow-y-auto text-xl px-4 sm:px-10" style="font-family: 'Atari'"">${t(
+          "history.noHistory"
+        )}</p>`
+      : historyList
+          .map((h) => HistoryCard(h.player1Score, h.player2Score, h.date))
+          .join("");
+
   const loggedContent: string = `
   <div class="p-10 space-y-5 w-full flex-grow overflow-y-auto">
-    ${HistoryCard(11, 2, "2025-08-20")}
-    ${HistoryCard(1, 11, "2025-08-18")}
-    ${HistoryCard(3, 11, "2025-08-15")}
+    ${content}
   </div>
   `;
 
@@ -29,7 +42,24 @@ export function History(): string {
   </div>`;
 }
 
-export function HistoryAfterRender(): void {
+export async function HistoryAfterRender(): Promise<void> {
   injectConnectButton();
+
+  try {
+    const res = await fetch("/api/history", { credentials: "include" });
+    if (res.ok) {
+      const data = await res.json();
+      historyList = data.history;
+      const appElement = document.getElementById("app");
+      if (appElement) {
+        appElement.innerHTML = History();
+      }
+    } else {
+      console.error("Error while trying to get history", res.status);
+    }
+  } catch (e) {
+    console.error("Fetch history error", e);
+  }
+
   console.log("History page loaded");
 }

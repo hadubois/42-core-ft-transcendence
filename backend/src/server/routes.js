@@ -80,6 +80,46 @@ export function handleRoutes(app) {
     });
   });
 
+  app.get("/api/history", async (req, reply) => {
+    const cookieName = process.env.COOKIE_NAME || "session_id";
+    const sid = req.cookies?.[cookieName];
+    if (!sid) return reply.code(401).send({ error: "not authenticated" });
+
+    const session = app.db
+      .prepare("SELECT * FROM sessions WHERE session_id=?")
+      .get(sid);
+    if (!session) return reply.code(401).send({ error: "invalid session" });
+
+    const history = app.db
+      .prepare(
+        `
+    SELECT 
+      match_id,
+      player1_id,
+      player2_id,
+      winner_id,
+      started_at,
+      ended_at
+    FROM matches
+    WHERE (player1_id = ? OR player2_id = ?) AND match_status = 'finished'
+    ORDER BY ended_at DESC
+  `
+      )
+      .all(session.user_id, session.user_id);
+
+    const formattedHistory = history.map((m) => ({
+      matchId: m.match_id,
+      player1Id: m.player1_id,
+      player2Id: m.player2_id,
+      winnerId: m.winner_id,
+      startedAt: m.started_at,
+      endedAt: m.ended_at,
+      won: m.winner_id === session.user_id,
+    }));
+
+    return reply.send({ history: formattedHistory });
+  });
+
   app.get("/logout", async (req, reply) => {
     const cookieName = process.env.COOKIE_NAME || "session_id";
     const sid = req.cookies?.[cookieName];

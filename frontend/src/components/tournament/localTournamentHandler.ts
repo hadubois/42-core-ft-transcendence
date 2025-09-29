@@ -57,7 +57,7 @@ function askForPlayers() {
   const addPlayerBtn = document.getElementById("addPlayerBtn") as HTMLButtonElement;
   const listPlayers = document.getElementById("listPlayers") as HTMLUListElement;
 
-  if (nameInput.value.trim() !== "" && tournament.getPlayers().length < 4) {
+  if (nameInput.value.trim() !== "" && tournament!.getPlayers().length < 4) {
     const li = document.createElement("li");
     li.textContent = nameInput.value;
     tournament?.pushPlayer(`${nameInput.value}`);
@@ -117,7 +117,7 @@ function handleLaunch() {
 }
 
 function displayNextMatch() {
-  tournament.container.innerHTML = `
+  tournament!.container!.innerHTML = `
       <p> 
         ${tournament?.getNextMatching()}
       </p>
