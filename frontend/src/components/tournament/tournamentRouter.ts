@@ -12,7 +12,7 @@ export function tournamentRouter(msg: any) {
             if (!msg.data.full)
                 waitPlayers(msg.data);
             else
-                displaySemi(msg.data, ws);
+                displaySemi(msg.data, ws!);
             break;
 
         default: console.log("[error] unknow type: ", msg.type)

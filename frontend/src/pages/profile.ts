@@ -2,23 +2,24 @@ import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { isConnected, t, currentUser } from "../main.js";
 
-// TODO FETCH FOR BACKEND
-
 export function Profile(): string {
   const userName: string = currentUser?.username || "User";
   const avatarUrl: string =
     currentUser?.avatar_url || "https://avatar.iran.liara.run/public";
+  const wins = currentUser?.stats?.wins ?? 0;
+  const totalGames = currentUser?.stats?.totalGames ?? 0;
+  const winrate = currentUser?.stats?.winrate ?? 0;
 
   const loggedContent: string = `
   <div class="flex flex-col sm:flex-row flex-1 justify-center items-center sm:items-start w-full gap-6 sm:gap-12 px-4 sm:px-10" style="font-family: 'Atari'">
     <div class="flex flex-col items-center justify-center lg:pr-10">
       <img id="profile-avatar" src="${avatarUrl}" class="w-28 h-28 sm:w-36 sm:h-36 rounded-full object-cover border-2"/>
-      <input id="avatar-upload" type="file" accept="image/*" class="hidden" />
-      <button id="avatar-upload-btn"
-        class="mt-4 text-sm sm:text-base flex justify-center items-center text-center bg-[#d9a43b] text-[#353c4a] rounded-full w-40 sm:w-52 h-12 hover:bg-yellow-100 cursor-pointer transition">
+      <input id="avatar-url-input" type="text" placeholder="Avatar URL" class="border rounded p-2 w-64 mt-4"/>
+      <button id="avatar-url-submit"
+        class="mt-2 text-sm sm:text-base flex justify-center items-center bg-[#d9a43b] text-[#353c4a] rounded-full w-40 sm:w-52 h-12 hover:bg-yellow-100 cursor-pointer transition">
         ${t("profile.newPicture")}
       </button>
-    </div>
+    </div> 
     <div class="flex flex-col text-center sm:text-left">
       <p class="my-2 sm:my-3">${t("profile.nickname")}</p>
       <div class="flex items-center justify-center sm:justify-start gap-5">
@@ -32,9 +33,9 @@ export function Profile(): string {
         </button>
       </div>
       <p class="my-2 sm:my-3">${t("profile.WL")}</p>
-      <p class="font-bold">1/2</p>
+      <p class="font-bold">${wins}/${totalGames - wins}</p>
       <p class="my-2 sm:my-3">${t("profile.winrate")}</p>
-      <p class="font-bold">33%</p>
+      <p class="font-bold">${winrate}%</p>
     </div>
   </div>
   `;
@@ -56,44 +57,30 @@ export function Profile(): string {
 export function ProfileAfterRender(): void {
   injectConnectButton();
 
-  const avatarUploadBtn = document.getElementById("avatar-upload-btn");
-  const avatarInput = document.getElementById(
-    "avatar-upload"
-  ) as HTMLInputElement;
   const avatarImg = document.getElementById(
     "profile-avatar"
   ) as HTMLImageElement;
-  const avatarValidateBtn = document.getElementById("avatar-validate-btn");
+  const avatarUrlInput = document.getElementById(
+    "avatar-url-input"
+  ) as HTMLInputElement;
+  const avatarUrlSubmit = document.getElementById("avatar-url-submit");
 
-  if (avatarUploadBtn && avatarInput && avatarImg && avatarValidateBtn) {
-    avatarUploadBtn.onclick = () => avatarInput.click();
-
-    avatarInput.onchange = () => {
-      const file = avatarInput.files?.[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          avatarImg.src = e.target?.result as string;
-          avatarValidateBtn.classList.remove("hidden");
-        };
-        reader.readAsDataURL(file);
-      }
-    };
-
-    avatarValidateBtn.onclick = async () => {
-      const file = avatarInput.files?.[0];
-      if (file) {
-        const formData = new FormData();
-        formData.append("avatar", file);
+  if (avatarUrlSubmit && avatarUrlInput && avatarImg) {
+    avatarUrlSubmit.onclick = async () => {
+      const newUrl = avatarUrlInput.value.trim();
+      if (newUrl) {
         try {
-          await fetch("/api/user/avatar", {
+          const res = await fetch("/api/user/avatar-url", {
             method: "POST",
-            body: formData,
+            headers: { "Content-Type": "application/json" },
             credentials: "include",
+            body: JSON.stringify({ avatar_url: newUrl }),
           });
-          avatarValidateBtn.classList.add("hidden");
+          if (!res.ok) throw new Error("Failed to update avatar URL");
+
+          avatarImg.src = newUrl;
         } catch (e) {
-          alert("Erreur lors de l'upload");
+          alert("Erreur lors de la mise à jour de l'avatar");
         }
       }
     };
