@@ -55,21 +55,19 @@ export class Game {
   }
 
   /* game states */
-  init() {
+  init(ws) {
     const payload = JSON.stringify({ type: "game_init", data: { config, state: this.state } });
-    this.player1?.send(payload);
-    this.player2?.send(payload);
+    ws.send(payload);
   }
 
   run() {
-    this.broadcast("game_start", "n3mo is really a Bo$$")
+    this.broadcast("game_start", "n3mo is really a Bo$$ " + this.readyCount)
     this.state.isRunning = true;
     this.lastNow = Date.now();
     this.interval = setInterval(() => this.update(), 1000 / 30);
   }
 
   stop() {
-    this.state.isRunning = false;
     clearInterval(this.interval);
   }
 
@@ -103,15 +101,15 @@ export class Game {
 
       this.state.players.forEach((p) => {
         if (p.score >= 3) {
+          this.state.isRunning = false;
+          this.stop();
           this.state.winner = `player${p.id}`;
           this.broadcast("game_over", this.state);
-          this.stop();
           return;
         }
       })
 
-      if (this.state.isRunning)
-        this.restart();
+      this.restart();
     }
 
     this.state.players.forEach(p => {
@@ -199,5 +197,4 @@ export class Game {
       ball.velocity_y *= -1;
     }
   }
-
 };

@@ -6,9 +6,17 @@ import { ws } from "../components/wsService.js";
 import { multiplayerGameRenderer } from "../components/multiplayerGame/renderer.js";
 import { injectConnectButton } from "../components/connectButton.js";
 
+const stateBuffer: any[] = [];
+const BUFFER_MS = 50;
+
 let joiningGame = false;
 let creatingGame = false;
+let stopRender = false;
 
+export let gameConfig: any = null;
+export let renderer: any | null = null;
+
+/* ========================================[ PAGE ]========================================*/
 export function Lobby(): string {
   const creationContent: string = ``;
 
@@ -100,10 +108,62 @@ export async function LobbyAfterRender(): Promise<void> {
   console.log("Lobby page loaded");
 }
 
+/* ========================================[ ROUTER ]========================================*/
+export function lobbyRouter(msg: any) {
+  let lastTimestamp: number | null = null;
+  switch (msg.type) {
+    case "game_created":
+      displayWaitPlayer2(msg.data);
+      creatingGame = true;
+      break;
+
+    case "game_joined":
+      joiningGame = true;
+      handleReadyBtn();
+      break;
+
+    case "game_init":
+      renderer = initRenderer(msg.data.config, msg.data.state);
+      lastTimestamp = Date.now();
+      break;
+
+    case "game_start":
+      console.log("let's go");
+      requestAnimationFrame(renderLoop);
+      lastTimestamp = Date.now();
+      break;
+
+    case "game_update":
+      if (msg.data.isRunning && msg.data.timestamp > (lastTimestamp ?? 0)) {
+        stateBuffer.push(msg.data);
+        lastTimestamp = Date.now();
+      }
+      break;
+
+    case "game_over":
+      console.debug("[game_over]: ", msg.data)
+      stopRender = true;
+      renderer.displayWinner(msg.data);
+      console.debug("[after display]")
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      break;
+
+    case "error":
+      console.log(msg.data);
+      break;
+
+    default:
+      console.debug("[client] Unknow message type: " + msg.type);
+  }
+}
+
+/* ========================================[ UTILS FUNCTIONS ]========================================*/
 export function displayWaitPlayer2(gameId: string) {
   const container = document.getElementById("container") as HTMLDivElement;
   container.innerHTML = `
     <p
+      class="m-10"
       style="font-family: 'Atari'"
     >
       Your gameId is: ${gameId} <br>
@@ -112,8 +172,22 @@ export function displayWaitPlayer2(gameId: string) {
   `;
 }
 
-export let gameConfig: any = null;
-export let renderer: any | null = null;
+function handleReadyBtn() {
+  const container = document.getElementById("container") as HTMLDivElement;
+  container.innerHTML = `
+    <button id="readyBtn"
+      class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
+      style="font-family: 'Atari'"
+    />
+    ready
+    </button>
+  `;
+
+  const readyBtn = document.getElementById("readyBtn") as HTMLButtonElement;
+  readyBtn.addEventListener("click", () => {
+    ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }))
+  });
+}
 
 export function initRenderer(config: any, state: any): any {
   const container = document.getElementById("container") as HTMLDivElement;
@@ -127,28 +201,13 @@ export function initRenderer(config: any, state: any): any {
   renderer.loagind();
 
   /* TODO deplacer au game_start */
-window.addEventListener("keydown", onKeyDown);
-window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
   return renderer;
 }
 
-  function onKeyDown(e: any) {
-    if (e.code === "ArrowUp")
-      ws?.send(JSON.stringify({ type: "game_move", data: "up" }));
-    else if (e.code === "ArrowDown")
-      ws?.send(JSON.stringify({ type: "game_move", data: "down" }));
-  }
-
-  function onKeyUp(e: any) {
-    if (e.code === "ArrowUp" || e.code === "ArrowDown")
-      ws?.send(JSON.stringify({ type: "game_move", data: "stop" }));
-  }
-
-let lastTimestamp: number | null = null;
-const stateBuffer: any[] = [];
-const BUFFER_MS = 50;
-
 function renderLoop() {
+  if (stopRender) return ;
   const now = Date.now();
   const renderTime = now - BUFFER_MS;
 
@@ -180,64 +239,14 @@ function renderLoop() {
   requestAnimationFrame(renderLoop);
 }
 
-export function lobbyRouter(msg: any) {
-  switch (msg.type) {
-    case "game_created":
-      displayWaitPlayer2(msg.data);
-      creatingGame = true;
-      break;
-
-    case "game_joined":
-      joiningGame = true;
-      handleReadyBtn();
-      break;
-
-    case "game_init":
-      renderer = initRenderer(msg.data.config, msg.data.state);
-      lastTimestamp = Date.now();
-      break;
-
-    case "game_start":
-      requestAnimationFrame(renderLoop);
-      lastTimestamp = Date.now();
-      break;
-
-    case "game_update":
-      if (msg.data.isRunning && msg.data.timestamp > (lastTimestamp ?? 0)) {
-        stateBuffer.push(msg.data);
-        lastTimestamp = Date.now();
-      }
-      break;
-
-    case "game_over":
-      console.info(msg.data)
-      renderer.displayWinner(msg.data);
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
-      break;
-
-    case "error":
-      console.log(msg.data);
-      break;
-
-    default:
-      console.debug("[client] Unknow message type: " + msg.type);
-  }
+function onKeyDown(e: any) {
+  if (e.code === "ArrowUp")
+    ws?.send(JSON.stringify({ type: "game_move", data: "up" }));
+  else if (e.code === "ArrowDown")
+    ws?.send(JSON.stringify({ type: "game_move", data: "down" }));
 }
 
-function handleReadyBtn() {
-  const container = document.getElementById("container") as HTMLDivElement;
-  container.innerHTML = `
-    <button id="readyBtn"
-      class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
-      style="font-family: 'Atari'"
-    />
-    ready
-    </button>
-  `;
-
-  const readyBtn = document.getElementById("readyBtn") as HTMLButtonElement;
-  readyBtn.addEventListener("click", () => {
-    ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }))
-  });
+function onKeyUp(e: any) {
+  if (e.code === "ArrowUp" || e.code === "ArrowDown")
+    ws?.send(JSON.stringify({ type: "game_move", data: "stop" }));
 }

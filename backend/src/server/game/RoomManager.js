@@ -25,20 +25,18 @@ export class RoomManager {
 
   joinRoom(data, ws) {
     const roomId = data.roomId.trim()
+    const room = this.rooms.get(roomId)
 
-    if (!this.rooms.has(roomId)) {
-      ws.send(JSON.stringify({ type: "error", data: "[server] Impossible to join room: " + roomId }));
-      return null;
-    }
+    if (!room)
+      return ws.send(JSON.stringify({ type: "error", data: "[server] Impossible to join room: " + roomId }));
 
-    this.rooms.get(roomId).player2 = ws;
-    ws.send(JSON.stringify({ type: "game_joined", data: "no data" }));
+    room.setPlayer2(ws);
+    room.broadcast("game_joined", "no data");
   }
 
   findGameBySocket(ws) {
     for (const game of this.rooms.values()) {
       if (game.player1 === ws || game.player2 === ws) {
-        game.addReadyPlayer()
         return game;
       }
     }

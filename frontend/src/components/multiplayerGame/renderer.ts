@@ -62,6 +62,7 @@ export class multiplayerGameRenderer {
   }
 
   public displayWinner(state: any) {
+    console.debug("[displaing winner]")
     this.reloadCanvas();
     this.context.fillText(`${state.winner} won`, this.canvas.width * 3/8, this.canvas.height/2);
   }

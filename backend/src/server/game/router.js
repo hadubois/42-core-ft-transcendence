@@ -23,13 +23,11 @@ export function gameRouter(ws, msg) {
             if (!game)
                 return ws.send(JSON.stringify({type: "error", data: "ready_game: Game not found"}))
 
-            game.init();
+            game.addReadyPlayer();
+            game.init(ws);
 
-            /*
-            if (manager.canStart(game)) {
+            if (game.getReadyCount() === 2)
                 game.run();
-            }
-                */
             break;
         }
 
