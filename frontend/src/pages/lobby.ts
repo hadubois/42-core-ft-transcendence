@@ -76,33 +76,76 @@ export async function LobbyAfterRender(): Promise<void> {
   if (joinGame) {
     joinGame.addEventListener("click", () => {
       const container = document.getElementById("container") as HTMLDivElement;
+      if (!container) return;
+
+      // Même wrapper que les autres pages
+      container.className =
+        "flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4";
+
       container.innerHTML = `
-      <input id="gameIdInput" type="text" placeHolder="gameId"
-      class="rounded-lg px-4 py-2 m-10"
-      style="font-family: 'Atari'"
-      />
-      <button id=sumbitGameId
-      class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
-      style="font-family: 'Atari'"
-      >submit</button>
-      `;
-      const button = document
-        .getElementById("sumbitGameId")
-        ?.addEventListener("click", () => {
-          const input = document.getElementById(
-            "gameIdInput"
-          ) as HTMLInputElement;
-          ws?.send(
-            JSON.stringify({
-              type: "game_join",
-              data: { roomId: input.value, username: "LUCASindomptable" },
-            })
-          );
-          input.value = "";
-        });
+      <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
+        ${t("lobby.lobby")}
+      </h1>
+
+      <div class="flex-1 flex flex-col justify-center items-center w-full" style="font-family: 'Atari'">
+        <p class="text-base sm:text-lg md:text-xl text-center mb-6">
+          ${t("lobby.joinExisting")}
+        </p>
+
+        <div class="w-full flex sm:justify-center flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-0">
+
+          <input
+            id="gameIdInput"
+            type="text"
+            placeholder="gameId"
+            class="w-full sm:w-64 sm:max-w-xs rounded-full sm:rounded-l-full sm:rounded-r-none border border-gray-400 sm:border-r-0 px-4 py-3 text-black text-base focus:outline-none focus:ring-2 focus:ring-[#e5a938]"
+            style="font-family: 'Atari'"
+          />
+
+          <button
+            id="submitGameId"
+            class="w-full sm:w-auto bg-[#d9a43b] text-[#353c4a] rounded-full sm:rounded-r-full sm:rounded-l-none h-12 px-6 hover:bg-yellow-100 cursor-pointer transition flex items-center justify-center"
+            style="font-family: 'Atari'">
+            ${t("lobby.joinBtn")}
+          </button>
+        </div>
+      </div>
+
+      <a href="/" aria-label="home">
+        <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
+      </a>
+    `;
+
+      // Listeners
+      const button = document.getElementById("submitGameId");
+      const input = document.getElementById("gameIdInput") as HTMLInputElement;
+
+      button?.addEventListener("click", () => {
+        if (!input.value.trim()) {
+          alert("Please enter a gameId");
+          return;
+        }
+
+        ws?.send(
+          JSON.stringify({
+            type: "game_join",
+            data: { roomId: input.value, username: "LUCASindomptable" },
+          })
+        );
+        input.value = "";
+      });
+
+      // Enter key support
+      input?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          button?.click();
+        }
+      });
+
       console.log("Join existing game asked");
     });
   }
+
   injectConnectButton();
 
   console.log("Lobby page loaded");
@@ -141,10 +184,10 @@ export function lobbyRouter(msg: any) {
       break;
 
     case "game_over":
-      console.debug("[game_over]: ", msg.data)
+      console.debug("[game_over]: ", msg.data);
       stopRender = true;
       renderer.displayWinner(msg.data);
-      console.debug("[after display]")
+      console.debug("[after display]");
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       break;
@@ -161,14 +204,26 @@ export function lobbyRouter(msg: any) {
 /* ========================================[ UTILS FUNCTIONS ]========================================*/
 export function displayWaitPlayer2(gameId: string) {
   const container = document.getElementById("container") as HTMLDivElement;
+  if (!container) {
+    return;
+  }
+  container.className =
+    "flex flex-col items-center rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4";
   container.innerHTML = `
-    <p
-      class="m-10"
-      style="font-family: 'Atari'"
-    >
-      Your gameId is: ${gameId} <br>
-      waiting for a 2nd player
-    </p>
+    <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
+      ${t("lobby.lobby")}
+    </h1>
+
+    <div class="flex-1 flex flex-col justify-center items-center space-y-6 text-center px-4" style="font-family: 'Atari'">
+      <h2 class="text-xl md:text-2xl lg:text-3xl">
+        ${t("lobby.share")} <span class="font-bold">${gameId}</span>
+      </h2>
+      <p class="text-lg md:text-xl">${t("lobby.waiting2ndPlayer")}</p>
+    </div>
+
+    <a href="/" aria-label="home">
+      <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
+    </a>
   `;
 }
 
@@ -185,7 +240,7 @@ function handleReadyBtn() {
 
   const readyBtn = document.getElementById("readyBtn") as HTMLButtonElement;
   readyBtn.addEventListener("click", () => {
-    ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }))
+    ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }));
   });
 }
 
@@ -207,7 +262,7 @@ export function initRenderer(config: any, state: any): any {
 }
 
 function renderLoop() {
-  if (stopRender) return ;
+  if (stopRender) return;
   const now = Date.now();
   const renderTime = now - BUFFER_MS;
 
@@ -217,18 +272,19 @@ function renderLoop() {
 
   const [older, newer] = stateBuffer;
   if (older && newer) {
-    const ratio = (renderTime - older.timestamp) / (newer.timestamp - older.timestamp);
+    const ratio =
+      (renderTime - older.timestamp) / (newer.timestamp - older.timestamp);
 
     const interpState = {
       ball: {
         x: older.ball.x + (newer.ball.x - older.ball.x) * ratio,
-        y: older.ball.y + (newer.ball.y - older.ball.y) * ratio
+        y: older.ball.y + (newer.ball.y - older.ball.y) * ratio,
       },
       players: older.players.map((p, i) => ({
         x: p.x + (newer.players[i].x - p.x) * ratio,
         y: p.y + (newer.players[i].y - p.y) * ratio,
-        score: newer.players[i].score
-      }))
+        score: newer.players[i].score,
+      })),
     };
 
     if (older && newer && renderer) {

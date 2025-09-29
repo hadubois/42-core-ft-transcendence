@@ -39,7 +39,7 @@
     "noFriends": "Nid oes gennych unrhyw ffrindiau ar hyn o bryd",
     "friends": "FFRINDIAU",
     "newFriend": "Ffrind newydd",
-    "enterPseudo": "Rhowch lysenw os gwelwch yn dda", 
+    "enterPseudo": "Rhowch lysenw os gwelwch yn dda",
     "notFound": "Defnyddiwr heb ei ddarganfod"
   },
   "chat": {
@@ -55,7 +55,9 @@
     "lobby": "LOBI",
     "create": "Creu gêm",
     "join": "Ymuno â gêm",
+    "joinBtn": "Ymuno",
     "share": "Rhannwch yr ID gêm hwn gyda'ch ffrind os gwelwch yn dda:",
+    "waiting2ndPlayer": "ar yr un o'r chwaraewr 2il...",
     "ready": "BAROD",
     "joinExisting": "Rhowch ID y gêm yr hoffech ymuno â hi:",
     "gameId": "#IDGÊM",
