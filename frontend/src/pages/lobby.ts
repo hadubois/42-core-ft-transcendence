@@ -69,8 +69,14 @@ export async function LobbyAfterRender(): Promise<void> {
     joinGame.addEventListener("click", () => {
       const container = document.getElementById("container") as HTMLDivElement;
       container.innerHTML = `
-      <input id="gameIdInput" type="text" placeHolder="gameId"/>
-      <button id=sumbitGameId>submit</button>
+      <input id="gameIdInput" type="text" placeHolder="gameId"
+      class="rounded-lg px-4 py-2 m-10"
+      style="font-family: 'Atari'"
+      />
+      <button id=sumbitGameId
+      class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
+      style="font-family: 'Atari'"
+      >submit</button>
       `;
       const button = document
         .getElementById("sumbitGameId")
@@ -97,7 +103,9 @@ export async function LobbyAfterRender(): Promise<void> {
 export function displayWaitPlayer2(gameId: string) {
   const container = document.getElementById("container") as HTMLDivElement;
   container.innerHTML = `
-    <p>
+    <p
+      style="font-family: 'Atari'"
+    >
       Your gameId is: ${gameId} <br>
       waiting for a 2nd player
     </p>
@@ -118,9 +126,9 @@ export function initRenderer(config: any, state: any): any {
   renderer.setConfig(config);
   renderer.loagind();
 
-  window.addEventListener("keydown", onKeyDown);
-  window.addEventListener("keyup", onKeyUp);
-
+  /* TODO deplacer au game_start */
+window.addEventListener("keydown", onKeyDown);
+window.addEventListener("keyup", onKeyUp);
   return renderer;
 }
 
@@ -181,10 +189,15 @@ export function lobbyRouter(msg: any) {
 
     case "game_joined":
       joiningGame = true;
+      handleReadyBtn();
       break;
 
     case "game_init":
       renderer = initRenderer(msg.data.config, msg.data.state);
+      lastTimestamp = Date.now();
+      break;
+
+    case "game_start":
       requestAnimationFrame(renderLoop);
       lastTimestamp = Date.now();
       break;
@@ -210,4 +223,21 @@ export function lobbyRouter(msg: any) {
     default:
       console.debug("[client] Unknow message type: " + msg.type);
   }
+}
+
+function handleReadyBtn() {
+  const container = document.getElementById("container") as HTMLDivElement;
+  container.innerHTML = `
+    <button id="readyBtn"
+      class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
+      style="font-family: 'Atari'"
+    />
+    ready
+    </button>
+  `;
+
+  const readyBtn = document.getElementById("readyBtn") as HTMLButtonElement;
+  readyBtn.addEventListener("click", () => {
+    ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }))
+  });
 }

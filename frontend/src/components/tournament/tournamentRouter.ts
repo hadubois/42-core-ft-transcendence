@@ -1,4 +1,5 @@
-import { displayReadyBtn, displayTournamenId, waitPlayers } from "./remoteTournament.js";
+import { displaySemi, displayTournamenId, waitPlayers } from "./remoteTournament.js";
+import { ws } from "../wsService.js";
 
 export function tournamentRouter(msg: any) {
     switch(msg.type) {
@@ -11,7 +12,7 @@ export function tournamentRouter(msg: any) {
             if (!msg.data.full)
                 waitPlayers(msg.data);
             else
-                displayReadyBtn(msg.data);
+                displaySemi(msg.data, ws);
             break;
 
         default: console.log("[error] unknow type: ", msg.type)

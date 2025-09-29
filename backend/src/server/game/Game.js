@@ -20,7 +20,7 @@ export class Game {
       if (p.height === undefined) p.height = config.PADDLE.HEIGHT;
     });
 
-    this.readyCount = 2; // remettre a 0
+    this.readyCount = 0;
     this.interval = null;
     this.lastNow = Date.now();
   }
@@ -62,6 +62,7 @@ export class Game {
   }
 
   run() {
+    this.broadcast("game_start", "n3mo is really a Bo$$")
     this.state.isRunning = true;
     this.lastNow = Date.now();
     this.interval = setInterval(() => this.update(), 1000 / 30);

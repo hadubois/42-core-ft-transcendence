@@ -1,23 +1,20 @@
 import { shuffleArray } from "./utils.js";
+import { manager } from "./router.js";
 
 export class Tournament {
     constructor(id, ws, name) {
         this.id = id;
-        this.players = [{ws: ws, name: name}]
+        this.players = [{ ws: ws, name: name }];
         this.full = false;
-        this.readyCount = 0;
+        this.match1 = null;
+        this.match2 = null;
+        this.match3 = null;
     }
 
     addPlayer(ws, name) {
         if (!this.full) {
             this.players.push({ws: ws, name: name})
             this.full = this.players.length === 4;
-            if(this.players.length === 4) {
-                /* TODO enlever quand il y aura les vrais noms */
-                for (let i = 0; i < 4; i++)
-                    this.players[i].name = "id" + i;
-                this.players = shuffleArray(this.players);
-            }
         }
     }
 
@@ -30,9 +27,8 @@ export class Tournament {
         return players;
     }
 
-    defineNextMatch() {
-        if(!this.full)
-            return;
-        shuffleArray(this.players);
+    createSemiRooms() {
+        this.match1 = manager.createRoom(this.players[0].ws, this.players[1].ws)
+        this.match2 = manager.createRoom(this.players[2].ws, this.players[3].ws)
     }
 };

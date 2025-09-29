@@ -6,28 +6,30 @@ export const manager = new RoomManager();
 export function gameRouter(ws, msg) {
     switch (msg.type) {
         case "game_create":
-            if (!manager.createRoom(ws))
+            const game = manager.createRoom(ws);
+            if (game)
+                ws.send(JSON.stringify({ type: "game_created", data: game.id }));
+            else
                 ws.send(JSON.stringify({ type: "error", data: "[server] Impossible to create room" }));
             break;
 
         case "game_join": {
             manager.joinRoom(msg.data, ws)
-            /*
                 break;
         }
         
-            case "game_ready": {
-            */
-            manager.printRooms();
+        case "game_ready": {
             let game = manager.findGameBySocket(ws);
             if (!game)
-                console.log("NO GAME FOUND")
+                return ws.send(JSON.stringify({type: "error", data: "ready_game: Game not found"}))
 
-            if (manager.canStart(game) >= 2) {
-                game.init();
-                setTimeout(()=> {}, 3000)
+            game.init();
+
+            /*
+            if (manager.canStart(game)) {
                 game.run();
             }
+                */
             break;
         }
 

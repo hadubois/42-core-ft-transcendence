@@ -89,7 +89,7 @@ export function waitPlayers(data: any) {
   `;
 }
 
-export function displayReadyBtn(data: any) {
+export function displaySemi(data: any, ws: WebSocket) {
   const players = data.readyPlayers;
   container.innerHTML = `
     <p
@@ -98,6 +98,7 @@ export function displayReadyBtn(data: any) {
     >
       next matches<br>
     </p>
+
     <p
     style="font-family: 'Atari'"
     class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
@@ -119,4 +120,9 @@ export function displayReadyBtn(data: any) {
       ready
     </button>
   `;
+
+  const readyBtn = document.getElementById("readyBtn") as HTMLButtonElement;
+  readyBtn.addEventListener("click", () => {
+    ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }))
+  });
 }

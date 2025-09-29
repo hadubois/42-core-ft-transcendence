@@ -7,22 +7,24 @@ export class RoomManager {
     this.rooms = new Map();
   }
 
-  createRoom(ws) {
+  createRoom(ws, ws2 = null) {
     const roomId = generateId();
     if (!roomId)
       return null;
+
     const game = new Game(roomId, ws);
     if (!game)
       return null;
+
+    if(ws2)
+      game.setPlayer2(ws2)
+
     this.rooms.set(roomId, game);
-    ws.send(JSON.stringify({ type: "game_created", data: roomId }));
     return game;
   }
 
   joinRoom(data, ws) {
     const roomId = data.roomId.trim()
-    console.log("data.roomID: " + roomId)
-    console.log("Available rooms:", [...this.rooms.keys()]);
 
     if (!this.rooms.has(roomId)) {
       ws.send(JSON.stringify({ type: "error", data: "[server] Impossible to join room: " + roomId }));
@@ -35,10 +37,8 @@ export class RoomManager {
 
   findGameBySocket(ws) {
     for (const game of this.rooms.values()) {
-      console.log("[debug find]", game.id, game.player1 === ws, game.player2 === ws);
       if (game.player1 === ws || game.player2 === ws) {
         game.addReadyPlayer()
-        console.log("[addReadyPlayer o.k]")
         return game;
       }
     }
@@ -47,7 +47,7 @@ export class RoomManager {
 
   canStart(game) {
     game.addReadyPlayer();
-    return game.getReadyCount();
+    return game.getReadyCount() === 2;
   }
 
   printRooms() {
