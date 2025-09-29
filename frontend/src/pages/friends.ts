@@ -16,15 +16,14 @@ export function Friends(): string {
           ${friendsList}
         </ul>
       </div>
-      <div class="flex flex-row items-center gap-3 mt-4 sm:mt-6">
-        <input 
-          id="newFriendInput"
-          type="text"
+      <div className="flex flex-col md:flex-row w-full max-w-md">
+        <input
+        id="newFriendInput"
+        type="text"
           placeholder="JOHN WICK"
-          class="rounded-lg border border-gray-400 px-3 py-2 text-black text-base focus:outline-none focus:ring-2 focus:ring-[#e5a938]"
-          style="font-family: 'Atari'; min-width: 120px;"
-        />
-        <button 
+                class="rounded-lg border border-gray-400 px-3 py-2 text-black text-base focus:outline-none focus:ring-2 focus:ring-[#e5a938]"
+                style="font-family: 'Atari'; min-width: 120px;"  />
+        <button
           type="button"
           id="newFriendButton"
           class="bg-[#d9a43b] text-[#353c4a] rounded-full h-12 px-6 hover:bg-yellow-100 cursor-pointer transition"
