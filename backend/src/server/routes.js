@@ -36,7 +36,8 @@ export function handleRoutes(app) {
   app.get("/api/me", async (req, reply) => {
     const cookieName = process.env.COOKIE_NAME || "session_id";
     const sid = req.cookies?.[cookieName];
-    if (!sid) return reply.code(401).send({ error: "not authentificated" });
+    if (!sid) return reply.code(401).send({ error: "not authenticated" });
+
     const session = app.db
       .prepare("SELECT * FROM sessions WHERE session_id=?")
       .get(sid);
@@ -48,8 +49,35 @@ export function handleRoutes(app) {
       )
       .get(session.user_id);
     if (!user) return reply.code(401).send({ error: "user not found" });
+    const totalGamesResult = app.db
+      .prepare(
+        `
+    SELECT COUNT(*) as count FROM matches
+    WHERE (player1_id = ? OR player2_id = ?) AND match_status = 'finished'
+  `
+      )
+      .get(session.user_id, session.user_id);
+    const totalGames = totalGamesResult.count;
+    const winsResult = app.db
+      .prepare(
+        `
+    SELECT COUNT(*) as count FROM matches
+    WHERE winner_id = ? AND match_status = 'finished'
+  `
+      )
+      .get(session.user_id);
+    const wins = winsResult.count;
+    const winrate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0;
 
-    return { user };
+    return reply.send({
+      user,
+      stats: {
+        totalGames,
+        wins,
+        losses: totalGames - wins,
+        winrate,
+      },
+    });
   });
 
   app.get("/logout", async (req, reply) => {

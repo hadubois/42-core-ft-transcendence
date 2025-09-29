@@ -2,12 +2,13 @@ import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { isConnected, t, currentUser } from "../main.js";
 
-// TODO FETCH FOR BACKEND
-
 export function Profile(): string {
   const userName: string = currentUser?.username || "User";
   const avatarUrl: string =
     currentUser?.avatar_url || "https://avatar.iran.liara.run/public";
+  const wins = currentUser?.stats?.wins ?? 0;
+  const totalGames = currentUser?.stats?.totalGames ?? 0;
+  const winrate = currentUser?.stats?.winrate ?? 0;
 
   const loggedContent: string = `
   <div class="flex flex-col sm:flex-row flex-1 justify-center items-center sm:items-start w-full gap-6 sm:gap-12 px-4 sm:px-10" style="font-family: 'Atari'">
@@ -32,9 +33,9 @@ export function Profile(): string {
         </button>
       </div>
       <p class="my-2 sm:my-3">${t("profile.WL")}</p>
-      <p class="font-bold">1/2</p>
+      <p class="font-bold">${wins}/${totalGames - wins}</p>
       <p class="my-2 sm:my-3">${t("profile.winrate")}</p>
-      <p class="font-bold">33%</p>
+      <p class="font-bold">${winrate}%</p>
     </div>
   </div>
   `;
