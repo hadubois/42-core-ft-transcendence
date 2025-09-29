@@ -31,6 +31,8 @@ export function handleRoutes(app) {
     "INSERT INTO sessions (session_id, user_id, expires_at, last_ip, last_ua) VALUES (?, ?, ?, ?, ?)"
   );
 
+  // GET ------------------------------------------------------------------------------
+
   app.get("/api/me", async (req, reply) => {
     const cookieName = process.env.COOKIE_NAME || "session_id";
     const sid = req.cookies?.[cookieName];
@@ -64,6 +66,79 @@ export function handleRoutes(app) {
     }
     reply.redirect("/");
   });
+
+  // POST ------------------------------------------------------------------------------
+  app.post("/api/user/avatar-url", async (req, reply) => {
+    try {
+      const cookieName = process.env.COOKIE_NAME || "session_id";
+      const sid = req.cookies?.[cookieName];
+      if (!sid) return reply.code(401).send({ error: "not authenticated" });
+
+      const session = app.db
+        .prepare("SELECT * FROM sessions WHERE session_id=?")
+        .get(sid);
+      if (!session) return reply.code(401).send({ error: "invalid session" });
+
+      const { avatar_url } = req.body;
+      if (!avatar_url || typeof avatar_url !== "string") {
+        return reply.code(400).send({ error: "Invalid avatar URL" });
+      }
+
+      if (!avatar_url.startsWith("http")) {
+        return reply
+          .code(400)
+          .send({ error: "Avatar URL must start with http or https" });
+      }
+
+      app.db
+        .prepare(
+          "UPDATE users SET avatar_url=?, updated_at=strftime('%s','now') WHERE user_id=?"
+        )
+        .run(avatar_url, session.user_id);
+
+      reply.send({ success: true, avatar_url });
+    } catch (err) {
+      req.log.error(err);
+      reply.code(500).send({ error: "Internal Server Error" });
+    }
+  });
+
+  app.post("/api/user/username", async (req, reply) => {
+    try {
+      const cookieName = process.env.COOKIE_NAME || "session_id";
+      const sid = req.cookies?.[cookieName];
+      if (!sid) return reply.code(401).send({ error: "not authenticated" });
+
+      const session = app.db
+        .prepare("SELECT * FROM sessions WHERE session_id=?")
+        .get(sid);
+      if (!session) return reply.code(401).send({ error: "invalid session" });
+
+      const { username } = req.body;
+      if (!username || typeof username !== "string") {
+        return reply.code(400).send({ error: "Invalid username" });
+      }
+
+      const existing = app.db
+        .prepare("SELECT user_id FROM users WHERE username=?")
+        .get(username);
+      if (existing && existing.user_id !== session.user_id) {
+        return reply.code(409).send({ error: "Username already taken" });
+      }
+
+      app.db
+        .prepare(
+          "UPDATE users SET username=?, updated_at=strftime('%s','now') WHERE user_id=?"
+        )
+        .run(username, session.user_id);
+
+      reply.send({ success: true, username });
+    } catch (err) {
+      req.log.error(err);
+      reply.code(500).send({ error: "Internal Server Error" });
+    }
+  });
+
   // 42 Oauthy2 ------------------------------------------------------------------------------
 
   app.get("/auth/42", async (req, reply) => {
