@@ -1,7 +1,7 @@
 import { manager } from "./game/router.js"
 import { get_target_name, CheckIfConnected } from "./ChatHandler.js"
 
-function getKeyByValue(map, searchValue) {
+export function getKeyByValue(map, searchValue) {
   for (const [key, value] of map.entries()) {
     if (value === searchValue) {
       return key;
@@ -14,6 +14,11 @@ export function HandleInvitePlayer(splitted, ClientsMap, connection, caller)
 {
     if (splitted[0] == "/invite" && splitted[1]) {
         let arr = get_target_name(splitted);
+        if (caller == arr[0])
+		{
+			connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "You can't invite yourself!"}));
+			return true;
+		}
         console.log("Target invite = ", arr[0]);
         if (!CheckIfConnected(arr[0], ClientsMap))
             connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "Player not connected!"}));
@@ -29,10 +34,15 @@ export function HandleInvitePlayer(splitted, ClientsMap, connection, caller)
     return false;
 }
 
-export function HandleAcceptPlayer(splitted, ClientsMap, connection)
+export function HandleAcceptPlayer(splitted, ClientsMap, connection, caller)
 {
     if (splitted[0] == "/accept" && splitted[1]) {
         let arr = get_target_name(splitted);
+        if (caller == arr[0])
+		{
+			connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "You can't accept yourself!"}));
+			return true;
+		}
         console.log("Target accept = ", arr[0]);
         if (!CheckIfConnected(arr[0], ClientsMap))
             connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "Player not connected!"}));
@@ -45,7 +55,7 @@ export function HandleAcceptPlayer(splitted, ClientsMap, connection)
             }
             game.setPlayer2(connection);
             connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "Game is starting..."}));
-            game.init(connection);
+            game.init(connection, true);
         }
         return true;
     }

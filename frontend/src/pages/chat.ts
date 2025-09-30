@@ -4,6 +4,13 @@ import { initWebSocket } from "../components/wsService.js";
 import { ws } from "../components/wsService.js";
 import { injectConnectButton } from "../components/connectButton.js";
 
+type ChatMessage = {
+  author: string;
+  msg: string;
+};
+
+let cachedMsg: ChatMessage[] = [];
+
 export function Chat(): string {
   const loggedContent: string = `
   <div class="py-5 flex flex-col flex-1 w-full h-full">
@@ -30,10 +37,9 @@ export function Chat(): string {
       </button>
     </div>
   </div>`;
-
   return `
   <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938] pt-20 sm:pt-0">
-    <div class="flex flex-col items-center p-4 sm:p-6 md:p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-full h-full md:w-3/4 md:h-3/4"> 
+    <div id="container" class="flex flex-col items-center p-4 sm:p-6 md:p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-full h-full md:w-3/4 md:h-3/4"> 
       <h1 class="text-2xl sm:text-3xl md:text-4xl m-3 text-center" style="font-family: 'Atari'">
         ${t("chat.liveChat")}
       </h1>
@@ -47,21 +53,32 @@ export function Chat(): string {
   </div>`;
 }
 
-export function appendMessage(message: string) {
+export function appendMessage(message: ChatMessage) {
+  if (window.location.hash != "#/chat")
+  {
+    cachedMsg.push(message);
+    return;
+  }
+  cachedMsg.push(message);
   const chatContainer = document.getElementById(
     "chat_container"
   ) as HTMLDivElement;
 
   const newMessage = document.createElement("div");
   newMessage.className = "break-words";
-  newMessage.innerHTML = `
-    <strong>
-      <a href="/profile/${encodeURIComponent(message.author)}" 
-        class="text-blue-400 hover:underline">
-        ${message.author}
-      </a>:
-    </strong> ${message.msg}
-  `;
+  if (message.author.includes("SERVER") || message.author.includes("PM from") || message.author.includes("You to"))
+    newMessage.innerHTML = `<strong>${message.author}:</strong> ${message.msg}`;
+  else
+  {
+    newMessage.innerHTML = `
+      <strong>
+        <a href="/profile/${encodeURIComponent(message.author)}" 
+          class="text-blue-400 hover:underline">
+          ${message.author}
+        </a>:
+      </strong> ${message.msg}
+    `;
+  }
   chatContainer?.appendChild(newMessage);
   chatContainer.scrollTop = chatContainer.scrollHeight;
 }
@@ -110,6 +127,6 @@ export function ChatAfterRender(): void {
   }
 
   injectConnectButton();
-
+  cachedMsg.forEach(appendMessage);
   console.log("Chat page loaded");
 }
