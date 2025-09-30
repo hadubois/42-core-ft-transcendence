@@ -82,6 +82,7 @@ export function get_target_name(splitted) {
 	let msgCmdLess = "";
 	let i = 2;
 	let Target = splitted[1];
+
 	if (splitted[1][0] == '"')
 	{
 		Target = Target.substring(1);
@@ -90,8 +91,9 @@ export function get_target_name(splitted) {
 			Target += " " + splitted[i];
 			i++;
 		}
+		console.log("here -> ", splitted[i]);
 		
-		if (splitted[i].indexOf('"') != -1) {
+		if (splitted[i] && splitted[i].indexOf('"') != -1) {
 			Target += " " + splitted[i].substring(0, splitted[i].indexOf('"'));
 			msgCmdLess += splitted[i].substring(splitted[i].indexOf('"') + 1) + " ";
 		}
