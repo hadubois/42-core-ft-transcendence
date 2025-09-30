@@ -1,14 +1,27 @@
 import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
-import { isConnected, t } from "../main.js";
+import { currentUser, isConnected, t } from "../main.js";
 
-const friends: string[] = [];
+const friends: { user_id: number; username: string; avatar_url: string }[] = [];
 
 export function Friends(): string {
   const friendsList =
     friends.length === 0
       ? `<li>${t("friends.noFriends")}</li>`
-      : friends.map((friend) => `<li>${friend}</li>`).join("");
+      : friends
+          .map(
+            (friend) =>
+              `<li>
+                <img src="${
+                  friend.avatar_url
+                }" class="w-8 justify-center items-center border border-r-2" />
+                <a href="/profile/${encodeURIComponent(friend.username)}" 
+                   class="text-[#d9a43b] hover:underline">
+                  ${friend.username}
+                </a>
+          </li>`
+          )
+          .join("");
 
   const loggedContent: string = `
       <div class="flex-1 w-full overflow-y-auto px-4 sm:px-10" style="font-family: 'Atari'">
@@ -26,7 +39,7 @@ export function Friends(): string {
         <button
           type="button"
           id="newFriendButton"
-          class="bg-[#d9a43b] text-[#353c4a] rounded-full h-12 px-6 hover:bg-yellow-100 cursor-pointer transition"
+          class="bg-[#d9a43b] text-[#353c4a] rounded-full h-12 px-6 hover:bg-yellow-100 cursor-pointer transition w-full md:w-auto"
           style="font-family: 'Atari'">
           ${t("friends.newFriend")}
         </button>
@@ -51,37 +64,60 @@ export function Friends(): string {
     </div>`;
 }
 
-export function FriendsAfterRender(): void {
+export async function FriendsAfterRender(): Promise<void> {
+  await loadFriends(currentUser.user_id);
   const friendButton = document.getElementById("newFriendButton");
   const friendInput = document.getElementById(
     "newFriendInput"
   ) as HTMLInputElement;
 
+  async function loadFriends(user_id: number) {
+    try {
+      const res = await fetch(`/api/users/${user_id}/friends`);
+      if (!res.ok) {
+        throw new Error("Error on loading");
+      }
+      const data = await res.json();
+      friends.length = 0;
+      friends.push(...data);
+    } catch (e) {
+      alert("Error while loading friends");
+    }
+  }
+
+  const addFriend = async (pseudo: string, user_id: number) => {
+    try {
+      const res = await fetch(`/api/friends/add`, {
+        method: "POST",
+        body: JSON.stringify({ username: pseudo }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      const result = await res.json();
+      if (res.ok) {
+        await loadFriends(user_id);
+      } else {
+        alert(result?.error || "Error while adding a friend");
+      }
+    } catch {
+      alert("Network error");
+    }
+  };
+
   if (friendButton && friendInput) {
     friendButton.addEventListener("click", async () => {
       const pseudo = friendInput.value.trim();
       if (!pseudo) {
-        alert("Veuillez entrer un pseudo.");
+        alert("Enter username please.");
         return;
       }
-      try {
-        const res = await fetch(
-          `/api/user/exists?username=${encodeURIComponent(pseudo)}`
-        );
-        const data = await res.json();
-        if (data.exists) {
-          friends.push(pseudo);
-          friendInput.value = "";
-          const appElement = document.getElementById("app");
-          if (appElement) {
-            appElement.innerHTML = Friends();
-            FriendsAfterRender();
-          }
-        } else {
-          alert("User not found");
-        }
-      } catch (e) {
-        alert("Verification error");
+      await addFriend(pseudo, currentUser.user_id);
+      friendInput.value = "";
+      const appElement = document.getElementById("app");
+      if (appElement) {
+        appElement.innerHTML = Friends();
+        FriendsAfterRender();
       }
     });
   }

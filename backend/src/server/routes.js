@@ -70,7 +70,10 @@ export function handleRoutes(app) {
     const winrate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0;
 
     return reply.send({
-      user,
+      user_id: user.user_id,
+      username: user.username,
+      email: user.email,
+      avatar_url: user.avatar_url,
       stats: {
         totalGames,
         wins,

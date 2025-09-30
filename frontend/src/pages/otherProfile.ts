@@ -1,8 +1,8 @@
 import { injectConnectButton } from "../components/connectButton.js";
 import { isConnected, t } from "../main.js";
 
-export function otherProfile(): string {
-  const userName: string = "John";
+export function otherProfile(userName?: string): string {
+  if (!userName) userName = "John";
 
   const loggedContent: string = `
   <div class="flex flex-col sm:flex-row flex-1 justify-center items-center sm:items-start w-full gap-6 sm:gap-12 px-4 sm:px-10" style="font-family: 'Atari'">
@@ -15,7 +15,7 @@ export function otherProfile(): string {
         <div class="flex flex-col text-center sm:text-left">
           <p class="my-2 sm:my-3">${t("profile.nickname")}</p>
           <p class="font-bold">${userName.toUpperCase()}</p>
-          
+            
           <p class="my-2 sm:my-3">${t("profile.WL")}</p>
           <p class="font-bold">1/2</p>
           

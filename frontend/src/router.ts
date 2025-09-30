@@ -30,6 +30,11 @@ export class Router {
     } else if (path.startsWith("lobby/")) {
       id = path.slice("lobby/".length);
       page = this.routes["/lobby"];
+    } else if (path === "profile") {
+      page = this.routes["/profile"];
+    } else if (path.startsWith("profile/")) {
+      id = path.slice("profile/".length);
+      page = this.routes["/otherProfile"];
     } else {
       page = this.routes[path] || this.routes["404"];
     }
