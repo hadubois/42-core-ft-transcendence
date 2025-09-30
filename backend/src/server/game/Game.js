@@ -56,8 +56,8 @@ export class Game {
 
   /* game states */
   init(ws, flag=false) {
-    this.state.players[0].name = ClientsMap.get(this.player1)
-    this.state.players[1].name = ClientsMap.get(this.player2)
+    this.state.players[1].name = ClientsMap.get(this.player1)
+    this.state.players[0].name = ClientsMap.get(this.player2)
 
     const payload = JSON.stringify({ type: "game_init", data: { config, state: this.state } });
 
@@ -115,6 +115,7 @@ export class Game {
           this.state.isRunning = false;
           this.stop();
           this.state.winner = p.name;
+          //this.state.loser = this.state.player1.score === 3 ? this.state.player[0].name : this.state.player[1].name;
           this.broadcast("game_over", {gameId: this.id, state: this.state});
           this.manager.deleteRoom(this.id);
           return;
