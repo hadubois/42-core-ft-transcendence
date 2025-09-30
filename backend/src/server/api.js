@@ -36,58 +36,59 @@ export function setupApiRoutes(app) {
     }
   });
 
-  app.get("/api/users/:id/profile", async (req, reply) => {
-    try {
-      const idParam = String(req.params.id || "").trim();
-      const uid = Number(idParam);
-      if (!Number.isInteger(uid) || uid <= 0) {
-        return reply.code(400).send({ error: "invalid user id" });
-      }
-
-      const check_sid = is_sid_valid(app, req);
-      if (!check_sid.ok) {
-        return reply.code(check_sid.code).send({ error: check_sid.reason });
-      }
-
-      // pour les profils prives.
-      // if (check_sid.user_id != idParam)
-      // 	return reply.code(check_sid.code).send({ error: "permission denied" });
-
-      const row = app.db
-        .prepare(
-          `
-			WITH my_matches AS (
-				SELECT winner_id
-				FROM matches
-				WHERE (player1_id = ? OR player2_id = ?)
-				AND match_status = 'finished'
-			),
-			tally AS (
-				SELECT
-				SUM(CASE WHEN winner_id = ? THEN 1 ELSE 0 END) AS wins,
-				SUM(CASE WHEN winner_id <> ? THEN 1 ELSE 0 END) AS losses
-				FROM my_matches
-			)
-			SELECT u.username, u.avatar_url,
-					COALESCE(t.wins,0)   AS wins,
-					COALESCE(t.losses,0) AS losses,
-					CASE WHEN (COALESCE(t.wins,0)+COALESCE(t.losses,0))=0 THEN 0.0
-						ELSE 1.0*COALESCE(t.wins,0)/(COALESCE(t.wins,0)+COALESCE(t.losses,0))
-					END AS win_rate
-			FROM users u, tally t
-			WHERE u.user_id = ?;
-			`
-        )
-        .get(uid, uid, uid, uid, uid);
-
-      if (!row) return reply.code(404).send({ error: "user not found" });
-
-      reply.send(row);
-    } catch (err) {
-      req.log.error(err);
-      reply.code(500).send({ error: "Internal Server Error" });
+app.get("/api/users/:username/profile", async (req, reply) => {
+  try {
+    const usernameParam = String(req.params.username || "").trim();
+    if (!usernameParam) {
+      return reply.code(400).send({ error: "invalid username" });
     }
-  });
+
+    const check_sid = is_sid_valid(app, req);
+    if (!check_sid.ok) {
+      return reply.code(check_sid.code).send({ error: check_sid.reason });
+    }
+
+    // 1) Trouver l'user_id correspondant au username
+    const user = app.db
+      .prepare("SELECT user_id, username, avatar_url FROM users WHERE username = ?")
+      .get(usernameParam);
+
+    if (!user) return reply.code(404).send({ error: "user not found" });
+
+    const uid = user.user_id;
+
+    // 2) Calculer les stats à partir de l'user_id
+    const row = app.db.prepare(`
+      WITH my_matches AS (
+        SELECT winner_id
+        FROM matches
+        WHERE (player1_id = ? OR player2_id = ?)
+          AND match_status = 'finished'
+      ),
+      tally AS (
+        SELECT
+          SUM(CASE WHEN winner_id = ? THEN 1 ELSE 0 END) AS wins,
+          SUM(CASE WHEN winner_id <> ? THEN 1 ELSE 0 END) AS losses
+        FROM my_matches
+      )
+      SELECT u.username, u.avatar_url,
+             COALESCE(t.wins,0)   AS wins,
+             COALESCE(t.losses,0) AS losses,
+             CASE WHEN (COALESCE(t.wins,0)+COALESCE(t.losses,0))=0 THEN 0.0
+                  ELSE 1.0*COALESCE(t.wins,0)/(COALESCE(t.wins,0)+COALESCE(t.losses,0))
+             END AS win_rate
+      FROM users u, tally t
+      WHERE u.user_id = ?;
+    `).get(uid, uid, uid, uid, uid);
+
+    if (!row) return reply.code(404).send({ error: "user not found" });
+
+    reply.send(row);
+  } catch (err) {
+    req.log.error(err);
+    reply.code(500).send({ error: "Internal Server Error" });
+  }
+});
 
   // POST /api/friends/:peerId
 app.post("/api/friends/:username", async (req, reply) => {

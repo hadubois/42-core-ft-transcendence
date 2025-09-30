@@ -55,6 +55,27 @@ export function otherProfile(userName?: string): string {
   </div>`;
 }
 
+  const loadProfile = async (username: string) => {
+    try {
+      const res = await fetch(`/api/users/${encodeURIComponent(username)}/profile`, {
+        method: "GET",
+		credentials: "include",
+        body: JSON.stringify({ uname: username }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      const result = await res.json();
+      if (res.ok) {
+
+      } else {
+        alert(result?.error || "Error while loading page");
+      }
+    } catch {
+      alert("Network error");
+    }
+  };
+
 export function otherProfileAfterRender(): void {
   injectConnectButton();
 
