@@ -1,7 +1,8 @@
 import fastifyWebsocket from "@fastify/websocket";
 import { openDB } from "../db/connections.ts";
 import { log } from "console";
-import { HandleInvitePlayer, HandleAcceptPlayer} from "./ChatGameInvite.js"
+import { HandleInvitePlayer, HandleAcceptPlayer, getKeyByValue} from "./ChatGameInvite.js"
+
 
 const { db, dbPath } = openDB();
 
@@ -113,11 +114,19 @@ function HandlePrivateMSG(splitted, ClientsMap, connection, caller)
 {
 	if (splitted[0] == "/pm" && splitted[1]) {
 		let arr = get_target_name(splitted);
+		if (caller == arr[0])
+		{
+			connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "You can't msg yourself!"}));
+			return true;
+		}
 		console.log("Target = ", arr[0]);
 		if (!CheckIfConnected(arr[0], ClientsMap))
 			connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "Player not connected!"}));
 		else
-			connection.send(JSON.stringify({type: "chat", author: 'PM from ' + caller, msg: arr[1]}));
+		{
+			connection.send(JSON.stringify({type: "chat", author: 'You to ' + arr[0], msg: arr[1]}));
+			getKeyByValue(ClientsMap, arr[0]).send(JSON.stringify({type: "chat", author: 'PM from ' + caller, msg: arr[1]}));
+		}
 		return true;
 	}
 	return false;
@@ -127,6 +136,11 @@ function HandleBlockUser(splitted, connection, caller)
 {
 	if (splitted[0] == "/block" && splitted[1]) {
 		let arr = get_target_name(splitted);
+		if (caller == arr[0])
+		{
+			connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "You can't block yourself!"}));
+			return true;
+		}
 		blockUser(caller, arr[0], connection);
 		return true;
 	}
@@ -137,6 +151,11 @@ function HandleUnBlockUser(splitted, connection, caller)
 {
 	if (splitted[0] == "/unblock" && splitted[1]) {
 		let arr = get_target_name(splitted);
+		if (caller == arr[0])
+		{
+			connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "You can't unblock yourself!"}));
+			return true;
+		}
 		UnblockUser(connection, caller, arr[0]);
 		return true;
 	}
@@ -154,7 +173,7 @@ function ParseClientMsg(connection, caller, msg, ClientsMap) {
 		return;
 	if (HandleInvitePlayer(splitted, ClientsMap, connection, caller))
 		return;
-	if (HandleAcceptPlayer(splitted, ClientsMap, connection))
+	if (HandleAcceptPlayer(splitted, ClientsMap, connection, caller))
 		return;
 	console.log("name -> ", caller)
 	broadcastMsg(ClientsMap, JSON.stringify({type: "chat", author: caller, msg: msg.data.message}), caller);
