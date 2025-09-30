@@ -55,10 +55,19 @@ export class Game {
   }
 
   /* game states */
-  init(ws) {
+  init(ws, flag=false) {
     this.state.players[0].name = ClientsMap.get(this.player1)
     this.state.players[1].name = ClientsMap.get(this.player2)
+
     const payload = JSON.stringify({ type: "game_init", data: { config, state: this.state } });
+
+    if (flag) {
+      this.player1.send(payload)
+      this.player2.send(payload)
+      this.run();
+      return
+    }
+
     ws.send(payload);
   }
 

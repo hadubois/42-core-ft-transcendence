@@ -55,7 +55,7 @@ export function HandleAcceptPlayer(splitted, ClientsMap, connection, caller)
             }
             game.setPlayer2(connection);
             connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "Game is starting..."}));
-            game.init(connection);
+            game.init(connection, true);
         }
         return true;
     }

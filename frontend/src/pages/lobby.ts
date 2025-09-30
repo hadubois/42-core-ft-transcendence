@@ -251,7 +251,7 @@ function handleReadyBtn() {
 }
 
 export function initRenderer(config: any, state: any): any {
-  const container = document.getElementById("chat_container") as HTMLDivElement;
+  const container = document.getElementById("container") as HTMLDivElement;
   gameConfig = config;
   container.innerHTML = `
     <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>

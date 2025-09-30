@@ -33,7 +33,7 @@ export function Chat(): string {
 
   return `
   <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938] pt-20 sm:pt-0">
-    <div class="flex flex-col items-center p-4 sm:p-6 md:p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-full h-full md:w-3/4 md:h-3/4"> 
+    <div id="container" class="flex flex-col items-center p-4 sm:p-6 md:p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-full h-full md:w-3/4 md:h-3/4"> 
       <h1 class="text-2xl sm:text-3xl md:text-4xl m-3 text-center" style="font-family: 'Atari'">
         ${t("chat.liveChat")}
       </h1>
