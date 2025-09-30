@@ -96,7 +96,7 @@ async function initializeApp() {
     "/game": { render: Game, afterRender: GameAfterRender },
     "/lobby": { render: Lobby, afterRender: LobbyAfterRender },
     "/tournament": { render: Tournament, afterRender: TournamentAfterRender },
-    "/otherProfile": {
+    "/profile/": {
       render: otherProfile,
       afterRender: otherProfileAfterRender,
     },

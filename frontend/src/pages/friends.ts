@@ -14,7 +14,7 @@ function renderFriendsList() {
           .map(
             (friend) =>
               `<li>
-                <a href="/profile/${encodeURIComponent(friend.username)}" 
+                <a href="/#/profile/${encodeURIComponent(friend.username)}" 
                    class="text-[#d9a43b] hover:underline">
                   ${friend.username}
                 </a>
@@ -32,7 +32,7 @@ export function Friends(): string {
           .map(
             (friend) =>
               `<li>
-                <a href="/profile/${encodeURIComponent(friend.username)}" 
+                <a href="/#/profile/${encodeURIComponent(friend.username)}" 
                    class="text-[#d9a43b] hover:underline">
                   ${friend.username}
                 </a>

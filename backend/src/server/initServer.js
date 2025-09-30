@@ -43,7 +43,7 @@ async function start() {
 	});
 
 	/* ROUTES */
-	app.get("/name/:id", (req) => {
+	app.get("//name:id", (req) => {
 		app.log.info(req.params);
 	});
 
