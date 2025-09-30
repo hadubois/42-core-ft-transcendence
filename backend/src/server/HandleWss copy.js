@@ -1,0 +1,88 @@
+import fastifyWebsocket from "@fastify/websocket";
+import { tournamentRouter } from "./game/tournamentRouter.js";
+import { handleChatWss } from "./ChatHandler.js";
+import { gameRouter } from "./game/router.js";
+import { openDB } from "../db/connections.ts";
+
+const { db, dbPath } = openDB();
+
+export let ClientsMap = new Map();
+
+export function handleWss(app) {
+	app.get("/wss", { websocket: true }, (connection, req) => {
+		const ws = connection;
+		const cookieName = process.env.COOKIE_NAME || "session_id";
+  		const sid = req.cookies?.[cookieName];
+
+		if (!sid) {
+			connection.socket.close(1008, "Authentication required");
+			return;
+ 		}
+
+		let row = db.prepare("SELECT us.username FROM users us JOIN sessions se ON se.user_id = us.user_id WHERE se.session_id = ?").get(sid);
+		if (!row) {
+			ws.close(1008, "Authentication required");
+			return;
+		}
+
+		//ClientsMap.set(ws, row.username);
+		registerClient(ClientsMap, ws, row.username)
+
+		ws.on("message", (raw) => {
+			const msg = JSON.parse(raw.toString());
+			switch (msg.type) {
+				case "pong":
+					//ws.isConnected = true;
+					break;
+
+				case "chat":
+					handleChatWss(ws, raw, ClientsMap);
+					break;
+
+				default:
+					if (/^game_/.test(msg.type))
+						gameRouter(ws, msg);
+					else if (/^tournament_/.test(msg.type))
+						tournamentRouter(ws, msg, ClientsMap.get(ws));
+					else
+						ws.send(JSON.stringify({ type: "error", data: "[server] Unknow message type: " + msg.type }))
+			}
+		});
+
+		ws.on("close", () => {
+			ClientsMap.delete(ws);
+			app.log.info("[ws] close")
+		});
+
+		ws.send(JSON.stringify({ type: "ping", data: "[server] first ping" }))
+		setInterval(() => {
+			ws.send(JSON.stringify({ type: "ping", data: "[server] ping" }))
+		}, 1e4)
+
+		/* Gestion d'erreurs */
+		ws.on("error", (err) => {
+			console.error(`[server] error on client ${connection.id}: ${err.message}`);
+		});
+		process.on("uncaughtException", (err) => {
+			console.error("[server] uncaught exception:", err);
+		});
+		process.on("unhandledRejection", (err) => {
+			console.error("[server] unhandled rejection:", err);
+		});
+	});
+}
+
+export function registerClient(clientsMap, ws, username) {
+  let finalName = username;
+  let counter = 1;
+
+  const existingNames = Array.from(clientsMap.values());
+
+  while (existingNames.includes(finalName)) {
+    counter++;
+    finalName = `${username}(${counter})`;
+  }
+
+  clientsMap.set(ws, finalName);
+  return finalName;
+}
