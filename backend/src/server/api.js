@@ -89,71 +89,132 @@ export function setupApiRoutes(app) {
     }
   });
 
-  app.get("/api/users/:id/friends", async (req, reply) => {
-    try {
-      const check_sid = is_sid_valid(app, req);
-      if (!check_sid.ok) {
-        return reply.code(check_sid.code).send({ error: check_sid.reason });
-      }
+  // POST /api/friends/:peerId
+app.post("/api/friends/:username", async (req, reply) => {
+  try {
+    // 1) Auth
+    const check = is_sid_valid(app, req);
+    if (!check.ok) return reply.code(check.code).send({ error: check.reason });
+    const me = check.user_id;
 
-      const idParam = String(req.params.id || "").trim();
-      const uid = Number(idParam);
-      if (!Number.isInteger(uid) || uid <= 0) {
-        return reply.code(400).send({ error: "invalid user id" });
-      }
-
-      // restreindre à “voir seulement ses propres amis”
-      if (check_sid.user_id !== uid) {
-        return reply.code(403).send({ error: "forbidden" });
-      }
-
-      // Query: friends -> users
-      const rows = app.db
-        .prepare(
-          `
-			SELECT u.user_id, u.username, u.avatar_url
-			FROM friends f
-			JOIN users  u ON u.user_id = f.friend_id
-			WHERE f.user_id = ?
-			ORDER BY u.username ASC;
-			`
-        )
-        .all(uid);
-
-      reply.send(rows); // ex: [{user_id:7, username:"morty", avatar_url:"..."}, ...]
-    } catch (err) {
-      req.log.error(err);
-      reply.code(500).send({ error: "Internal Server Error" });
+    // 2) Paramètre
+    const peerName = String(req.params.username || "").trim();
+    if (!peerName) {
+      return reply.code(400).send({ error: "invalid username" });
     }
-  });
 
-  app.post("/api/friends/add", async (req, reply) => {
-    try {
-      // 1) Auth
-      const check_sid = is_sid_valid(app, req);
-      if (!check_sid.ok) {
-        return reply.code(check_sid.code).send({ error: check_sid.reason });
-      }
+    // 3) Existence du peer
+    const peer = app.db
+      .prepare("SELECT user_id, username, avatar_url FROM users WHERE username = ?")
+      .get(peerName);
 
-      // 2) Param id
-      const idParam = String(req.params.id || "").trim();
-      const uid = Number(idParam);
-      if (!Number.isInteger(uid) || uid <= 0) {
-        return reply.code(400).send({ error: "invalid user id" });
-      }
+    if (!peer) return reply.code(404).send({ error: "user not found" });
+    if (peer.user_id === me) {
+      return reply.code(400).send({ error: "cannot add yourself" });
+    }
 
-      // restreindre à soi-même
-      if (check_sid.user_id !== uid)
-        return reply.code(403).send({ error: "forbidden" });
+    // 4) Vérif blocage bilatéral
+    const meStr = String(me);
+    const peerStr = String(peer.user_id);
+    const blocked = app.db.prepare(`
+      SELECT 1
+      FROM BLOCKED_USERS
+      WHERE (owner = ? AND blocked_users = ?)
+         OR (owner = ? AND blocked_users = ?)
+      LIMIT 1;
+    `).get(me, peerStr, peer.user_id, meStr);
 
-      // 4) Query
-	  const rows = app.prepare("")
+    if (blocked) {
+      return reply.code(403).send({ error: "friendship not allowed: blocked" });
+    }
+
+    // 5) Déjà amis ?
+    const already = app.db
+      .prepare("SELECT 1 FROM friends WHERE user_id=? AND friend_id=?")
+      .get(me, peer.user_id);
+    if (already) return reply.send({ success: true, message: "already friends" });
+
+    // 6) Ajout symétrique
+    const insert = app.db.prepare("INSERT OR IGNORE INTO friends(user_id, friend_id) VALUES (?, ?)");
+    const tx = app.db.transaction((a, b) => {
+      insert.run(a, b);
+      insert.run(b, a);
+    });
+    tx(me, peer.user_id);
+
+    // 7) Retour
+    reply.code(201).send({ success: true, friend: peer });
+  } catch (err) {
+    req.log.error(err);
+    reply.code(500).send({ error: "Internal Server Error" });
+  }
+});
+
+//   app.post("/api/friends/add", async (req, reply) => {
+//     try {
+//       // 1) Auth
+//       const check_sid = is_sid_valid(app, req);
+//       if (!check_sid.ok) {
+//         return reply.code(check_sid.code).send({ error: check_sid.reason });
+//       }
+
+//       // 2) Param id
+//       const idParam = String(req.params.id || "").trim();
+//       const uid = Number(idParam);
+//       if (!Number.isInteger(uid) || uid <= 0) {
+//         return reply.code(400).send({ error: "invalid user id" });
+//       }
+
+//       // restreindre à soi-même
+//       if (check_sid.user_id !== uid)
+//         return reply.code(403).send({ error: "forbidden" });
+
+//       // 4) Query
+// 	  const rows = app.prepare("")
       
 
-      reply.send();
+//       reply.send();
+//     } catch (err) {
+//       req.log.error(err);
+//       reply.code(500).send({ error: "Internal Server Error" });
+//     }
+//   });
+
+app.get("/api/users/:id/friends", async (req, reply) => {
+        try {
+        const check_sid = is_sid_valid(app, req);
+        if (!check_sid.ok) {
+            return reply.code(check_sid.code).send({ error: check_sid.reason });
+        }
+
+        const idParam = String(req.params.id || "").trim();
+        const uid = Number(idParam);
+        if (!Number.isInteger(uid) || uid <= 0) {
+            return reply.code(400).send({ error: "invalid user id" });
+        }
+
+        // restreindre à “voir seulement ses propres amis”
+        if (check_sid.user_id !== uid) {
+            return reply.code(403).send({ error: "forbidden" });
+        }
+
+        // Query: friends -> users
+        const rows = app.db
+            .prepare(
+            `
+                SELECT u.user_id, u.username, u.avatar_url
+                FROM friends f
+                JOIN users  u ON u.user_id = f.friend_id
+                WHERE f.user_id = ?
+                ORDER BY u.username ASC;
+                `
+            )
+            .all(uid);
+
+        reply.send(rows); // ex: [{user_id:7, username:"morty", avatar_url:"..."}, ...]
     } catch (err) {
-      req.log.error(err);
-      reply.code(500).send({ error: "Internal Server Error" });
+        req.log.error(err);
+        reply.code(500).send({ error: "Internal Server Error" });
     }
   });
 

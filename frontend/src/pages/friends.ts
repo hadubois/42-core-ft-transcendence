@@ -2,7 +2,27 @@ import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { currentUser, isConnected, t } from "../main.js";
 
-const friends: { user_id: number; username: string; avatar_url: string }[] = [];
+const friends: { user_id: number; username: string}[] = [];
+
+function renderFriendsList() {
+	const list = document.getElementById("friendsList");
+	if (!list)
+		return;
+	const html =     friends.length === 0
+      ? `<li>${t("friends.noFriends")}</li>`
+      : friends
+          .map(
+            (friend) =>
+              `<li>
+                <a href="/profile/${encodeURIComponent(friend.username)}" 
+                   class="text-[#d9a43b] hover:underline">
+                  ${friend.username}
+                </a>
+          </li>`
+          )
+          .join("");
+	list.innerHTML = html;
+}
 
 export function Friends(): string {
   const friendsList =
@@ -12,9 +32,6 @@ export function Friends(): string {
           .map(
             (friend) =>
               `<li>
-                <img src="${
-                  friend.avatar_url
-                }" class="w-8 justify-center items-center border border-r-2" />
                 <a href="/profile/${encodeURIComponent(friend.username)}" 
                    class="text-[#d9a43b] hover:underline">
                   ${friend.username}
@@ -25,7 +42,7 @@ export function Friends(): string {
 
   const loggedContent: string = `
       <div class="flex-1 w-full overflow-y-auto px-4 sm:px-10" style="font-family: 'Atari'">
-        <ul class="text-base sm:text-lg md:text-xl space-y-3">
+        <ul id="friendsList" class="text-base sm:text-lg md:text-xl space-y-3">
           ${friendsList}
         </ul>
       </div>
@@ -66,6 +83,7 @@ export function Friends(): string {
 
 export async function FriendsAfterRender(): Promise<void> {
   await loadFriends(currentUser.user_id);
+  renderFriendsList();
   const friendButton = document.getElementById("newFriendButton");
   const friendInput = document.getElementById(
     "newFriendInput"
@@ -73,7 +91,13 @@ export async function FriendsAfterRender(): Promise<void> {
 
   async function loadFriends(user_id: number) {
     try {
-      const res = await fetch(`/api/users/${user_id}/friends`);
+      const res = await fetch(`/api/users/${encodeURIComponent(user_id)}/friends`, {
+		method: "GET",
+		credentials: "include",
+		headers: {
+			"Content-Type": "application/json",
+	  }
+	});
       if (!res.ok) {
         throw new Error("Error on loading");
       }
@@ -87,8 +111,9 @@ export async function FriendsAfterRender(): Promise<void> {
 
   const addFriend = async (pseudo: string, user_id: number) => {
     try {
-      const res = await fetch(`/api/friends/add`, {
+      const res = await fetch(`/api/friends/${encodeURIComponent(pseudo)}`, {
         method: "POST",
+		credentials: "include",
         body: JSON.stringify({ username: pseudo }),
         headers: {
           "Content-Type": "application/json",
@@ -97,6 +122,7 @@ export async function FriendsAfterRender(): Promise<void> {
       const result = await res.json();
       if (res.ok) {
         await loadFriends(user_id);
+		renderFriendsList();
       } else {
         alert(result?.error || "Error while adding a friend");
       }

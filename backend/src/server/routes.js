@@ -287,7 +287,7 @@ export function handleRoutes(app) {
     upsertUser.run({
       pid: String(me.id),
       mail: me.email,
-      uname: me.displayname,
+      uname: me.login,
       avatar: me?.image?.link ?? me?.image_url ?? null,
     });
 
