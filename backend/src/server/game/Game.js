@@ -10,7 +10,6 @@ export class Game {
     this.inTournament = false;
     this.manager = manager
     this.dt = 0;
-
     this.state = JSON.parse(JSON.stringify(initialState));
 
     if (this.state.ball.width === undefined) this.state.ball.width = config.BALL.SIZE;
@@ -117,6 +116,8 @@ export class Game {
           this.state.winner = p.name;
           //this.state.loser = this.state.player1.score === 3 ? this.state.player[0].name : this.state.player[1].name;
           this.broadcast("game_over", {gameId: this.id, state: this.state});
+          this.createHistory();
+          this.broadcast("game_history", this.history);
           this.manager.deleteRoom(this.id);
           return;
         }
@@ -208,6 +209,20 @@ export class Game {
     } else if (minOverlap === overlapBottom) {
       ball.y = paddle.y + paddle.height;
       ball.velocity_y *= -1;
+    }
+  }
+
+  createHistory() {
+    this.history = {
+      gameId: this.id,
+      playerId1: this.state.players[0].name,
+      playerId2: this.state.players[1].name,
+
+      score1: this.state.players[0].score,
+      score2: this.state.players[1].score,
+
+      winnerId: this.state.winner,
+      timestamp: Date.now(),
     }
   }
 };
