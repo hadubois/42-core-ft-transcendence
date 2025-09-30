@@ -3,11 +3,12 @@ import { state as initialState } from "./state.js";
 import { ClientsMap } from "../HandleWss.js";
 
 export class Game {
-  constructor(id, ws) {
+  constructor(id, ws, manager) {
     this.id = id;
     this.player1 = ws;
     this.player2 = null;
     this.inTournament = false;
+    this.manager = manager
     this.dt = 0;
 
     this.state = JSON.parse(JSON.stringify(initialState));
@@ -21,7 +22,7 @@ export class Game {
       if (p.height === undefined) p.height = config.PADDLE.HEIGHT;
     });
 
-    this.readyCount = 0;
+    this.readyPlayer = new Set();
     this.interval = null;
     this.lastNow = Date.now();
   }
@@ -38,9 +39,7 @@ export class Game {
     this.state.ball.velocity_y = dirY * (config.BALL.VELOCITY_Y ?? 150);
   }
 
-  addReadyPlayer() { this.readyCount++; }
-
-  getReadyCount() { return this.readyCount; }
+  addReadyPlayer(ws) { this.readyPlayer.add(ws); }
 
   getPaddleDirection(key) {
     const step = config.PADDLE?.VELOCITY_Y ?? 5;
@@ -64,7 +63,7 @@ export class Game {
   }
 
   run() {
-    this.broadcast("game_start", "n3mo is really a Bo$$ " + this.readyCount)
+    this.broadcast("game_start", "n3mo is really a Bo$$ ")
     this.state.isRunning = true;
     this.lastNow = Date.now();
     this.interval = setInterval(() => this.update(), 1000 / 30);
@@ -106,8 +105,9 @@ export class Game {
         if (p.score >= 3) {
           this.state.isRunning = false;
           this.stop();
-          this.state.winner = `player${p.id}`;
-          this.broadcast("game_over", this.state);
+          this.state.winner = p.name;
+          this.broadcast("game_over", {gameId: this.id, state: this.state});
+          this.manager.deleteRoom(this.id);
           return;
         }
       })

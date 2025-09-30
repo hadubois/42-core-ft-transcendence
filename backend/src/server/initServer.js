@@ -11,11 +11,13 @@ import { handleRoutes } from './routes.js';
 import { setupApiRoutes } from './api.js';
 
 const app = fastify({
-  logger: {
+  logger: false
+  /*{
     transport: {
       target: "pino-pretty",
     },
-  },
+  }
+	*/,
   https: {
     key: fs.readFileSync("/app/certs/server.key"),
     cert: fs.readFileSync("/app/certs/server.crt"),

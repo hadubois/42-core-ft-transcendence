@@ -1,4 +1,4 @@
-import { displaySemi, displayTournamenId, waitPlayers } from "./remoteTournament.js";
+import { displayEnd, displayFinal, displaySemi, displayTournamenId, waitPlayers } from "./remoteTournament.js";
 import { ws } from "../wsService.js";
 
 export function tournamentRouter(msg: any) {
@@ -13,6 +13,15 @@ export function tournamentRouter(msg: any) {
                 waitPlayers(msg.data);
             else
                 displaySemi(msg.data, ws!);
+            break;
+
+        case "tournament_final":
+            displayFinal(msg.data, ws);
+            break;
+
+        case "tournament_end":
+            console.debug(`[${msg.type}] ${msg.data}`)
+            displayEnd(msg.data, ws);
             break;
 
         default: console.log("[error] unknow type: ", msg.type)

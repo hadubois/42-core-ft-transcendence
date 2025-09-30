@@ -6,7 +6,7 @@ import { ws } from "../components/wsService.js";
 import { multiplayerGameRenderer } from "../components/multiplayerGame/renderer.js";
 import { injectConnectButton } from "../components/connectButton.js";
 
-const stateBuffer: any[] = [];
+let stateBuffer: any[] = [];
 const BUFFER_MS = 50;
 
 let joiningGame = false;
@@ -166,17 +166,23 @@ export function lobbyRouter(msg: any) {
       break;
 
     case "game_init":
+      console.debug(`[${msg.type}]`)
       renderer = initRenderer(msg.data.config, msg.data.state);
       lastTimestamp = Date.now();
+      stateBuffer = [];
+      lastTimestamp = null;
+      stopRender = false;
       break;
 
     case "game_start":
-      console.log("let's go");
+      console.debug(`[${msg.type}]`)
       requestAnimationFrame(renderLoop);
       lastTimestamp = Date.now();
       break;
 
     case "game_update":
+      console.debug(`[${msg.type}]`)
+      //console.log("[game_update]", msg.data)
       if (msg.data.isRunning && msg.data.timestamp > (lastTimestamp ?? 0)) {
         stateBuffer.push(msg.data);
         lastTimestamp = Date.now();
@@ -184,10 +190,10 @@ export function lobbyRouter(msg: any) {
       break;
 
     case "game_over":
-      console.debug("[game_over]: ", msg.data);
+      console.debug(`[${msg.type}]`, msg.data)
+      ws?.send(JSON.stringify({type: "tournament_gOver", data: { gameId: msg.data.gameId, winner: msg.data.state.winner}}))
       stopRender = true;
-      renderer.displayWinner(msg.data);
-      console.debug("[after display]");
+      renderer.displayWinner(msg.data.state);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       break;
@@ -271,9 +277,9 @@ function renderLoop() {
   }
 
   const [older, newer] = stateBuffer;
+
   if (older && newer) {
-    const ratio =
-      (renderTime - older.timestamp) / (newer.timestamp - older.timestamp);
+    const ratio = (renderTime - older.timestamp) / (newer.timestamp - older.timestamp);
 
     const interpState = {
       ball: {
@@ -287,9 +293,10 @@ function renderLoop() {
       })),
     };
 
-    if (older && newer && renderer) {
-      renderer.draw(interpState);
-    }
+    renderer.draw(interpState);
+  }
+  else if (older) {
+    renderer.draw(older);
   }
 
   requestAnimationFrame(renderLoop);

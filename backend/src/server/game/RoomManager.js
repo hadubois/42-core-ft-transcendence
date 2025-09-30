@@ -12,11 +12,11 @@ export class RoomManager {
     if (!roomId)
       return null;
 
-    const game = new Game(roomId, ws);
+    const game = new Game(roomId, ws, this);
     if (!game)
       return null;
 
-    if(ws2)
+    if (ws2)
       game.setPlayer2(ws2)
 
     this.rooms.set(roomId, game);
@@ -43,12 +43,11 @@ export class RoomManager {
     return null;
   }
 
-  canStart(game) {
-    game.addReadyPlayer();
-    return game.getReadyCount() === 2;
+  findGameById(id) {
+    return this.rooms.get(id)
   }
 
-  printRooms() {
-    this.rooms.forEach((elt) => console.log("[elt]: ", elt.id));
+  deleteRoom(id) {
+    this.rooms.delete(id);
   }
 }

@@ -1,5 +1,6 @@
 import { TournamentManager } from "./TournamentManager.js";
 import { shuffleArray } from "./utils.js";
+import { ClientsMap } from "../HandleWss.js";
 
 const tManager = new TournamentManager();
 let tournament;
@@ -17,27 +18,29 @@ export function tournamentRouter(ws, msg, name) {
             handleTournamentJoin(ws, msg, name);
             break;
 
-        case "tournament_ready":
+        case "tournament_gOver": {
+            if (!tManager) return;
+            const tournament = tManager.findTournamentByWs(ws)
+            if (!tournament) return;
+            tournament.setWinner(msg.data.gameId, msg.data.winner);
             break;
+        }
 
         default:
             ws.send(JSON.stringify({ type: "error", data: "[server] unknow type : " + msg.type }))
     }
 }
 
+/* ------------------------------------------------[ HELPERS ]------------------------------------------------ */
 function handleTournamentJoin(ws, msg, name) {
-    tournament = tManager.findTournament(msg.data)
+    tournament = tManager.findTournamentById(msg.data)
 
     if (tournament && !tournament.full) {
         tournament.addPlayer(ws, name);
         let p = tournament.getPlayersName();
 
         if (tournament.full) {
-            for (let i = 0; i < 4; i++) // TODO enlever quand il y aura les vrai noms
-                tournament.players[i].name = "id" + i;
-
             tournament.players = shuffleArray(tournament.players);
-            console.debug("[t.players", tournament.players)
             tournament.createSemiRooms();
             p = tournament.getPlayersName();
         }

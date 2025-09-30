@@ -68,7 +68,7 @@ export function Tournament(): string {
 
   return `
     <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
-    <div id="container" class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
+    <div id="container" class="flex flex-col items-center rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4 justify-center"> 
       <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center pb-20" style="font-family: 'Atari'">
         ${t("tournament.tournament")}
       </h1>

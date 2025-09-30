@@ -25,7 +25,8 @@ export function handleWss(app) {
 			return;
 		}
 
-		ClientsMap.set(ws, row.username);
+		//ClientsMap.set(ws, row.username);
+		registerClient(ClientsMap, ws, row.username)
 
 		ws.on("message", (raw) => {
 			const msg = JSON.parse(raw.toString());
@@ -69,4 +70,19 @@ export function handleWss(app) {
 			console.error("[server] unhandled rejection:", err);
 		});
 	});
+}
+
+export function registerClient(clientsMap, ws, username) {
+  let finalName = username;
+  let counter = 1;
+
+  const existingNames = Array.from(clientsMap.values());
+
+  while (existingNames.includes(finalName)) {
+    counter++;
+    finalName = `${username}(${counter})`;
+  }
+
+  clientsMap.set(ws, finalName);
+  return finalName;
 }

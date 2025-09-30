@@ -62,7 +62,6 @@ export class multiplayerGameRenderer {
   }
 
   public displayWinner(state: any) {
-    console.debug("[displaing winner]")
     this.reloadCanvas();
     this.context.fillText(`${state.winner} won`, this.canvas.width * 3/8, this.canvas.height/2);
   }
@@ -79,7 +78,7 @@ export class multiplayerGameRenderer {
   }
 
   public drawScore(state: any) {
-    this.context.fillText(`${state.players[0].score?? 0}`, this.canvas.width * 1/4, 60);
-    this.context.fillText(`${state.players[1].score?? 0}`, this.canvas.width * 3/4, 60);
+    this.context.fillText(`${state.players[0].score?? 0}`, this.canvas.width * 3/4, 60);
+    this.context.fillText(`${state.players[1].score?? 0}`, this.canvas.width * 1/4, 60);
   }
 }

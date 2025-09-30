@@ -3,7 +3,7 @@
 const btnsCreateJoin = `
     <button
       id="createBtn"
-      class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition"
+      class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
       style="font-family: 'Atari'"
     />
       create
@@ -27,7 +27,7 @@ const joinHTML = `
     type="text"
     placeHolder="tournamentId"
     style="font-family: 'Atari'"
-    class="rounded-lg px-4 py-2"
+    class="rounded-lg px-4 py-2 m-10"
   />
 
   <button id=submitBtn
@@ -40,11 +40,11 @@ const joinHTML = `
 let container: HTMLDivElement | null = null;
 
 export function handleRemoteTournament(containerElt: HTMLDivElement, ws: WebSocket): void {
-    container = containerElt;
-    container.innerHTML = btnsCreateJoin;
+  container = containerElt;
+  container.innerHTML = btnsCreateJoin;
 
-    const createBtn = document.getElementById("createBtn") as HTMLButtonElement;
-    const joinBtn = document.getElementById("joinBtn") as HTMLButtonElement;
+  const createBtn = document.getElementById("createBtn") as HTMLButtonElement;
+  const joinBtn = document.getElementById("joinBtn") as HTMLButtonElement;
 
     createBtn.addEventListener("click", () => {
         ws?.send(JSON.stringify({type: "tournament_create", data: ws}))
@@ -54,16 +54,16 @@ export function handleRemoteTournament(containerElt: HTMLDivElement, ws: WebSock
     joinBtn.addEventListener("click", () => {
         container!.innerHTML = joinHTML;
 
-        const submitBtn = document.getElementById("submitBtn") as HTMLButtonElement;
-        const idInput = document.getElementById("idInput") as HTMLInputElement;
+    const submitBtn = document.getElementById("submitBtn") as HTMLButtonElement;
+    const idInput = document.getElementById("idInput") as HTMLInputElement;
 
-        submitBtn.addEventListener("click", () => { sendTournamentId(idInput, ws) });
-        idInput.addEventListener("keydown", (e) => { if (e.code === "Enter") sendTournamentId(idInput, ws); });
-    });
+    submitBtn.addEventListener("click", () => { sendTournamentId(idInput, ws) });
+    idInput.addEventListener("keydown", (e) => { if (e.code === "Enter") sendTournamentId(idInput, ws); });
+  });
 }
 
 function sendTournamentId(idInput: HTMLInputElement, ws: WebSocket) {
-  ws.send(JSON.stringify({type: "tournament_join", data: idInput.value.trim()}));
+  ws.send(JSON.stringify({ type: "tournament_join", data: idInput.value.trim() }));
 }
 
 export function displayTournamenId(id: string) {
@@ -124,5 +124,68 @@ export function displaySemi(data: any, ws: WebSocket) {
   const readyBtn = document.getElementById("readyBtn") as HTMLButtonElement;
   readyBtn.addEventListener("click", () => {
     ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }))
-  });
+  }, { once: true });
+}
+
+export function displayFinal(data: any, ws: WebSocket) {
+  const players = data.readyPlayers;
+  if (data.winner) {
+    container.innerHTML = `
+    <p
+    style="font-family: 'Atari'"
+    class="text-center"
+    >
+      next match<br>
+    </p>
+
+    <p
+    style="font-family: 'Atari'"
+    class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 m-10"
+    >
+      ${players[0]} vs ${players[1]}
+    </p>
+
+    <button
+      id="readyBtn"
+      class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition"
+      style="font-family: 'Atari'"
+    />
+      ready
+    </button>
+  `;
+    const readyBtn = document.getElementById("readyBtn") as HTMLButtonElement;
+    readyBtn.addEventListener("click", () => {
+      ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }))
+    }, { once: true });
+  } else {
+    container.innerHTML = `
+    <p
+    style="font-family: 'Atari'"
+    class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
+    >
+    You loose
+    Dumb
+    go home
+    Houuuu
+    </p>
+  `;
+  }
+}
+
+export function displayEnd(winner: string) {
+  container.innerHTML = `
+    <p
+    style="font-family: 'Atari'"
+    class="text-center"
+    >
+      the winner is<br>
+    </p>
+
+    <p
+    style="font-family: 'Atari'"
+    class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
+    >
+    ${winner}
+    </p>
+  `;
 }

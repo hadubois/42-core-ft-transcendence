@@ -1,5 +1,6 @@
 import { RoomManager } from "./RoomManager.js";
 import { Game } from "./Game.js";
+import { TournamentManager } from "./TournamentManager.js";
 
 export const manager = new RoomManager();
 
@@ -23,11 +24,13 @@ export function gameRouter(ws, msg) {
             if (!game)
                 return ws.send(JSON.stringify({type: "error", data: "ready_game: Game not found"}))
 
-            game.addReadyPlayer();
+            game.addReadyPlayer(ws);
+            console.log(`${game.readyPlayer.size} players ready for game ${game.id}`);
             game.init(ws);
 
-            if (game.getReadyCount() === 2)
+            if (game.readyPlayer.size === 2)
                 game.run();
+                return ws.send(JSON.stringify({type: "error", data: "game just begin"}))
             break;
         }
 
