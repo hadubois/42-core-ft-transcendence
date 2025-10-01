@@ -1,7 +1,7 @@
 import { config } from "./config.js";
 import { state as initialState } from "./state.js";
 import { ClientsMap } from "../HandleWss.js";
-import { openDB } from "../db/connections.ts";
+import { openDB } from "../../db/connections.ts";
 const { db, dbPath } = openDB();
 
 export class Game {

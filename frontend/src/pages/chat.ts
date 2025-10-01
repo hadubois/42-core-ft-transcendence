@@ -72,7 +72,7 @@ export function appendMessage(message: ChatMessage) {
   {
     newMessage.innerHTML = `
       <strong>
-        <a href="/profile/${encodeURIComponent(message.author)}" 
+        <a href="/#/profile/${encodeURIComponent(message.author)}" 
           class="text-blue-400 hover:underline">
           ${message.author}
         </a>:

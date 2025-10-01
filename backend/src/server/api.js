@@ -219,35 +219,41 @@ app.get("/api/users/:id/friends", async (req, reply) => {
     }
   });
 
-  app.get("/api/users/:id/history", async (req, reply) => {
+  app.get("/api/users/:username/history", async (req, reply) => {
     try {
-      // 1) Auth
-      const check_sid = is_sid_valid(app, req);
-      if (!check_sid.ok) {
-        return reply.code(check_sid.code).send({ error: check_sid.reason });
-      }
+		const usernameParam = String(req.params.username || "").trim();
+		if (!usernameParam) {
+		return reply.code(400).send({ error: "invalid username" });
+		}
 
-      // 2) Param id
-      const idParam = String(req.params.id || "").trim();
-      const uid = Number(idParam);
-      if (!Number.isInteger(uid) || uid <= 0) {
-        return reply.code(400).send({ error: "invalid user id" });
-      }
+		const check_sid = is_sid_valid(app, req);
+		if (!check_sid.ok) {
+		return reply.code(check_sid.code).send({ error: check_sid.reason });
+		}
 
-      // restreindre à soi-même
-      if (check_sid.user_id !== uid)
-        return reply.code(403).send({ error: "forbidden" });
+		// 1) Trouver l'user_id correspondant au username
+		const user = app.db
+		.prepare("SELECT user_id, username FROM users WHERE username = ?")
+		.get(usernameParam);
 
-      // 4) Query
-      const rows = app.db
-        .prepare(
-          `
-          SELECT * FROM matches 
-          WHERE player1_id = ? OR player2_id = ?
+		if (!user) return reply.code(404).send({ error: "user not found" });
+		const uid = user.user_id;
+		// restreindre à soi-même
+		if (check_sid.user_id !== uid)
+			return reply.code(403).send({ error: "forbidden" });
+
+		// 4) Query
+		const rows = app.db
+			.prepare(
 			`
-        )
-      .all(playerid);
-      reply.send(rows);
+			SELECT * FROM matches 
+			WHERE player1_id = ? OR player2_id = ?
+				`
+			)
+		.all(user.username);
+		if (!rows)
+			return reply.code(403).send({ error: "no matcches found" });
+		reply.send(rows);
     } catch (err) {
       req.log.error(err);
       reply.code(500).send({ error: "Internal Server Error" });

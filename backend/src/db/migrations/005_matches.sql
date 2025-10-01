@@ -14,4 +14,4 @@ CREATE TABLE IF NOT EXISTS `matches` (
 -- Requêtes fréquentes : par joueur + tri récent
 CREATE INDEX IF NOT EXISTS idx_matches_p1 ON matches(player1_id, started_at DESC);
 CREATE INDEX IF NOT EXISTS idx_matches_p2 ON matches(player2_id, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_matches_status ON matches(match_status);
+-- CREATE INDEX IF NOT EXISTS idx_matches_status ON matches(match_status);
