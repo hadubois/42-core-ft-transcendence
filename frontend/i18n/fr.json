@@ -72,7 +72,16 @@
     "tournament": "TOURNOI",
     "launch": "Mélanger & lancer",
     "addPlayer": "Ajouter un joueur",
-    "noPlayer": "Il n'y a pas encore de joueur."
+    "noPlayer": "Il n'y a pas encore de joueur.",
+    "id": "ID du tournoi",
+    "request": "Requête de création de tournoi envoyée",
+    "local": "Local",
+    "remote": "En ligne",
+    "done": "Marquer comme terminé",
+    "next": "Prochains matchs",
+    "next1": "Prochain match",
+    "lose": "Perdu, c'est dommage",
+    "winner": "Le gagnant est"
   },
   "common": {
     "loading": "Chargement...",

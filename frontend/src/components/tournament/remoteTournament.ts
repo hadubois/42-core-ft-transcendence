@@ -1,25 +1,26 @@
 // import { ws } from "../wsService"; // TODO pourquoi peux pas import??
+import { t } from "../../main.js";
 
 const btnsCreateJoin = `
     <button
       id="createBtn"
       class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
       style="font-family: 'Atari'"
-    />
-      create
+    >
+      NEW
     </button>
 
     <button
       id="joinBtn"
       class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
       style="font-family: 'Atari'"
-    />
-      join
+    >
+      ENTER
     </button>
 `;
 const createHTML = `
     <p style="font-family: 'Atari'">
-        creation request send
+        ...
     </p>
 `;
 const joinHTML = `
@@ -34,42 +35,51 @@ const joinHTML = `
     class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-5"
     style="font-family: 'Atari'"
   >
-    submit
+    GO
   </button>
 `;
 let container: HTMLDivElement | null = null;
 
-export function handleRemoteTournament(containerElt: HTMLDivElement, ws: WebSocket): void {
+export function handleRemoteTournament(
+  containerElt: HTMLDivElement,
+  ws: WebSocket
+): void {
   container = containerElt;
   container.innerHTML = btnsCreateJoin;
 
   const createBtn = document.getElementById("createBtn") as HTMLButtonElement;
   const joinBtn = document.getElementById("joinBtn") as HTMLButtonElement;
 
-    createBtn.addEventListener("click", () => {
-        ws?.send(JSON.stringify({type: "tournament_create", data: ws}))
-        container!.innerHTML = createHTML;
-    });
+  createBtn.addEventListener("click", () => {
+    ws?.send(JSON.stringify({ type: "tournament_create", data: ws }));
+    container!.innerHTML = createHTML;
+  });
 
-    joinBtn.addEventListener("click", () => {
-        container!.innerHTML = joinHTML;
+  joinBtn.addEventListener("click", () => {
+    container!.innerHTML = joinHTML;
 
     const submitBtn = document.getElementById("submitBtn") as HTMLButtonElement;
     const idInput = document.getElementById("idInput") as HTMLInputElement;
 
-    submitBtn.addEventListener("click", () => { sendTournamentId(idInput, ws) });
-    idInput.addEventListener("keydown", (e) => { if (e.code === "Enter") sendTournamentId(idInput, ws); });
+    submitBtn.addEventListener("click", () => {
+      sendTournamentId(idInput, ws);
+    });
+    idInput.addEventListener("keydown", (e) => {
+      if (e.code === "Enter") sendTournamentId(idInput, ws);
+    });
   });
 }
 
 function sendTournamentId(idInput: HTMLInputElement, ws: WebSocket) {
-  ws.send(JSON.stringify({ type: "tournament_join", data: idInput.value.trim() }));
+  ws.send(
+    JSON.stringify({ type: "tournament_join", data: idInput.value.trim() })
+  );
 }
 
 export function displayTournamenId(id: string) {
   container!.innerHTML = `
-  <p style="font-family: 'Atari'"/>
-    tournament id -> ${id}
+  <p style="font-family: 'Atari'">
+    ${t("tournament.id")} -> ${id}
   </p>
   `;
 }
@@ -96,7 +106,7 @@ export function displaySemi(data: any, ws: WebSocket) {
     style="font-family: 'Atari'"
     class="text-center"
     >
-      next matches<br>
+      ${t("tournament.next")}<br>
     </p>
 
     <p
@@ -117,25 +127,29 @@ export function displaySemi(data: any, ws: WebSocket) {
       class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition"
       style="font-family: 'Atari'"
     />
-      ready
+      ${t("lobby.ready")}
     </button>
   `;
 
   const readyBtn = document.getElementById("readyBtn") as HTMLButtonElement;
-  readyBtn.addEventListener("click", () => {
-    ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }))
-  }, { once: true });
+  readyBtn.addEventListener(
+    "click",
+    () => {
+      ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }));
+    },
+    { once: true }
+  );
 }
 
 export function displayFinal(data: any, ws: WebSocket) {
   const players = data.readyPlayers;
   if (data.winner) {
-    container.innerHTML = `
+    container!.innerHTML = `
     <p
     style="font-family: 'Atari'"
     class="text-center"
     >
-      next match<br>
+      ${t("tournament.next1")}<br>
     </p>
 
     <p
@@ -150,35 +164,36 @@ export function displayFinal(data: any, ws: WebSocket) {
       class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition"
       style="font-family: 'Atari'"
     />
-      ready
+      ${t("lobby.ready")}
     </button>
   `;
     const readyBtn = document.getElementById("readyBtn") as HTMLButtonElement;
-    readyBtn.addEventListener("click", () => {
-      ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }))
-    }, { once: true });
+    readyBtn.addEventListener(
+      "click",
+      () => {
+        ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }));
+      },
+      { once: true }
+    );
   } else {
-    container.innerHTML = `
+    container!.innerHTML = `
     <p
     style="font-family: 'Atari'"
     class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
     >
-    You loose
-    Dumb
-    go home
-    Houuuu
+    ${t("tournament.lose")}
     </p>
   `;
   }
 }
 
 export function displayEnd(winner: string) {
-  container.innerHTML = `
+  container!.innerHTML = `
     <p
     style="font-family: 'Atari'"
     class="text-center"
     >
-      the winner is<br>
+      ${t("tournament.winner")}<br>
     </p>
 
     <p

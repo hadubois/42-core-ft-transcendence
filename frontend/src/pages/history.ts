@@ -1,7 +1,7 @@
 import { injectConnectButton } from "../components/connectButton.js";
 import { HistoryCard } from "../components/History_card.js";
 import { NotLogged } from "../components/NotLogged.js";
-import { isConnected, t } from "../main.js";
+import { isConnected, t, currentUser } from "../main.js";
 
 let historyList: Array<{
   player1Score: number;
@@ -46,10 +46,10 @@ export async function HistoryAfterRender(): Promise<void> {
   injectConnectButton();
 
   try {
-    const res = await fetch("/api/history", { credentials: "include" });
+    const res = await fetch(`/api/users/${currentUser.user_id}/history`, { credentials: "include" });
     if (res.ok) {
       const data = await res.json();
-      historyList = data.history;
+      historyList = data;
       const appElement = document.getElementById("app");
       if (appElement) {
         appElement.innerHTML = History();
