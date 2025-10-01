@@ -242,31 +242,11 @@ app.get("/api/users/:id/friends", async (req, reply) => {
       const rows = app.db
         .prepare(
           `
-			WITH my_matches AS (
-				SELECT m.match_id, m.started_at, m.winner_id
-				FROM matches m
-				WHERE (m.player1_id = ? OR m.player2_id = ?)
-				AND m.match_status = 'finished'
-			),
-			points AS (
-				SELECT s.match_id,
-					SUM(CASE WHEN s.user_id = ? THEN s.points ELSE 0 END) AS my_points,
-					SUM(CASE WHEN s.user_id <> ? THEN s.points ELSE 0 END) AS opp_points
-				FROM scores s
-				GROUP BY s.match_id
-			)
-			SELECT mm.match_id,
-					mm.started_at            AS date_epoch_sec,
-					CASE WHEN mm.winner_id = ? THEN 'win' ELSE 'lose' END AS outcome,
-					COALESCE(p.my_points,0)  AS my_score,
-					COALESCE(p.opp_points,0) AS opponent_score
-			FROM my_matches mm
-			LEFT JOIN points p ON p.match_id = mm.match_id
-			ORDER BY mm.started_at DESC;
+          SELECT * FROM matches 
+          WHERE player1_id = ? OR player2_id = ?
 			`
         )
-        .all(uid, uid, uid, uid, uid);
-
+      .all(playerid);
       reply.send(rows);
     } catch (err) {
       req.log.error(err);
