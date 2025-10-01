@@ -240,7 +240,6 @@ export class Game {
 
   createHistory() {
     this.history = {
-      gameId: this.id,
       playerId1: this.state.players[0].name,
       playerId2: this.state.players[1].name,
 
@@ -250,22 +249,23 @@ export class Game {
       winnerId: this.state.winner,
       timestamp: Date.now(),
     };
+	this.broadcast("game_history", this.history);
     const result = db
       .prepare(
         `
-        INSERT INTO matches (match_id, player1_id, player2_id, winner_id, score1, score2)
-        VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(match_id) DO NOTHING;
+        INSERT INTO matches (player1_id, player2_id, winner_id, score1, score2)
+        VALUES (?, ?, ?, ?, ?)
     `
       )
       .run(
-        this.id,
-        this.history.playerId1,
-        this.history.playerId2,
-        this.history.winnerId,
+        this.history.playerId1.toString(),
+        this.history.playerId2.toString(),
+        this.history.winnerId.toString(),
         this.history.score1,
         this.history.score2
       );
+	  console.log("history saved");
+
   }
 
   setWinner(disconnectedWs) {

@@ -1,4 +1,4 @@
-function is_sid_valid(app, req) {
+export function is_sid_valid(app, req) {
   const cookieName = process.env.COOKIE_NAME || "session_id";
   const sid = (req.cookies?.[cookieName] ?? "").toString();
   if (!sid) {
@@ -50,12 +50,12 @@ app.get("/api/users/:username/profile", async (req, reply) => {
 
     // 1) Trouver l'user_id correspondant au username
     const user = app.db
-      .prepare("SELECT user_id, username, avatar_url FROM users WHERE username = ?")
+      .prepare("SELECT user_id, username FROM users WHERE username = ?")
       .get(usernameParam);
 
     if (!user) return reply.code(404).send({ error: "user not found" });
 
-    const uid = user.user_id;
+    const uid = user.username;
 
     // 2) Calculer les stats à partir de l'user_id
     const row = app.db.prepare(`
@@ -63,7 +63,6 @@ app.get("/api/users/:username/profile", async (req, reply) => {
         SELECT winner_id
         FROM matches
         WHERE (player1_id = ? OR player2_id = ?)
-          AND match_status = 'finished'
       ),
       tally AS (
         SELECT

@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { is_sid_valid } from "./api.js";
 
 function nowSec() {
   return Math.floor(Date.now() / 1000);
@@ -33,95 +34,66 @@ export function handleRoutes(app) {
 
   // GET ------------------------------------------------------------------------------
 
-  app.get("/api/me", async (req, reply) => {
-    const cookieName = process.env.COOKIE_NAME || "session_id";
-    const sid = req.cookies?.[cookieName];
-    if (!sid) return reply.code(401).send({ error: "not authenticated" });
+	app.get("/api/me", async (req, reply) => {
+	try {
+		// 1) Auth: validation de la session (unifiée avec la même helper)
+		const check_sid = is_sid_valid(app, req);
+		if (!check_sid.ok) {
+		return reply.code(check_sid.code).send({ error: check_sid.reason });
+		}
 
-    const session = app.db
-      .prepare("SELECT * FROM sessions WHERE session_id=?")
-      .get(sid);
-    if (!session) return reply.code(401).send({ error: "invalid session" });
+		// 2) Charger l'utilisateur (source de vérité = user_id de la session)
+		const user = app.db
+		.prepare(
+			"SELECT user_id, email, username, avatar_url FROM users WHERE user_id = ?"
+		)
+		.get(check_sid.user_id);
 
-    const user = app.db
-      .prepare(
-        "SELECT user_id, email, username, avatar_url FROM users WHERE user_id=?"
-      )
-      .get(session.user_id);
-    if (!user) return reply.code(401).send({ error: "user not found" });
-    const totalGamesResult = app.db
-      .prepare(
-        `
-    SELECT COUNT(*) as count FROM matches
-    WHERE (player1_id = ? OR player2_id = ?) AND match_status = 'finished'
-  `
-      )
-      .get(session.user_id, session.user_id);
-    const totalGames = totalGamesResult.count;
-    const winsResult = app.db
-      .prepare(
-        `
-    SELECT COUNT(*) as count FROM matches
-    WHERE winner_id = ? AND match_status = 'finished'
-  `
-      )
-      .get(session.user_id);
-    const wins = winsResult.count;
-    const winrate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0;
+		if (!user) {
+		return reply.code(404).send({ error: "user not found" });
+		}
 
-    return reply.send({
-      user_id: user.user_id,
-      username: user.username,
-      email: user.email,
-      avatar_url: user.avatar_url,
-      stats: {
-        totalGames,
-        wins,
-        losses: totalGames - wins,
-        winrate,
-      },
-    });
+		// 3) Stats: utiliser le username (schema matches = TEXT REFERENCES users(username))
+		const username = user.username;
+
+		const totalGamesRow = app.db
+		.prepare(
+			`
+			SELECT COUNT(*) AS count
+			FROM matches
+			WHERE player1_id = ? OR player2_id = ?
+		`
+		)
+		.get(username, username);
+
+		const winsRow = app.db
+		.prepare(
+			`
+			SELECT COUNT(*) AS count
+			FROM matches
+			WHERE winner_id = ?
+		`
+		)
+		.get(username);
+
+		const totalGames = Number(totalGamesRow?.count || 0);
+		const wins = Number(winsRow?.count || 0);
+		const losses = Math.max(totalGames - wins, 0);
+		const winrate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0;
+
+		// 4) Réponse
+		return reply.send({
+		user_id: user.user_id,
+		username: user.username,
+		email: user.email,
+		avatar_url: user.avatar_url,
+		stats: { totalGames, wins, losses, winrate },
+		});
+	} catch (err) {
+		req.log.error(err);
+		return reply.code(500).send({ error: "Internal Server Error" });
+	}
   });
-
-//   app.get("/api/history", async (req, reply) => {
-//     const cookieName = process.env.COOKIE_NAME || "session_id";
-//     const sid = req.cookies?.[cookieName];
-//     if (!sid) return reply.code(401).send({ error: "not authenticated" });
-
-//     const session = app.db
-//       .prepare("SELECT * FROM sessions WHERE session_id=?")
-//       .get(sid);
-//     if (!session) return reply.code(401).send({ error: "invalid session" });
-
-//     const history = app.db
-//       .prepare(
-//         `
-//     SELECT 
-//       match_id,
-//       player1_id,
-//       player2_id,
-//       winner_id,
-//       started_at,
-//       ended_at
-//     FROM matches
-//     WHERE (player1_id = ? OR player2_id = ?) AND match_status = 'finished'
-//     ORDER BY ended_at DESC
-//   `
-//       )
-//       .all(session.user_id, session.user_id);
-
-//     const formattedHistory = history.map((m) => ({
-//       matchId: m.match_id,
-//       player1Id: m.player1_id,
-//       player2Id: m.player2_id,
-//       winnerId: m.winner_id,
-//       startedAt: m.started_at,
-//       endedAt: m.ended_at,
-//       won: m.winner_id === session.user_id,
-//     }));
-
-//     return reply.send({ history: formattedHistory });
-//   });
 
   app.get("/logout", async (req, reply) => {
     const cookieName = process.env.COOKIE_NAME || "session_id";

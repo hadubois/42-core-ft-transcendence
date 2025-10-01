@@ -40,7 +40,7 @@ export async function checkConnection(): Promise<void> {
     if (res.ok) {
       const data = await res.json();
       currentUser = data;
-      // console.log(currentUser);
+      console.log(currentUser);
     } else {
       currentUser = null;
       if (res.status !== 401) {

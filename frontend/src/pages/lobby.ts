@@ -154,7 +154,7 @@ export async function LobbyAfterRender(): Promise<void> {
 /* ========================================[ ROUTER ]========================================*/
 export function lobbyRouter(msg: any) {
   let lastTimestamp: number | null = null;
-  // console.debug(`[${msg.type}]`)
+  console.debug(`[${msg.type}]`)
   switch (msg.type) {
     case "game_created":
       displayWaitPlayer2(msg.data);
