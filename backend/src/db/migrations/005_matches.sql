@@ -1,13 +1,13 @@
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS `matches` (
-	match_id    	INTEGER 	PRIMARY KEY AUTOINCREMENT,
-	player1_id  	INTEGER 	NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-	player2_id  	INTEGER 	NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-	winner_id   	INTEGER    	NULL REFERENCES users(user_id) ON DELETE SET NULL,
-	match_status  	TEXT 		NOT NULL DEFAULT 'pending' CHECK (match_status IN ('pending','running','finished','canceled')),
+	match_id    	INTEGER 	PRIMARY KEY,
+	player1_id  	TEXT 	NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+	player2_id  	TEXT 	NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+	winner_id   	TEXT    	NULL REFERENCES users(user_id) ON DELETE SET NULL,
+	score1			INTEGER DEFAULT (0);
+	score2			INTEGER DEFAULT (0);
 	started_at  	INTEGER 	NOT NULL DEFAULT (strftime('%s','now')),
-	ended_at    	INTEGER    	NULL,
 	CHECK (player1_id <> player2_id)
 );
 

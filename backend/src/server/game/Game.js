@@ -1,6 +1,8 @@
 import { config } from "./config.js";
 import { state as initialState } from "./state.js";
 import { ClientsMap } from "../HandleWss.js";
+import { openDB } from "../db/connections.ts";
+const { db, dbPath } = openDB();
 
 export class Game {
   constructor(id, ws, manager) {
@@ -8,15 +10,19 @@ export class Game {
     this.player1 = ws;
     this.player2 = null;
     this.inTournament = true;
-    this.manager = manager
+    this.manager = manager;
     this.dt = 0;
     this.state = JSON.parse(JSON.stringify(initialState));
 
-    if (this.state.ball.width === undefined) this.state.ball.width = config.BALL.SIZE;
-    if (this.state.ball.height === undefined) this.state.ball.height = config.BALL.SIZE;
-    if (this.state.ball.velocity_x === undefined) this.state.ball.velocity_x = config.BALL.VX ?? 25;
-    if (this.state.ball.velocity_y === undefined) this.state.ball.velocity_y = config.BALL.VY ?? 25;
-    this.state.players.forEach(p => {
+    if (this.state.ball.width === undefined)
+      this.state.ball.width = config.BALL.SIZE;
+    if (this.state.ball.height === undefined)
+      this.state.ball.height = config.BALL.SIZE;
+    if (this.state.ball.velocity_x === undefined)
+      this.state.ball.velocity_x = config.BALL.VX ?? 25;
+    if (this.state.ball.velocity_y === undefined)
+      this.state.ball.velocity_y = config.BALL.VY ?? 25;
+    this.state.players.forEach((p) => {
       if (p.width === undefined) p.width = config.PADDLE.WIDTH;
       if (p.height === undefined) p.height = config.PADDLE.HEIGHT;
     });
@@ -27,7 +33,9 @@ export class Game {
   }
 
   /* getters/ setters */
-  setPlayer2(ws) { this.player2 = ws; }
+  setPlayer2(ws) {
+    this.player2 = ws;
+  }
 
   setRandomVelocity() {
     const possibleX = [-1, 1];
@@ -38,7 +46,9 @@ export class Game {
     this.state.ball.velocity_y = dirY * (config.BALL.VELOCITY_Y ?? 150);
   }
 
-  addReadyPlayer(ws) { this.readyPlayer.add(ws); }
+  addReadyPlayer(ws) {
+    this.readyPlayer.add(ws);
+  }
 
   getPaddleDirection(key) {
     const step = config.PADDLE?.VELOCITY_Y ?? 5;
@@ -55,23 +65,26 @@ export class Game {
 
   /* game states */
   init(ws, flag = false) {
-    this.state.players[1].name = ClientsMap.get(this.player1)
-    this.state.players[0].name = ClientsMap.get(this.player2)
+    this.state.players[1].name = ClientsMap.get(this.player1);
+    this.state.players[0].name = ClientsMap.get(this.player2);
 
-    const payload = JSON.stringify({ type: "game_init", data: { config, state: this.state } });
+    const payload = JSON.stringify({
+      type: "game_init",
+      data: { config, state: this.state },
+    });
 
     if (flag) {
-      this.player1.send(payload)
-      this.player2.send(payload)
+      this.player1.send(payload);
+      this.player2.send(payload);
       this.run();
-      return
+      return;
     }
 
     ws.send(payload);
   }
 
   run() {
-    this.broadcast("game_start", "n3mo is really a Bo$$ ")
+    this.broadcast("game_start", "n3mo is really a Bo$$ ");
     this.state.isRunning = true;
     this.lastNow = Date.now();
     this.interval = setInterval(() => this.update(), 1000 / 30);
@@ -82,8 +95,7 @@ export class Game {
   }
 
   score() {
-    if (this.state.ball.x <= 0)
-      this.state.players[0].score++;
+    if (this.state.ball.x <= 0) this.state.players[0].score++;
     else if (this.state.ball.x >= config.GAME.WIDTH - this.state.ball.width)
       this.state.players[1].score++;
   }
@@ -101,12 +113,18 @@ export class Game {
     if (this.state.ball.y <= 0) {
       this.state.ball.y = 0;
       this.state.ball.velocity_y *= -1;
-    } else if (this.state.ball.y + this.state.ball.height >= config.GAME.HEIGHT) {
+    } else if (
+      this.state.ball.y + this.state.ball.height >=
+      config.GAME.HEIGHT
+    ) {
       this.state.ball.y = config.GAME.HEIGHT - this.state.ball.height;
       this.state.ball.velocity_y *= -1;
     }
 
-    if (this.state.ball.x <= 0 || this.state.ball.x >= config.GAME.WIDTH - this.state.ball.width) {
+    if (
+      this.state.ball.x <= 0 ||
+      this.state.ball.x >= config.GAME.WIDTH - this.state.ball.width
+    ) {
       this.score();
       let hasWinner = false;
       this.state.players.forEach((p) => {
@@ -118,14 +136,16 @@ export class Game {
         }
       });
 
-      if (!hasWinner)
-        this.restart();
+      if (!hasWinner) this.restart();
     }
 
-    this.state.players.forEach(p => {
+    this.state.players.forEach((p) => {
       if (p.dir !== 0) {
         let newY = p.y + p.dir * config.PADDLE.VELOCITY_Y * this.dt;
-        newY = Math.max(0, Math.min(newY, config.GAME.HEIGHT - config.PADDLE.HEIGHT));
+        newY = Math.max(
+          0,
+          Math.min(newY, config.GAME.HEIGHT - config.PADDLE.HEIGHT)
+        );
         p.y = newY;
       }
 
@@ -133,7 +153,7 @@ export class Game {
         x: p.x,
         y: p.y,
         width: p.width ?? config.PADDLE.WIDTH,
-        height: p.height ?? config.PADDLE.HEIGHT
+        height: p.height ?? config.PADDLE.HEIGHT,
       };
       this.handleCollision(this.state.ball, paddle);
     });
@@ -157,7 +177,12 @@ export class Game {
     const playerId = this.findPlayerId(ws);
 
     if (!playerId) {
-      ws.send(JSON.stringify({ type: "error", data: "ws not found, can't update thisState" }));
+      ws.send(
+        JSON.stringify({
+          type: "error",
+          data: "ws not found, can't update thisState",
+        })
+      );
       return;
     }
 
@@ -191,7 +216,12 @@ export class Game {
     const overlapTop = ball.y + ball.height - paddle.y;
     const overlapBottom = paddle.y + paddle.height - ball.y;
 
-    const minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
+    const minOverlap = Math.min(
+      overlapLeft,
+      overlapRight,
+      overlapTop,
+      overlapBottom
+    );
 
     if (minOverlap === overlapLeft) {
       ball.x = paddle.x - ball.width;
@@ -219,17 +249,32 @@ export class Game {
 
       winnerId: this.state.winner,
       timestamp: Date.now(),
-    }
+    };
+    const result = db
+      .prepare(
+        `
+        INSERT INTO matches (match_id, player1_id, player2_id, winner_id, score1, score2)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(match_id) DO NOTHING;
+    `
+      )
+      .run(
+        this.id,
+        this.history.playerId1,
+        this.history.playerId2,
+        this.history.winnerId,
+        this.history.score1,
+        this.history.score2
+      );
   }
 
   setWinner(disconnectedWs) {
-    console.log(`[server] A default winner was set`)
+    console.log(`[server] A default winner was set`);
     if (this.player1 === disconnectedWs)
       this.state.winner = this.state.players[0].name;
-    else
-      this.state.winner = this.state.players[1].name;
+    else this.state.winner = this.state.players[1].name;
 
-    this.endGame()
+    this.endGame();
   }
 
   endGame() {
@@ -238,7 +283,7 @@ export class Game {
 
     this.broadcast("game_over", { gameId: this.id, state: this.state });
     this.createHistory();
-    this.broadcast("game_history", this.history);
+    // this.broadcast("game_history", this.history);
     this.manager.deleteRoom(this.id);
   }
-};
+}
