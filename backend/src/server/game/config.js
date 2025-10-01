@@ -14,7 +14,7 @@ export const config = {
 
   BALL: {
     SIZE: 4,
-    VELOCITY_X: 50,
-    VELOCITY_Y: 50,
+    VELOCITY_X: 75,
+    VELOCITY_Y: 75,
   }
 };

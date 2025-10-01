@@ -3,6 +3,7 @@ import { tournamentRouter } from "./game/tournamentRouter.js";
 import { handleChatWss } from "./ChatHandler.js";
 import { gameRouter } from "./game/router.js";
 import { openDB } from "../db/connections.ts";
+import { manager } from "./game/router.js";
 
 const { db, dbPath } = openDB();
 
@@ -32,7 +33,7 @@ export function handleWss(app) {
 			const msg = JSON.parse(raw.toString());
 			switch (msg.type) {
 				case "pong":
-					//ws.isConnected = true;
+					ws.isConnected = true;
 					break;
 
 				case "chat":
@@ -50,13 +51,26 @@ export function handleWss(app) {
 		});
 
 		ws.on("close", () => {
-			ClientsMap.delete(ws);
+			console.log("[ws] close")
 			app.log.info("[ws] close")
+
+			setDefaultWinner(ws);
+
+			ClientsMap.delete(ws);
 		});
 
 		ws.send(JSON.stringify({ type: "ping", data: "[server] first ping" }))
 		setInterval(() => {
-			ws.send(JSON.stringify({ type: "ping", data: "[server] ping" }))
+			for (const [ws, uname] of ClientsMap) {
+				if (!ws.isConnected) {
+					console.log(`[server] pong nok: closing client ${uname}`)
+					ClientsMap.delete(ws);
+					//setDefaultWinner(ws);
+				} else
+					console.log(`[server] ${uname}: pong ok`)
+				ws.isConnected = false;
+				ws.send(JSON.stringify({ type: "ping", data: "[server] ping" }))
+			}
 		}, 1e4)
 
 		/* Gestion d'erreurs */
@@ -83,6 +97,16 @@ export function registerClient(clientsMap, ws, username) {
     finalName = `${username}(${counter})`;
   }
 
+  ws.isConnected = true; // TODO
+
   clientsMap.set(ws, finalName);
   return finalName;
+}
+
+function setDefaultWinner(ws) {
+	if (manager) {
+		const game = manager.findGameBySocket(ws);
+		if (game)
+			game.setWinner(ws)
+	}
 }

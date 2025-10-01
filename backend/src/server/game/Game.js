@@ -7,7 +7,7 @@ export class Game {
     this.id = id;
     this.player1 = ws;
     this.player2 = null;
-    this.inTournament = false;
+    this.inTournament = true;
     this.manager = manager
     this.dt = 0;
     this.state = JSON.parse(JSON.stringify(initialState));
@@ -54,7 +54,7 @@ export class Game {
   }
 
   /* game states */
-  init(ws, flag=false) {
+  init(ws, flag = false) {
     this.state.players[1].name = ClientsMap.get(this.player1)
     this.state.players[0].name = ClientsMap.get(this.player2)
 
@@ -108,22 +108,18 @@ export class Game {
 
     if (this.state.ball.x <= 0 || this.state.ball.x >= config.GAME.WIDTH - this.state.ball.width) {
       this.score();
-
+      let hasWinner = false;
       this.state.players.forEach((p) => {
         if (p.score >= 3) {
-          this.state.isRunning = false;
-          this.stop();
           this.state.winner = p.name;
-          //this.state.loser = this.state.player1.score === 3 ? this.state.player[0].name : this.state.player[1].name;
-          this.broadcast("game_over", {gameId: this.id, state: this.state});
-          this.createHistory();
-          this.broadcast("game_history", this.history);
-          this.manager.deleteRoom(this.id);
-          return;
+          console.log(`[server] score win ${p.score}`);
+          this.endGame();
+          hasWinner = true;
         }
-      })
+      });
 
-      this.restart();
+      if (!hasWinner)
+        this.restart();
     }
 
     this.state.players.forEach(p => {
@@ -224,5 +220,25 @@ export class Game {
       winnerId: this.state.winner,
       timestamp: Date.now(),
     }
+  }
+
+  setWinner(disconnectedWs) {
+    console.log(`[server] A default winner was set`)
+    if (this.player1 === disconnectedWs)
+      this.state.winner = this.state.players[0].name;
+    else
+      this.state.winner = this.state.players[1].name;
+
+    this.endGame()
+  }
+
+  endGame() {
+    this.state.isRunning = false;
+    this.stop();
+
+    this.broadcast("game_over", { gameId: this.id, state: this.state });
+    this.createHistory();
+    this.broadcast("game_history", this.history);
+    this.manager.deleteRoom(this.id);
   }
 };
