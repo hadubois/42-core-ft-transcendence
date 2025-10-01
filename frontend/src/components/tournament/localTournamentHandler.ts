@@ -22,11 +22,11 @@ export function handleLocalTournament(container: HTMLDivElement) {
   tournament.container = container;
 
   container.innerHTML = `
-    <div class="flex mb-3 w-96 items-center justify-center">
+    <div class="flex p-20 mb-3 w-auto items-center justify-center"> 
       <input 
         type="text"
         id="playerName"
-        placeholder="add player"
+        placeholder="${t("tournament.addPlayer")}"
         class="border rounded-l-lg px-4 py-2 flex-1"
         style="font-family: 'Atari'"
       />
@@ -45,17 +45,27 @@ export function handleLocalTournament(container: HTMLDivElement) {
   `;
 
   const nameInput = document.getElementById("playerName") as HTMLInputElement;
-  const addPlayerBtn = document.getElementById("addPlayerBtn") as HTMLButtonElement;
+  const addPlayerBtn = document.getElementById(
+    "addPlayerBtn"
+  ) as HTMLButtonElement;
 
-  addPlayerBtn.addEventListener("click", () => { askForPlayers() });
-  nameInput.addEventListener("keydown", (e) => { if (e.code === "Enter") askForPlayers(); });
+  addPlayerBtn.addEventListener("click", () => {
+    askForPlayers();
+  });
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.code === "Enter") askForPlayers();
+  });
   handleLaunch();
 }
 
 function askForPlayers() {
   const nameInput = document.getElementById("playerName") as HTMLInputElement;
-  const addPlayerBtn = document.getElementById("addPlayerBtn") as HTMLButtonElement;
-  const listPlayers = document.getElementById("listPlayers") as HTMLUListElement;
+  const addPlayerBtn = document.getElementById(
+    "addPlayerBtn"
+  ) as HTMLButtonElement;
+  const listPlayers = document.getElementById(
+    "listPlayers"
+  ) as HTMLUListElement;
 
   if (nameInput.value.trim() !== "" && tournament!.getPlayers().length < 4) {
     const li = document.createElement("li");
@@ -84,15 +94,17 @@ export function shuffleArray<T>(array: T[]): T[] {
 
 function handleLaunch() {
   const readyDiv = document.getElementById("readyDiv") as HTMLDivElement;
-      readyDiv.innerHTML = `
+  readyDiv.innerHTML = `
+      <div class="p-20">
         <button 
           id="startDrawBtn"
           type="button"
           class="mt-2 bg-[#d9a43b] text-[#353c4a] rounded-full w-72 h-10 hover:bg-yellow-100"
           style="font-family: 'Atari'"
         >
-          shuffle & launch
+          ${t("tournament.launch")}
         </button>
+      </div>
       `;
 
   const startBtn = document.getElementById("startDrawBtn") as HTMLButtonElement;
@@ -104,8 +116,11 @@ function handleLaunch() {
 
     for (let i = 0; i < 3; i++) {
       /* TODO chopper les gagnants et attendre la fin des games */
-      let winner = GameAfterRender(tournament?.getNextMatching().p1, tournament?.getNextMatching().p2);
-      tournament?.setMatchWinner(1, winner)
+      let winner = GameAfterRender(
+        tournament?.getNextMatching().p1,
+        tournament?.getNextMatching().p2
+      );
+      tournament?.setMatchWinner(1, winner);
     }
 
     /*
@@ -113,7 +128,7 @@ function handleLaunch() {
       <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>
     `;
     */
-  })
+  });
 }
 
 function displayNextMatch() {

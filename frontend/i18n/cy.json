@@ -72,7 +72,16 @@
     "tournament": "CYSTADLEUAETH",
     "launch": "Cymysgu a lansio",
     "addPlayer": "Ychwanegu chwaraewr",
-    "noPlayer": "Nid oes unrhyw chwaraewr eto."
+    "noPlayer": "Nid oes unrhyw chwaraewr eto.",
+    "id": "Cystadleuaeth ID",
+    "request": "Anfon cais creu",
+    "local": "Leol",
+    "remote": "Bell",
+    "done": "Nodi fel wedi'i gwblhau",
+    "next": "Gemau nesaf",
+    "next1": "Gêm nesaf",
+    "lose": "Colli, siom fawr",
+    "winner": "Y enillydd yw"
   },
   "common": {
     "loading": "Llwytho...",

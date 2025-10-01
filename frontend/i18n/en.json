@@ -72,7 +72,15 @@
     "tournament": "TOURNAMENT",
     "launch": "Suffle & launch",
     "addPlayer": "Add a player",
-    "noPlayer": "There is no player yet."
+    "noPlayer": "There is no player yet.",
+    "id": "Tournament id",
+    "request": "Creation request send",
+    "local": "Local",
+    "remote": "Remote",
+    "done": "Mark as done",
+    "next": "Next match",
+    "lose": "Lost, that's a shame",
+    "winner": "The winner is"
   },
   "common": {
     "loading": "Loading...",

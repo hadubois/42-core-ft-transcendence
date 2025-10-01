@@ -1,7 +1,7 @@
 import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { isConnected, t } from "../main.js";
-import { handleLocalTournament } from "../components/tournament/localTournamentHandler.js"
+import { handleLocalTournament } from "../components/tournament/localTournamentHandler.js";
 import { handleRemoteTournament } from "../components/tournament/remoteTournament.js";
 import { ws } from "../components/wsService.js";
 
@@ -18,14 +18,14 @@ export function Tournament(): string {
           class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition"
           style="font-family: 'Atari'"
         >
-          Local
+          ${t("tournament.local")}
         </button>
         <button 
           id="remoteTournamentBtn"
           class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition ml-10"
           style="font-family: 'Atari'"
         >
-          Remote
+          ${t("tournament.remote")}
         </button>
       </div>
     </div>
@@ -60,7 +60,7 @@ export function Tournament(): string {
         id="nextMatchBtn"
         class="mt-3 bg-green-400 text-gray-900 rounded px-4 py-1 hover:bg-green-300"
       >
-        Marquer comme terminé
+        ${t("tournament.done")}
       </button>
     </div>
   `
@@ -88,12 +88,20 @@ export function Tournament(): string {
 }
 
 export function TournamentAfterRender(): void {
-  const localBtn = document.getElementById("localTournamentBtn") as HTMLButtonElement;
-  const remoteBtn = document.getElementById("remoteTournamentBtn") as HTMLButtonElement;
+  const localBtn = document.getElementById(
+    "localTournamentBtn"
+  ) as HTMLButtonElement;
+  const remoteBtn = document.getElementById(
+    "remoteTournamentBtn"
+  ) as HTMLButtonElement;
   const containerDiv = document.getElementById("container") as HTMLDivElement;
 
-  localBtn.addEventListener("click", (e) => { handleLocalTournament(containerDiv); });
-  remoteBtn.addEventListener("click", (e) => { handleRemoteTournament(containerDiv, ws); });
+  localBtn.addEventListener("click", (e) => {
+    handleLocalTournament(containerDiv);
+  });
+  remoteBtn.addEventListener("click", (e) => {
+    handleRemoteTournament(containerDiv, ws!);
+  });
 
   /* TODO voir avec adam */
   injectConnectButton();
