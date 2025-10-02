@@ -260,18 +260,20 @@ app.get("/api/users/:id/friends", async (req, reply) => {
 			return reply.code(403).send({ error: "forbidden" });
 
 		// 4) Query
-		const rows = app.db
-			.prepare(
-			`
-			SELECT * FROM matches 
-			WHERE player1_id = ? OR player2_id = ?
-				`
-			)
-		.all(user.username);
+		const rows = app.db.prepare(`
+			SELECT
+				m.*,
+				strftime('%m/%d/%Y', m.started_at, 'unixepoch') AS started_at_fmt
+			FROM matches m
+			WHERE m.player1_id = ? OR m.player2_id = ?
+			ORDER BY m.started_at DESC
+		`).all(user.username, user.username);
+		console.log(rows);
 		if (!rows)
 			return reply.code(403).send({ error: "no matcches found" });
 		reply.send(rows);
     } catch (err) {
+		console.log(err);
       req.log.error(err);
       reply.code(500).send({ error: "Internal Server Error" });
     }
