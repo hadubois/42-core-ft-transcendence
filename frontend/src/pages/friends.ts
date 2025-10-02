@@ -32,10 +32,15 @@ export function Friends(): string {
           .map(
             (friend) =>
               `<li>
-                <a href="/#/profile/${encodeURIComponent(friend.username)}" 
-                   class="text-[#d9a43b] hover:underline">
-                  ${friend.username}
-                </a>
+              <div class="flex flex-row items-center gap-2">
+				  <a href="/#/profile/${encodeURIComponent(friend.username)}" 
+                	   class="text-[#d9a43b] hover:underline">
+                	  ${friend.username}
+                  a>
+                  <span class="${friend.isOnline ? 'text-green-400' : 'text-red-400'}">
+                    (${friend.isOnline ? "online" : "offline"})
+                  </span>
+				</div>
           </li>`
           )
           .join("");
@@ -81,15 +86,7 @@ export function Friends(): string {
     </div>`;
 }
 
-export async function FriendsAfterRender(): Promise<void> {
-  await loadFriends(currentUser.user_id);
-  renderFriendsList();
-  const friendButton = document.getElementById("newFriendButton");
-  const friendInput = document.getElementById(
-    "newFriendInput"
-  ) as HTMLInputElement;
-
-  async function loadFriends(user_id: number) {
+  export async function loadFriends(user_id: number) {
     try {
       const res = await fetch(`/api/users/${encodeURIComponent(user_id)}/friends`, {
 		method: "GET",
@@ -109,7 +106,7 @@ export async function FriendsAfterRender(): Promise<void> {
     }
   }
 
-  const addFriend = async (pseudo: string, user_id: number) => {
+  export async function addFriend(pseudo: string, user_id: number) {
     try {
       const res = await fetch(`/api/friends/${encodeURIComponent(pseudo)}`, {
         method: "POST",
@@ -131,6 +128,14 @@ export async function FriendsAfterRender(): Promise<void> {
     }
   };
 
+export async function FriendsAfterRender(): Promise<void> {
+  await loadFriends(currentUser.user_id);
+  renderFriendsList();
+  const friendButton = document.getElementById("newFriendButton");
+  const friendInput = document.getElementById(
+    "newFriendInput"
+  ) as HTMLInputElement;
+
   if (friendButton && friendInput) {
     friendButton.addEventListener("click", async () => {
       const pseudo = friendInput.value.trim();
@@ -140,11 +145,6 @@ export async function FriendsAfterRender(): Promise<void> {
       }
       await addFriend(pseudo, currentUser.user_id);
       friendInput.value = "";
-      const appElement = document.getElementById("app");
-      if (appElement) {
-        appElement.innerHTML = Friends();
-        FriendsAfterRender();
-      }
     });
   }
 

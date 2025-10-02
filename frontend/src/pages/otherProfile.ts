@@ -1,5 +1,6 @@
 import { injectConnectButton } from "../components/connectButton.js";
 import { isConnected, t, currentUser } from "../main.js";
+import { addFriend } from "./friends.js";
 
 export function otherProfile(userName?: string): string {
   if (!userName) userName = "JOHN WICK";
@@ -13,7 +14,7 @@ export function otherProfile(userName?: string): string {
         
         <div class="flex flex-col text-center sm:text-left">
           <p class="my-2 sm:my-3">${t("profile.nickname")}</p>
-          <p class="font-bold" id="user-nickname">${userName.toUpperCase()}</p>
+          <p class="font-bold" id="user-nickname">${userName.toUpperCase()} </p>
             
           <p class="my-2 sm:my-3">${t("profile.WL")}</p>
           <p class="font-bold" id="user-wl">999/0</p>
@@ -41,7 +42,7 @@ export function otherProfile(userName?: string): string {
         ${t("otherProfile.xProfile").replace(
           "{{username}}",
           userName.toUpperCase()
-        )}
+        )} (${isOnline ? "online": "offline"})
       </h1>
 
       ${loggedContent}
@@ -65,8 +66,10 @@ const loadProfile = async (username: string) => {
     });
     
     if (!res.ok) {
+	  if (res.status === 404) {
+    	window.location.href = "/#/404";
+	  }
       const result = await res.json();
-      alert(result?.error || "Error while loading profile");
       return null;
     }
     
@@ -104,29 +107,6 @@ const loadProfile = async (username: string) => {
   }
 };
 
-// const addFriend = async (username: string) => {
-//   try {
-//     const res = await fetch(`/api/friends/${encodeURIComponent(username)}`, {
-//       method: "POST",
-//       credentials: "include",
-//       headers: {
-//         "Content-Type": "application/json",
-//       },
-//     });
-    
-//     const result = await res.json();
-    
-//     if (res.ok) {
-//       alert(result.message || t("friends.friendAdded") || "Friend added successfully!");
-//     } else {
-//       alert(result?.error || "Error while adding friend");
-//     }
-//   } catch (error) {
-//     console.error("Network error:", error);
-//     alert("Network error");
-//   }
-// };
-
 export function otherProfileAfterRender(username?: string): void {
   injectConnectButton();
 
@@ -137,12 +117,13 @@ export function otherProfileAfterRender(username?: string): void {
 
   loadProfile(username);
 
-//   const addFriendBtn = document.getElementById("add-friend-btn");
-//   if (addFriendBtn) {
-//     addFriendBtn.addEventListener("click", () => {
-//       addFriend(username);
-//     });
-//   }
+  const addFriendBtn = document.getElementById("add-friend-btn");
+  if (addFriendBtn) {
+    addFriendBtn.addEventListener("click", async () => {
+      const pseudo = username;
+      await addFriend(pseudo, currentUser.user_id);
+    });
+  }
 
   console.log("Other profile page loaded for:", username);
 }
