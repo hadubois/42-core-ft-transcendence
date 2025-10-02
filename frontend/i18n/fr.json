@@ -86,7 +86,9 @@
   "common": {
     "loading": "Chargement...",
     "notFound": "Page non trouvée",
-    "connectButton": "Se connecter avec 42"
+    "connectButton": "Se connecter avec 42",
+	"online": "en ligne",
+	"offline": "hors ligne"
   },
   "error": {
     "error": "ERREUR 404",

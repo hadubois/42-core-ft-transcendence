@@ -15,10 +15,10 @@ function renderFriendsList() {
             let statusText = '(checking...)';
             let statusColor = 'text-gray-400';
             if (friend.isOnline === true) {
-                statusText = '(online)';
+                statusText = `(${t('common.online')})`;
                 statusColor = 'text-green-400';
             } else if (friend.isOnline === false) {
-                statusText = '(offline)';
+                statusText = `(${t("common.offline")})`;
                 statusColor = 'text-red-400';
             }
             return `<li>

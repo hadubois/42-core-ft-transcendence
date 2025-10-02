@@ -46,12 +46,14 @@ export function Chat(): string {
     
       ${isConnected ? loggedContent : NotLogged()}
     
-      <a href="/" aria-label="home">
-        <img src="/public/logo/logo.png" alt="Logo" class="h-10 sm:h-12 md:h-20 w-auto mt-4">
-      </a>
+
     </div>
   </div>`;
 }
+
+    //   <a href="/" aria-label="home">
+        // <img src="/public/logo/logo.png" alt="Logo" class="h-10 sm:h-12 md:h-20 w-auto mt-4">
+    //   </a>
 
 export function appendMessage(message: ChatMessage) {
   if (window.location.hash != "#/chat")

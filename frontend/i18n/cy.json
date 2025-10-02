@@ -86,7 +86,10 @@
   "common": {
     "loading": "Llwytho...",
     "notFound": "Tudalen heb ei chanfod",
-    "connectButton": "Cysylltu gyda 42"
+    "connectButton": "Cysylltu gyda 42",
+	"online": "ar-lein",
+	"offline": "all-lein"
+
   },
   "error": {
     "error": "GWALL 404",
