@@ -1,9 +1,9 @@
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS `matches` (
-	player1_id  	TEXT 	NOT NULL REFERENCES users(username) ON DELETE CASCADE,
-	player2_id  	TEXT 	NOT NULL REFERENCES users(username) ON DELETE CASCADE,
-	winner_id   	TEXT    	NULL REFERENCES users(username) ON DELETE SET NULL,
+	player2_id  	TEXT 	NOT NULL REFERENCES users(username) ON DELETE CASCADE ON UPDATE CASCADE,
+	player1_id  	TEXT 	NOT NULL REFERENCES users(username) ON DELETE CASCADE ON UPDATE CASCADE,
+	winner_id   	TEXT    	NULL REFERENCES users(username) ON DELETE SET NULL ON UPDATE CASCADE,
 	score1			INTEGER DEFAULT (0),
 	score2			INTEGER DEFAULT (0),
 	started_at  	INTEGER 	NOT NULL DEFAULT (strftime('%s','now')),

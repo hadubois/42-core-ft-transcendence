@@ -151,7 +151,6 @@ export function handleRoutes(app) {
       const cookieName = process.env.COOKIE_NAME || "session_id";
       const sid = req.cookies?.[cookieName];
       if (!sid) return reply.code(401).send({ error: "not authenticated" });
-
       const session = app.db
         .prepare("SELECT * FROM sessions WHERE session_id=?")
         .get(sid);
@@ -168,15 +167,17 @@ export function handleRoutes(app) {
       if (existing && existing.user_id !== session.user_id) {
         return reply.code(409).send({ error: "Username already taken" });
       }
+	  	console.log({user : username, id: session.user_id});
 
       app.db
         .prepare(
-          "UPDATE users SET username=?, updated_at=strftime('%s','now') WHERE user_id=?"
+          "UPDATE users SET username = ?, updated_at = strftime('%s', 'now') WHERE user_id = ?"
         )
         .run(username, session.user_id);
 
       reply.send({ success: true, username });
     } catch (err) {
+		console.log(err);
       req.log.error(err);
       reply.code(500).send({ error: "Internal Server Error" });
     }

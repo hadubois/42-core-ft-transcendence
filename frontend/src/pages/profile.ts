@@ -32,10 +32,10 @@ export function Profile(): string {
           ${t("profile.validate")}
         </button>
       </div>
-      <p class="my-2 sm:my-3">${t("profile.WL")}</p>
-      <p class="font-bold">${wins}/${totalGames - wins}</p>
-      <p class="my-2 sm:my-3">${t("profile.winrate")}</p>
-      <p class="font-bold">${winrate}%</p>
+		<p class="my-2 sm:my-3">${t("profile.WL")}</p>
+		<p id="profile-wins-loses" class="font-bold">${wins}/${totalGames - wins}</p>
+		<p class="my-2 sm:my-3">${t("profile.winrate")}</p>
+		<p id="profile-winrate" class="font-bold">${winrate}%</p>
     </div>
   </div>
   `;
@@ -53,6 +53,29 @@ export function Profile(): string {
     </div>
   </div>`;
 }
+
+async function refreshStats() {
+  try {
+    const res = await fetch("/api/me", { credentials: "include" }); 
+    if (!res.ok) return;
+    const user = await res.json();
+
+    const winsEl = document.getElementById("profile-wins-loses");
+    if (winsEl) {
+      winsEl.textContent = `${user.stats.wins}/${user.stats.totalGames - user.stats.wins}`;
+    }
+
+    const wrEl = document.getElementById("profile-winrate");
+    if (wrEl) {
+      wrEl.textContent = `${user.stats.winrate}%`;
+    }
+  } catch (e) {
+    console.error("Erreur refresh stats", e);
+  }
+}
+
+setInterval(refreshStats, 50);
+
 
 export function ProfileAfterRender(): void {
   injectConnectButton();
@@ -112,7 +135,7 @@ export function ProfileAfterRender(): void {
             credentials: "include",
             body: JSON.stringify({ username: newUsername }),
           });
-          usernameSpan.textContent = newUsername.toUpperCase();
+          usernameSpan.textContent = newUsername;
         } catch (e) {
           alert("Erreur lors du changement de pseudo");
         }
@@ -123,6 +146,7 @@ export function ProfileAfterRender(): void {
       validateBtn.classList.add("hidden");
     };
   }
+
 
   console.log("Profile page loaded");
 }

@@ -128,6 +128,13 @@ export async function FriendsAfterRender(): Promise<void> {
         checkFriendStatus(friend.username);
     });
 
+	    setInterval(() => {
+		console.log("test")
+        friends.forEach(friend => {
+            checkFriendStatus(friend.username);
+        });
+    }, 2000);
+
     const friendButton = document.getElementById("newFriendButton");
     const friendInput = document.getElementById("newFriendInput") as HTMLInputElement;
 
