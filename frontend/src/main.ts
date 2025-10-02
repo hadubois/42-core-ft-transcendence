@@ -11,11 +11,13 @@ import { Router } from "./router.js";
 import type { Page } from "./router.js";
 import "./components/Navbar.js";
 import { Lobby, LobbyAfterRender } from "./pages/lobby.js";
+import { initWebSocket } from "./components/wsService.js";
 
 let translations: Record<string, any> = {};
 let currentLang = "en";
 let router: Router;
-let isConnected = false;
+export let isConnected = false;
+export let currentUser: any = null;
 
 export function setConnection(value: boolean): void {
   isConnected = value;
@@ -29,6 +31,29 @@ function updateStaticContent() {
       el.textContent = t(key);
     }
   });
+}
+
+export async function checkConnection(): Promise<void> {
+  try {
+    const res = await fetch("/api/me", { credentials: "include" });
+    isConnected = res.ok;
+    if (res.ok) {
+      const data = await res.json();
+      currentUser = data;
+      console.log(currentUser);
+    } else {
+      currentUser = null;
+      if (res.status !== 401) {
+        console.error(
+          "Unexpected error while checking connection: ",
+          res.status
+        );
+      }
+    }
+  } catch {
+    isConnected = false;
+    currentUser = null;
+  }
 }
 
 export async function setLanguage(lang: string) {
@@ -54,6 +79,11 @@ export function t(key: string): string {
 }
 
 async function initializeApp() {
+  await checkConnection();
+  if (isConnected) {
+    await initWebSocket();
+  }
+
   const savedLang = localStorage.getItem("lang") || "en";
   await setLanguage(savedLang);
 
@@ -66,7 +96,7 @@ async function initializeApp() {
     "/game": { render: Game, afterRender: GameAfterRender },
     "/lobby": { render: Lobby, afterRender: LobbyAfterRender },
     "/tournament": { render: Tournament, afterRender: TournamentAfterRender },
-    "/otherProfile": {
+    "/profile/": {
       render: otherProfile,
       afterRender: otherProfileAfterRender,
     },

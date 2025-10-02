@@ -24,12 +24,19 @@ export class Router {
     let page: Page | undefined;
     let id: string | undefined;
 
-    if (path.startsWith("game/")) {
-      id = path.slice("game/".length);
+	
+
+    if (path.startsWith("/game/")) {
+      id = path.slice("/game/".length);
       page = this.routes["/game"];
-    } else if (path.startsWith("lobby/")) {
-      id = path.slice("lobby/".length);
+    } else if (path.startsWith("/lobby/")) {
+      id = path.slice("/lobby/".length);
       page = this.routes["/lobby"];
+    } else if (path.startsWith("/profile/")) {
+      id = path.slice("/profile/".length);
+      page = this.routes["/profile/"];
+    } else if (path === "/profile") {
+      page = this.routes["/profile"];
     } else {
       page = this.routes[path] || this.routes["404"];
     }

@@ -1,29 +1,112 @@
 import fastifyWebsocket from "@fastify/websocket";
+import { tournamentRouter } from "./game/tournamentRouter.js";
 import { handleChatWss } from "./ChatHandler.js";
+import { gameRouter } from "./game/router.js";
+import { openDB } from "../db/connections.ts";
+import { manager } from "./game/router.js";
 
+const { db, dbPath } = openDB();
 
-export  function handleWss(app) {
-  let ClientsMap = new Map();
-  app.get("/wss", { websocket: true }, (connection, req) => {
-    const ws = connection;
+export let ClientsMap = new Map();
 
-	let username = "HarifGoat"; /* RECUPERER L'ID Via l'auth 42 */ 
-    ws.on("message", (raw) => {
-		ClientsMap.set(ws, username);
-		console.log("Came here " + raw);
-      	const msg = JSON.parse(raw.toString());
-      	if (msg.type === "chat")
-			handleChatWss(ws, raw, username, ClientsMap);
-	//   if (msg.type == "game")
-		/* ta fonction pour gerer la game */
+export function handleWss(app) {
+	app.get("/wss", { websocket: true }, (connection, req) => {
+		const ws = connection;
+		const cookieName = process.env.COOKIE_NAME || "session_id";
+  		const sid = req.cookies?.[cookieName];
+
+		if (!sid) {
+			connection.socket.close(1008, "Authentication required");
+			return;
+ 		}
+
+		let row = db.prepare("SELECT us.username FROM users us JOIN sessions se ON se.user_id = us.user_id WHERE se.session_id = ?").get(sid);
+		if (!row) {
+			ws.close(1008, "Authentication required");
+			return;
+		}
+
+		//ClientsMap.set(ws, row.username);
+		registerClient(ClientsMap, ws, row.username)
+
+		ws.on("message", (raw) => {
+			const msg = JSON.parse(raw.toString());
+			switch (msg.type) {
+				case "pong":
+					ws.isConnected = true;
+					break;
+
+				case "chat":
+					handleChatWss(ws, raw, ClientsMap);
+					break;
+
+				default:
+					if (/^game_/.test(msg.type))
+						gameRouter(ws, msg);
+					else if (/^tournament_/.test(msg.type))
+						tournamentRouter(ws, msg, ClientsMap.get(ws));
+					else
+						ws.send(JSON.stringify({ type: "error", data: "[server] Unknow message type: " + msg.type }))
+			}
+		});
+
+		ws.on("close", () => {
+			console.log("[ws] close")
+			app.log.info("[ws] close")
+
+			setDefaultWinner(ws);
+
+			ClientsMap.delete(ws);
+		});
+
+		ws.send(JSON.stringify({ type: "ping", data: "[server] first ping" }))
+		setInterval(() => {
+			for (const [ws, uname] of ClientsMap) {
+				if (!ws.isConnected) {
+					console.log(`[server] pong nok: closing client ${uname}`)
+					ClientsMap.delete(ws);
+					//setDefaultWinner(ws);
+				} else
+					console.log(`[server] ${uname}: pong ok`)
+				ws.isConnected = false;
+				ws.send(JSON.stringify({ type: "ping", data: "[server] ping" }))
+			}
+		}, 1e4)
+
+		/* Gestion d'erreurs */
+		ws.on("error", (err) => {
+			console.error(`[server] error on client ${connection.id}: ${err.message}`);
+		});
+		process.on("uncaughtException", (err) => {
+			console.error("[server] uncaught exception:", err);
+		});
+		process.on("unhandledRejection", (err) => {
+			console.error("[server] unhandled rejection:", err);
+		});
 	});
-
-    ws.on("close", () => {
-		ClientsMap.delete(ws);
-		app.log.info("[ws] close")
-  	});
-    ws.send(JSON.stringify({type: "hello", data: "Hello from [server]"}))
-  });
 }
 
+export function registerClient(clientsMap, ws, username) {
+  let finalName = username;
+  let counter = 1;
 
+  const existingNames = Array.from(clientsMap.values());
+
+  while (existingNames.includes(finalName)) {
+    counter++;
+    finalName = `${username}(${counter})`;
+  }
+
+  ws.isConnected = true; // TODO
+
+  clientsMap.set(ws, finalName);
+  return finalName;
+}
+
+function setDefaultWinner(ws) {
+	if (manager) {
+		const game = manager.findGameBySocket(ws);
+		if (game)
+			game.setWinner(ws)
+	}
+}

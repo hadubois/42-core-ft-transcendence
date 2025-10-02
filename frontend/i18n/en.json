@@ -28,7 +28,9 @@
     "profile": "PROFILE",
     "WL": "W/L",
     "nickname": "NICKNAME",
-    "winrate": "WIN RATE"
+    "winrate": "WIN RATE",
+    "edit": "EDIT",
+    "validate": "VALIDATE"
   },
   "otherProfile": {
     "xProfile": "{{username}}'S PROFILE"
@@ -36,7 +38,9 @@
   "friends": {
     "noFriends": "You currently have no friends",
     "friends": "FRIENDS",
-    "newFriend": "New friend"
+    "newFriend": "New friend",
+    "enterPseudo": "Please enter a nickname",
+    "notFound": "User not found"
   },
   "chat": {
     "liveChat": "LIVE CHAT",
@@ -51,7 +55,9 @@
     "lobby": "LOBBY",
     "create": "Create game",
     "join": "Join game",
+    "joinBtn": "Join",
     "share": "Please share this game id with your friend:",
+    "waiting2ndPlayer": "waiting for a 2nd player...",
     "ready": "READY",
     "joinExisting": "Please enter the game id you want to join:",
     "gameId": "#GAMEID",
@@ -59,22 +65,39 @@
     "playerWaiting": "WAITING"
   },
   "history": {
-    "matchHistory": "MATCH HISTORY"
+    "matchHistory": "MATCH HISTORY",
+    "noHistory": "You currently have no history"
   },
   "tournament": {
     "tournament": "TOURNAMENT",
     "launch": "Suffle & launch",
     "addPlayer": "Add a player",
-    "noPlayer": "There is no player yet."
+    "noPlayer": "There is no player yet.",
+    "id": "Tournament id",
+    "request": "Creation request send",
+    "local": "Local",
+    "remote": "Remote",
+    "done": "Mark as done",
+    "next": "Next match",
+    "lose": "Lost, that's a shame",
+    "winner": "The winner is"
   },
   "common": {
     "loading": "Loading...",
     "notFound": "Page not found",
-    "connectButton": "Connect with google"
+    "connectButton": "Connect with 42"
   },
   "error": {
     "error": "404 ERROR",
     "noExists": "The page you asked does not exists!",
     "goHome": "Return to home"
+  },
+  "alias": {
+    "enterNicknames": "Enter the players' nicknames",
+    "player1Input": "Player 1 nickname (keys W/S)",
+    "player1Placeholder": "Player1",
+    "player2Input": "Player 2 nickname (keys ↑/↓)",
+    "player2Placeholder": "Player2",
+    "startGame": "Start the game"
   }
 }

@@ -1,247 +1,341 @@
 import { NotLogged } from "../components/NotLogged.js";
+import { initWebSocket } from "../components/wsService.js";
+import { isConnected } from "../main.js";
 import { t } from "../main.js";
-import { createGameID, joinLobby } from "../components/multi/createGame.js";
-import { ws } from "../components/connect.js";
+import { ws } from "../components/wsService.js";
+import { multiplayerGameRenderer } from "../components/multiplayerGame/renderer.js";
+import { injectConnectButton } from "../components/connectButton.js";
+
+let stateBuffer: any[] = [];
+const BUFFER_MS = 20;
 
 let joiningGame = false;
 let creatingGame = false;
+let stopRender = false;
+let container: HTMLDivElement | null = null;
 
-export function setCreatingGame(value: boolean): void {
-  creatingGame = value;
-}
-export function setJoiningGame(value: boolean): void {
-  joiningGame = value;
-}
+export let gameConfig: any = null;
+export let renderer: any | null = null;
 
-export let playersReady = [
-  { ready: false, nickname: "John" },
-  { ready: true, nickname: "Jane" },
-];
-
-function getGameIdFromHash(): string | null {
-  const match = window.location.hash.match(/#\/lobby\/([^/]+)/);
-  return match ? match[1] ?? null : null;
-}
-
-export function getLoggedContent(): string {
-  let loggedContent = "";
-
-  if (!joiningGame && !creatingGame) {
-    return (loggedContent = `
-    <div class="p-6 sm:p-10 space-y-6 w-full h-full flex flex-1 flex-col items-center justify-center">
-
-      <button type="button"
-          id="createGameBtn"
-          class="bg-[#d9a43b] text-[#353c4a] rounded-full w-64 h-12 sm:h-14 hover:bg-yellow-100 cursor-pointer transition mb-2 sm:mb-4"
-          style="font-family: 'Atari'">
-          ${t("lobby.create")}
-      </button>
-
-      <button type="button"
-          id="joinGameBtn"
-          class="bg-[#d9a43b] text-[#353c4a] rounded-full w-64 h-12 sm:h-14 hover:bg-yellow-100 cursor-pointer transition"
-          style="font-family: 'Atari'">
-          ${t("lobby.join")}
-      </button>
-    </div>
-  `);
-  } else if (creatingGame) {
-    const gameID = getGameIdFromHash();
-    return (loggedContent = `
-    <div class="p-6 sm:p-10 space-y-6 w-full h-full flex flex-1 flex-col items-center justify-center">
-
-      <p class="px-4 text-base sm:text-lg md:text-xl text-center" style="font-family: 'Atari'">
-        ${t("lobby.share")} <span class="font-bold">${gameID}</span>
-      </p>
-
-      <div class="flex flex-col sm:flex-row justify-center gap-6 sm:gap-16 mt-6">
-        <div id="waitingColumn" class="text-red-500 text-base sm:text-lg md:text-xl text-center" style="font-family: 'Atari'">
-          <p class="font-bold">${t("lobby.playerWaiting")}</p>
-        </div>
-        <div id="readyColumn" class="text-green-500 text-base sm:text-lg md:text-xl text-center" style="font-family: 'Atari'">
-          <p class="font-bold">${t("lobby.playerReady")}</p>
-        </div>
-      </div>
-
-      <div id="loadingBar" class="hidden mt-6 sm:mt-8 w-full sm:w-96">
-        <progress max="100" value="0" class="w-full"></progress>
-      </div>
-
-      <button type="button"
-          id="readyBtn"
-          class="bg-[#d9a43b] text-[#353c4a] rounded-full w-64 h-12 hover:bg-yellow-100 cursor-pointer transition"
-          style="font-family: 'Atari'">
-          ${t("lobby.ready")}
-      </button>
-    </div>
-  `);
-  } else if (joiningGame) {
-    return (loggedContent = `
-      <div class="p-6 sm:p-10 space-y-6 w-full h-full flex flex-1 flex-col items-center justify-center">
-
-        <p class="px-4 text-base sm:text-lg md:text-xl text-center mb-2 sm:mb-4" style="font-family: 'Atari'">
-          ${t("lobby.joinExisting")}
-        </p>
-
-        <div class="flex flex-col sm:flex-row w-full sm:w-3/4 lg:w-1/2 mt-4 gap-3 sm:gap-0">
-          <input 
-            type="text"
-            id="gameID_input"
-            placeholder="GAMEID..."
-            class="border rounded-lg sm:rounded-l-lg sm:rounded-r-none px-4 py-2 h-12 sm:h-14 flex-1 text-center sm:text-left"
-            style="font-family: 'Atari'"
-          />
-          <button
-            id="joinLobby"
-            class="bg-[#d9a43b] text-[#353c4a] rounded-lg sm:rounded-r-lg sm:rounded-l-none px-4 py-2 h-12 sm:h-14 min-w-[120px] sm:min-w-[150px] hover:bg-yellow-100 transition"
-            style="font-family: 'Atari'">
-            ${t("lobby.join")}
-          </button>
-        </div>
-      </div>
-      `);
-  }
-  return "";
-}
-
+/* ========================================[ PAGE ]========================================*/
 export function Lobby(): string {
-  let isLogged: boolean = true;
+  const loggedContent: string = `
+  <div class="p-10 space-y-5 w-full h-full flex flex-1 flex-col items-center justify-center">
+    <button type="button"
+        id="createGameBtn"
+        class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
+        style="font-family: 'Atari'"> ${t("lobby.create")}</button>
+    <button type="button"
+        id="joinGameBtn"
+        class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
+        style="font-family: 'Atari'"> ${t("lobby.join")}</button>
+  </div>
+  `;
 
   return `
     <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
-      <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
+      <div id="container" class="flex flex-col items-center rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
         <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
-          ${t("lobby.lobby")}
-        </h1>
-        
-        <div id="lobbyRoot" class="flex flex-1">
-          ${isLogged ? getLoggedContent() : NotLogged()}
-        </div>
+        ${t("lobby.lobby")}
+      </h1>
       
-        <a href="/" aria-label="home">
-          <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
-        </a>
-      
-      </div>
-    </div>`;
+      ${isConnected ? loggedContent : NotLogged()}
+    
+      <a href="/" aria-label="home">
+        <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
+      </a>
+    
+    </div>
+  </div>`;
 }
 
-export function updatePlayersDisplay() {
-  const waitingCol = document.getElementById("waitingColumn");
-  const readyCol = document.getElementById("readyColumn");
-  const loadingBar = document.getElementById("loadingBar");
-  const progress = loadingBar?.querySelector("progress");
+export async function LobbyAfterRender(): Promise<void> {
+  const createGame = document.getElementById("createGameBtn");
+  const joinGame = document.getElementById("joinGameBtn");
+  container = document.getElementById("container") as HTMLDivElement;
 
-  if (!waitingCol || !readyCol || !loadingBar || !progress) return;
-
-  waitingCol.innerHTML = `<p class="font-bold">${t("lobby.playerWaiting")}</p>`;
-  readyCol.innerHTML = `<p class="font-bold">${t("lobby.playerReady")}</p>`;
-
-  playersReady.forEach((p) => {
-    const pElem = document.createElement("p");
-    pElem.textContent = p.nickname;
-    if (p.ready) {
-      readyCol.appendChild(pElem);
-    } else {
-      waitingCol.appendChild(pElem);
-    }
-  });
-
-  if (playersReady.every((p) => p.ready)) {
-    loadingBar.classList.remove("hidden");
-
-    let value = 0;
-    progress.value = 0;
-
-    const interval = setInterval(() => {
-      value += 10;
-      progress.value = value;
-      if (value >= 100) {
-        clearInterval(interval);
-        const gameId = getGameIdFromHash();
-        if (gameId) {
-          window.location.hash = `#/game/${gameId}`;
-          console.log("Game started!");
-        } else {
-          console.error("No gameID found in URL");
-        }
-      }
-    }, 300);
-  } else {
-    loadingBar.classList.add("hidden");
+  if (createGame) {
+    createGame.addEventListener("click", () => {
+      ws?.send(
+        JSON.stringify({
+          type: "game_create",
+          data: {},
+        })
+      );
+      console.log("New game creation asked");
+    });
   }
-}
 
-export function LobbyAfterRender(): void {
-  const readyBtn = document.getElementById("readyBtn");
-  if (readyBtn) {
-    readyBtn.addEventListener("click", () => {
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(
+  if (joinGame) {
+    joinGame.addEventListener("click", () => {
+      if (!container) return;
+
+      // Même wrapper que les autres pages
+      container.className =
+        "flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4";
+
+      container.innerHTML = `
+      <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
+        ${t("lobby.lobby")}
+      </h1>
+
+      <div class="flex-1 flex flex-col justify-center items-center w-full" style="font-family: 'Atari'">
+        <p class="text-base sm:text-lg md:text-xl text-center mb-6">
+          ${t("lobby.joinExisting")}
+        </p>
+
+        <div class="w-full flex sm:justify-center flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-0">
+
+          <input
+            id="gameIdInput"
+            type="text"
+            placeholder="gameId"
+            class="w-full sm:w-64 sm:max-w-xs rounded-full sm:rounded-l-full sm:rounded-r-none border border-gray-400 sm:border-r-0 px-4 py-3 text-black text-base focus:outline-none focus:ring-2 focus:ring-[#e5a938]"
+            style="font-family: 'Atari'"
+          />
+
+          <button
+            id="submitGameId"
+            class="w-full sm:w-auto bg-[#d9a43b] text-[#353c4a] rounded-full sm:rounded-r-full sm:rounded-l-none h-12 px-6 hover:bg-yellow-100 cursor-pointer transition flex items-center justify-center"
+            style="font-family: 'Atari'">
+            ${t("lobby.joinBtn")}
+          </button>
+        </div>
+      </div>
+
+      <a href="/" aria-label="home">
+        <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
+      </a>
+    `;
+
+      // Listeners
+      const button = document.getElementById("submitGameId");
+      const input = document.getElementById("gameIdInput") as HTMLInputElement;
+
+      button?.addEventListener("click", () => {
+        if (!input.value.trim()) {
+          alert("Please enter a gameId");
+          return;
+        }
+
+        ws?.send(
           JSON.stringify({
-            type: "lobby",
+            type: "game_join",
             data: {
-              action: "player_ready",
-              gameId: getGameIdFromHash(),
-              ready: true,
+              roomId: input.value,
             },
           })
         );
-      }
-    });
-  }
+        input.value = "";
+      });
 
-  const renderLobby = () => {
-    const lobbyRoot = document.getElementById("lobbyRoot");
-    if (!lobbyRoot) return;
+      // Enter key support
+      input?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          button?.click();
+        }
+      });
 
-    let isLogged = true;
-
-    lobbyRoot.innerHTML = isLogged ? getLoggedContent() : NotLogged();
-
-    LobbyAfterRender();
-  };
-
-  const createGame = document.getElementById("createGameBtn");
-  if (createGame) {
-    createGame.addEventListener("click", async () => {
-      console.log("New game creation asked");
-      try {
-        const gameId = await createGameID();
-        creatingGame = true;
-        window.location.hash = `#/lobby/${gameId}`;
-        renderLobby;
-      } catch (e) {
-        console.error("Error creating game");
-      }
-    });
-  }
-
-  const joinGame = document.getElementById("joinGameBtn");
-  if (joinGame) {
-    joinGame.addEventListener("click", () => {
       console.log("Join existing game asked");
-      joiningGame = true;
-      renderLobby();
     });
   }
 
-  const joinLobbyBtn = document.getElementById("joinLobby");
-  if (joinLobbyBtn) {
-    joinLobbyBtn.addEventListener("click", async () => {
-      const input = document.getElementById("gameID_input") as HTMLInputElement;
-      const gameId = input.value.trim();
-      if (!gameId) return;
-
-      try {
-        await joinLobby(gameId);
-      } catch (e) {
-        alert("Erreur: " + e);
-      }
-    });
-  }
-
-  updatePlayersDisplay();
+  injectConnectButton();
 
   console.log("Lobby page loaded");
+}
+
+/* ========================================[ ROUTER ]========================================*/
+export function lobbyRouter(msg: any) {
+  let lastTimestamp: number | null = null;
+  // console.debug(`[${msg.type}]`)
+  switch (msg.type) {
+    case "game_created":
+      displayWaitPlayer2(msg.data);
+      creatingGame = true;
+      break;
+
+    case "game_joined":
+      joiningGame = true;
+      handleReadyBtn();
+      break;
+
+    case "game_init":
+      renderer = initRenderer(msg.data.config, msg.data.state);
+      lastTimestamp = Date.now();
+      stateBuffer = [];
+      lastTimestamp = null;
+      stopRender = false;
+      break;
+
+    case "game_start":
+      requestAnimationFrame(renderLoop);
+      lastTimestamp = Date.now();
+      break;
+
+    case "game_update":
+      if (msg.data.isRunning && msg.data.timestamp > (lastTimestamp ?? 0)) {
+        stateBuffer.push(msg.data);
+        lastTimestamp = Date.now();
+      }
+      break;
+
+    case "game_over":
+      ws?.send(JSON.stringify({type: "tournament_gOver", data: { gameId: msg.data.gameId, winner: msg.data.state.winner}}))
+      stopRender = true;
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      displayWinner(msg.data);
+      break;
+
+    case "game_history":
+      console.log(`${msg.type}`, msg.data)
+      break;
+
+    case "error":
+      console.log(msg.data);
+      break;
+
+    default:
+      console.debug("[client] Unknow message type: " + msg.type);
+  }
+}
+
+/* ========================================[ HELPERS ]========================================*/
+export function displayWaitPlayer2(gameId: string) {
+  if (!container) {
+    return;
+  }
+  container.className =
+    "flex flex-col items-center rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4";
+  container.innerHTML = `
+    <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
+      ${t("lobby.lobby")}
+    </h1>
+
+    <div class="flex-1 flex flex-col justify-center items-center space-y-6 text-center px-4" style="font-family: 'Atari'">
+      <h2 class="text-xl md:text-2xl lg:text-3xl">
+        ${t("lobby.share")} <span class="font-bold">${gameId}</span>
+      </h2>
+      <p class="text-lg md:text-xl">${t("lobby.waiting2ndPlayer")}</p>
+    </div>
+
+    <a href="/" aria-label="home">
+      <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
+    </a>
+  `;
+}
+
+function handleReadyBtn() {
+  container!.innerHTML = `
+    <button id="readyBtn"
+      class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
+      style="font-family: 'Atari'"
+    />
+    ready
+    </button>
+  `;
+
+  const readyBtn = document.getElementById("readyBtn") as HTMLButtonElement;
+  readyBtn.addEventListener("click", () => {
+    ws?.send(JSON.stringify({ type: "game_ready", data: "no data" }));
+  });
+}
+
+export function initRenderer(config: any, state: any): any {
+  gameConfig = config;
+  container!.innerHTML = `
+    <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>
+  `;
+  const canvas = document.getElementById("gameCanvas") as HTMLCanvasElement;
+  renderer = new multiplayerGameRenderer(canvas);
+  renderer.setConfig(config);
+  renderer.loading();
+
+  /* TODO deplacer au game_start */
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  return renderer;
+}
+
+function renderLoop() {
+  if (stopRender) return;
+  const now = Date.now();
+  const renderTime = now - BUFFER_MS;
+
+  while (stateBuffer.length >= 2 && stateBuffer[1].timestamp <= renderTime) {
+    stateBuffer.shift();
+  }
+
+  const [older, newer] = stateBuffer;
+
+  if (older && newer) {
+    const ratio = (renderTime - older.timestamp) / (newer.timestamp - older.timestamp);
+
+    const interpState = {
+      ball: {
+        x: older.ball.x + (newer.ball.x - older.ball.x) * ratio,
+        y: older.ball.y + (newer.ball.y - older.ball.y) * ratio,
+      },
+      players: older.players.map((p, i) => ({
+        x: p.x + (newer.players[i].x - p.x) * ratio,
+        y: p.y + (newer.players[i].y - p.y) * ratio,
+        score: newer.players[i].score,
+      })),
+    };
+
+    renderer.draw(interpState);
+  }
+  else if (older) {
+    renderer.draw(older);
+  }
+
+  requestAnimationFrame(renderLoop);
+}
+
+function onKeyDown(e: any) {
+  if (e.code === "ArrowUp")
+    ws?.send(JSON.stringify({ type: "game_move", data: "up" }));
+  else if (e.code === "ArrowDown")
+    ws?.send(JSON.stringify({ type: "game_move", data: "down" }));
+}
+
+function onKeyUp(e: any) {
+  if (e.code === "ArrowUp" || e.code === "ArrowDown")
+    ws?.send(JSON.stringify({ type: "game_move", data: "stop" }));
+}
+
+function displayWinner(state: any) {
+  console.log("state: ", state);
+  let winner = `playerOne | ${state.winner}`; //TODO Pourquoi il n'y a pas de winner dans le state?
+
+  container!.innerHTML = `
+  <p
+    class="m-10"
+    style="font-family: 'Atari'"
+  >
+  ${t("game.playerWins").replace("{{player}}", winner)}
+  </p>
+  <button type="button"
+    id="homeBtn"
+    class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
+    style="font-family: 'Atari'"> ${t("menu.home")}
+  </button>
+  `
+  const homeBtn = document.getElementById("homeBtn") as HTMLButtonElement;
+  homeBtn.addEventListener( "click", () => {
+    window.location.hash = `#/`;
+  }
+  , { once: true });
+}
+
+function loading() {
+  container!.innerHTML = `
+  <p
+    class="m-10"
+    style="font-family: 'Atari'"
+  >
+    ...
+  </p>
+  `
 }

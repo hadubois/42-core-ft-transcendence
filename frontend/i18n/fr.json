@@ -28,7 +28,9 @@
     "profile": "PROFIL",
     "WL": "G/P",
     "nickname": "PSEUDO",
-    "winrate": "TAUX DE VICTOIRE"
+    "winrate": "TAUX DE VICTOIRE",
+    "edit": "ÉDITER",
+    "validate": "VALIDER"
   },
   "otherProfile": {
     "xProfile": "PROFIL DE {{username}}"
@@ -36,7 +38,9 @@
   "friends": {
     "noFriends": "Vous n'avez actuellement aucun ami",
     "friends": "AMIS",
-    "newFriend": "Nouvel ami"
+    "newFriend": "Nouvel ami",
+    "enterPseudo": "Veuillez entrer un pseudo",
+    "notFound": "Utilisateur non trouvé"
   },
   "chat": {
     "liveChat": "DISCUSSION EN DIRECT",
@@ -51,7 +55,9 @@
     "lobby": "SALON",
     "create": "Créer une partie",
     "join": "Rejoindre une partie",
+    "joinBtn": "Rejoindre",
     "share": "Veuillez partager cet identifiant de partie avec votre ami :",
+    "waiting2ndPlayer": "en attente d'un 2ème joueur...",
     "ready": "PRÊT",
     "joinExisting": "Veuillez entrer l'identifiant de la partie que vous voulez rejoindre :",
     "gameId": "#IDPARTIE",
@@ -59,22 +65,40 @@
     "playerWaiting": "EN ATTENTE"
   },
   "history": {
-    "matchHistory": "HISTORIQUE DES MATCHS"
+    "matchHistory": "HISTORIQUE DES MATCHS",
+    "noHistory": "Vous n'avez actuellement aucun historique"
   },
   "tournament": {
     "tournament": "TOURNOI",
     "launch": "Mélanger & lancer",
     "addPlayer": "Ajouter un joueur",
-    "noPlayer": "Il n'y a pas encore de joueur."
+    "noPlayer": "Il n'y a pas encore de joueur.",
+    "id": "ID du tournoi",
+    "request": "Requête de création de tournoi envoyée",
+    "local": "Local",
+    "remote": "En ligne",
+    "done": "Marquer comme terminé",
+    "next": "Prochains matchs",
+    "next1": "Prochain match",
+    "lose": "Perdu, c'est dommage",
+    "winner": "Le gagnant est"
   },
   "common": {
     "loading": "Chargement...",
     "notFound": "Page non trouvée",
-    "connectButton": "Se connecter avec Google"
+    "connectButton": "Se connecter avec 42"
   },
   "error": {
     "error": "ERREUR 404",
     "noExists": "La page que vous avez demandée n'existe pas !",
     "goHome": "Retour à l'accueil"
+  },
+  "alias": {
+    "enterNicknames": "Entrez les pseudos des joueurs",
+    "player1Input": "Pseudo Joueur 1 (touches W/S)",
+    "player1Placeholder": "Joueur1",
+    "player2Input": "Pseudo Joueur 2 (touches ↑/↓)",
+    "player2Placeholder": "Joueur2",
+    "startGame": "Commencer la partie"
   }
 }

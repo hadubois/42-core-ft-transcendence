@@ -1,8 +1,11 @@
+import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
-import { t } from "../main.js";
+import { isConnected, t } from "../main.js";
+import { handleLocalTournament } from "../components/tournament/localTournamentHandler.js";
+import { handleRemoteTournament } from "../components/tournament/remoteTournament.js";
+import { ws } from "../components/wsService.js";
 
 export function Tournament(): string {
-  let isLogged: boolean = true;
   let players: string[] = [];
   let matches: Array<[string, string | null]> = [];
   let currentMatchIndex: number = 0;
@@ -10,38 +13,21 @@ export function Tournament(): string {
   const playersSection = `
     <div class="flex flex-col items-center justify-center  w-full h-full flex-1 pb-4">
       <div class="flex mb-3 w-96 items-center justify-center">
-        <input 
-          type="text"
-          id="playerName"
-          placeholder=${t("tournament.addPlayer")}
-          class="border rounded-l-lg px-4 py-2 flex-1 "
-          style="font-family: 'Atari'"
-        />
         <button 
-          id="addPlayerBtn"
-          class="bg-[#d9a43b] text-[#353c4a] rounded-r-lg px-4 py-2 hover:bg-yellow-100 transition"
+          id="localTournamentBtn"
+          class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition"
           style="font-family: 'Atari'"
         >
-          +
+          ${t("tournament.local")}
+        </button>
+        <button 
+          id="remoteTournamentBtn"
+          class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition ml-10"
+          style="font-family: 'Atari'"
+        >
+          ${t("tournament.remote")}
         </button>
       </div>
-      <ul id="listPlayers" class="space-y-1 text-lg mb-3" style="font-family: 'Atari'">
-        ${
-          players.length === 0
-            ? `<li>${t("tournament.noPlayer")}</li>`
-            : players.map((p) => `<li>${p}</li>`).join("")
-        }
-      </ul>
-      <div class="flex-1 flex flex-col justify-end w-full items-center">
-      <button 
-        id="startDrawBtn"
-        type="button"
-        class="mt-2 bg-[#d9a43b] text-[#353c4a] rounded-full w-72 h-10 hover:bg-yellow-100"
-        style="font-family: 'Atari'"
-      >
-        ${t("tournament.launch")}
-      </button>
-    </div>
     </div>
   `;
 
@@ -74,7 +60,7 @@ export function Tournament(): string {
         id="nextMatchBtn"
         class="mt-3 bg-green-400 text-gray-900 rounded px-4 py-1 hover:bg-green-300"
       >
-        Marquer comme terminé
+        ${t("tournament.done")}
       </button>
     </div>
   `
@@ -82,13 +68,13 @@ export function Tournament(): string {
 
   return `
     <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
-    <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
+    <div id="container" class="flex flex-col items-center rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4 justify-center"> 
       <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center pb-20" style="font-family: 'Atari'">
         ${t("tournament.tournament")}
       </h1>
 
       ${
-        isLogged
+        isConnected
           ? players.length === 0 || matches.length === 0
             ? playersSection
             : tournamentBracket
@@ -102,6 +88,23 @@ export function Tournament(): string {
 }
 
 export function TournamentAfterRender(): void {
+  const localBtn = document.getElementById(
+    "localTournamentBtn"
+  ) as HTMLButtonElement;
+  const remoteBtn = document.getElementById(
+    "remoteTournamentBtn"
+  ) as HTMLButtonElement;
+  const containerDiv = document.getElementById("container") as HTMLDivElement;
+
+  localBtn.addEventListener("click", (e) => {
+    handleLocalTournament(containerDiv);
+  });
+  remoteBtn.addEventListener("click", (e) => {
+    handleRemoteTournament(containerDiv, ws!);
+  });
+
+  /* TODO voir avec adam */
+  injectConnectButton();
   // Écouteurs d'événements JS pour gestion des joueurs, du tirage au sort (shuffle), du passage au match suivant, etc.
   // Utilise un algo de shuffle Fisher-Yates pour le tirage
   // À compléter selon ton architecture SPA[2].

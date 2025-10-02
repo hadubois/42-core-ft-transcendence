@@ -28,7 +28,9 @@
     "profile": "PROFFIL",
     "WL": "W/L",
     "nickname": "ENW CUDD",
-    "winrate": "CYFRADD BUDDUGOLIAD"
+    "winrate": "CYFRADD BUDDUGOLIAD",
+    "edit": "GOLYGU",
+    "validate": "DILYSU"
   },
   "otherProfile": {
     "xProfile": "PROFFIL {{username}}"
@@ -36,7 +38,9 @@
   "friends": {
     "noFriends": "Nid oes gennych unrhyw ffrindiau ar hyn o bryd",
     "friends": "FFRINDIAU",
-    "newFriend": "Ffrind newydd"
+    "newFriend": "Ffrind newydd",
+    "enterPseudo": "Rhowch lysenw os gwelwch yn dda",
+    "notFound": "Defnyddiwr heb ei ddarganfod"
   },
   "chat": {
     "liveChat": "SGWRS BYW",
@@ -51,7 +55,9 @@
     "lobby": "LOBI",
     "create": "Creu gêm",
     "join": "Ymuno â gêm",
+    "joinBtn": "Ymuno",
     "share": "Rhannwch yr ID gêm hwn gyda'ch ffrind os gwelwch yn dda:",
+    "waiting2ndPlayer": "ar yr un o'r chwaraewr 2il...",
     "ready": "BAROD",
     "joinExisting": "Rhowch ID y gêm yr hoffech ymuno â hi:",
     "gameId": "#IDGÊM",
@@ -59,22 +65,40 @@
     "playerWaiting": "AR AROS"
   },
   "history": {
-    "matchHistory": "HANES GEMAU"
+    "matchHistory": "HANES GEMAU",
+    "noHistory": "Nid oes gennych unrhyw hanes ar hyn o bryd"
   },
   "tournament": {
     "tournament": "CYSTADLEUAETH",
     "launch": "Cymysgu a lansio",
     "addPlayer": "Ychwanegu chwaraewr",
-    "noPlayer": "Nid oes unrhyw chwaraewr eto."
+    "noPlayer": "Nid oes unrhyw chwaraewr eto.",
+    "id": "Cystadleuaeth ID",
+    "request": "Anfon cais creu",
+    "local": "Leol",
+    "remote": "Bell",
+    "done": "Nodi fel wedi'i gwblhau",
+    "next": "Gemau nesaf",
+    "next1": "Gêm nesaf",
+    "lose": "Colli, siom fawr",
+    "winner": "Y enillydd yw"
   },
   "common": {
     "loading": "Llwytho...",
     "notFound": "Tudalen heb ei chanfod",
-    "connectButton": "Cysylltu gyda Google"
+    "connectButton": "Cysylltu gyda 42"
   },
   "error": {
     "error": "GWALL 404",
     "noExists": "Nid yw'r dudalen a ofynnoch yn bodoli!",
     "goHome": "Dychwelyd i'r hafan"
+  },
+  "alias": {
+    "enterNicknames": "Rhowch lyfnw enwau'r chwaraewyr",
+    "player1Input": "Llyfnw Chwaraewr 1 (bysellau W/S)",
+    "player1Placeholder": "Chwaraewr1",
+    "player2Input": "Llyfnw Chwaraewr 2 (bysellau ↑/↓)",
+    "player2Placeholder": "Chwaraewr2",
+    "startGame": "Dechrau'r gêm"
   }
 }

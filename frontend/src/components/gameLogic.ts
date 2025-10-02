@@ -1,5 +1,12 @@
-import { config } from './gameConfig.js';
-import { type GameState, type GameObject, type GameConfig } from './types.js';
+import { config } from "./gameConfig.js";
+import { type GameState, type GameObject, type GameConfig } from "./types.js";
+
+function isMobilePortrait(): boolean {
+  return (
+    window.matchMedia("(orientation: portrait)").matches &&
+    window.matchMedia("(max-width: 768px)").matches
+  );
+}
 
 export const state: GameState = {
   score1: 0,
@@ -15,123 +22,182 @@ export const paddle1: GameObject = {
   width: config.paddleWidth,
   height: config.paddleHeight,
   velocityY: 0,
+  velocityX: 0,
 };
 
 export const paddle2: GameObject = {
-    x: config.canvasWidth - config.paddleWidth - config.paddleMargin,
-    y: config.canvasHeight / 2 - config.paddleHeight / 2,
-    width: config.paddleWidth,
-    height: config.paddleHeight,
-    velocityY: config.paddleVelocityY,
+  x: config.canvasWidth - config.paddleWidth - config.paddleMargin,
+  y: config.canvasHeight / 2 - config.paddleHeight / 2,
+  width: config.paddleWidth,
+  height: config.paddleHeight,
+  velocityY: config.paddleVelocityY,
+  velocityX: 0,
 };
 
 export const ball: GameObject = {
-    x: config.canvasWidth / 2,
-    y: config.canvasHeight / 2,
-    width: config.ballWidth,
-    height: config.ballHeight,
-    velocityX: config.ballVelocityX,
-    velocityY: config.ballVelocityY,
+  x: config.canvasWidth / 2,
+  y: config.canvasHeight / 2,
+  width: config.ballWidth,
+  height: config.ballHeight,
+  velocityX: config.ballVelocityX,
+  velocityY: config.ballVelocityY,
 };
 
-export function resetGame(state: GameState, p1: GameObject, p2: GameObject, b: GameObject, config: GameConfig) : void {
-    state.score1 = 0;
-    state.score2 = 0;
-	state.gameOver = false;
-    state.winner = "";
-  
-	p1.y = config.canvasHeight / 2 - p1.height / 2;
-    p1.velocityY = 0;
-    p2.y = config.canvasHeight / 2 - p2.height / 2;
-    p2.velocityY = 0;
+export function resetGame(isPortraitMode: boolean) {
+  state.score1 = 0;
+  state.score2 = 0;
+  state.gameOver = false;
+  state.winner = "";
 
-    ball.x = config.canvasWidth / 2;
-    ball.y = config.canvasHeight / 2;
-	b.velocityX = Math.random() > 0.5 ? config.ballVelocityX : -config.ballVelocityX;
-	b.velocityY = Math.random() > 0.5 ? config.ballVelocityY : -config.ballVelocityY;
+  ball.x = config.canvasWidth / 2;
+  ball.y = config.canvasHeight / 2;
+  ball.velocityX =
+    Math.random() > 0.5 ? config.ballVelocityX : -config.ballVelocityX;
+  ball.velocityY =
+    Math.random() > 0.5 ? config.ballVelocityY : -config.ballVelocityY;
+
+  if (isPortraitMode) {
+    paddle1.x = (config.canvasWidth - paddle1.width) / 2;
+    paddle1.y = config.canvasHeight - paddle1.height - 10;
+
+    paddle2.x = (config.canvasWidth - paddle2.width) / 2;
+    paddle2.y = 10;
+  } else {
+    paddle1.x = 10;
+    paddle1.y = (config.canvasHeight - paddle1.height) / 2;
+
+    paddle2.x = config.canvasWidth - paddle2.width - 10;
+    paddle2.y = (config.canvasHeight - paddle2.height) / 2;
+  }
+
+  paddle1.velocityY = 0;
+  paddle2.velocityY = 0;
 }
 
-// gameLogic.js
-
-export function outOfBounds(y : number, paddleHeight: number) {
+export function outOfBounds(
+  y: number,
+  paddleHeight: number,
+  isHorizontal: boolean = false
+): boolean {
+  if (isHorizontal) {
+    return y < 0 || y + paddleHeight > config.canvasWidth;
+  }
   return y < 0 || y + paddleHeight > config.canvasHeight;
-};
-
-function detectCollision(a:GameObject, b:GameObject) {
-    return (
-        a.x < b.x + b.width &&
-        a.x + a.width > b.x &&
-        a.y < b.y + b.height &&
-        a.y + a.height > b.y
-    );
 }
 
-function handleCollision(ball : GameObject, paddle: GameObject) {
-    if (!detectCollision(ball, paddle)) return;
+function detectCollision(a: GameObject, b: GameObject): boolean {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
 
-    const overlapLeft = ball.x + ball.width - paddle.x;
-    const overlapRight = paddle.x + paddle.width - ball.x;
-    const overlapTop = ball.y + ball.height - paddle.y;
-    const overlapBottom = paddle.y + paddle.height - ball.y;
+function handleCollision(ball: GameObject, paddle: GameObject): void {
+  if (!detectCollision(ball, paddle)) return;
 
-    const minOverlap = Math.min(
-        overlapLeft,
-        overlapRight,
-        overlapTop,
-        overlapBottom
-    );
+  const overlapLeft = ball.x + ball.width - paddle.x;
+  const overlapRight = paddle.x + paddle.width - ball.x;
+  const overlapTop = ball.y + ball.height - paddle.y;
+  const overlapBottom = paddle.y + paddle.height - ball.y;
 
-    if (minOverlap === overlapLeft) {
-        ball.x = paddle.x - ball.width;
-        ball.velocityX! *= -1;
-    } else if (minOverlap === overlapRight) {
-        ball.x = paddle.x + paddle.width;
-        ball.velocityX! *= -1;
-    } else if (minOverlap === overlapTop) {
-        ball.y = paddle.y - ball.height;
-        ball.velocityY! *= -1;
-    } else if (minOverlap === overlapBottom) {
-        ball.y = paddle.y + paddle.height;
-        ball.velocityY! *= -1;
+  const minOverlap = Math.min(
+    overlapLeft,
+    overlapRight,
+    overlapTop,
+    overlapBottom
+  );
+
+  if (minOverlap === overlapLeft) {
+    ball.x = paddle.x - ball.width;
+    ball.velocityX! *= -1;
+  } else if (minOverlap === overlapRight) {
+    ball.x = paddle.x + paddle.width;
+    ball.velocityX! *= -1;
+  } else if (minOverlap === overlapTop) {
+    ball.y = paddle.y - ball.height;
+    ball.velocityY! *= -1;
+  } else if (minOverlap === overlapBottom) {
+    ball.y = paddle.y + paddle.height;
+    ball.velocityY! *= -1;
+  }
+}
+
+export function updateState(
+  state: GameState,
+  p1: GameObject,
+  p2: GameObject,
+  b: GameObject,
+  config: GameConfig
+): void {
+  if (state.gameOver) return;
+
+  const isPortrait = isMobilePortrait();
+
+  if (isPortrait) {
+    let newPosition1 = p1.x + (p1.velocityX || 0);
+    if (!outOfBounds(newPosition1, p1.width, true)) {
+      p1.x = newPosition1;
     }
-}
 
-export function updateState(state : GameState, p1:GameObject, p2:GameObject, b:GameObject, config:GameConfig) {
-    if (state.gameOver) return;
+    let newPosition2 = p2.x + (p2.velocityX || 0);
+    if (!outOfBounds(newPosition2, p2.width, true)) {
+      p2.x = newPosition2;
+    }
 
+    b.x += b.velocityX!;
+    b.y += b.velocityY!;
+
+    if (b.x < 0 || b.x + b.width > config.canvasWidth) {
+      b.velocityX! *= -1;
+    }
+
+    handleCollision(b, p1);
+    handleCollision(b, p2);
+
+    if (b.y < 0) {
+      state.score2++;
+      b.y = config.canvasHeight / 2;
+      b.velocityY! = Math.abs(b.velocityY!);
+    } else if (b.y + b.height > config.canvasHeight) {
+      state.score1++;
+      b.y = config.canvasHeight / 2;
+      b.velocityY! = -Math.abs(b.velocityY!);
+    }
+  } else {
     let newPosition = p1.y + p1.velocityY!;
     if (!outOfBounds(newPosition, p1.height)) {
-        p1.y = newPosition;
+      p1.y = newPosition;
     }
     newPosition = p2.y + p2.velocityY!;
     if (!outOfBounds(newPosition, p2.height)) {
-        p2.y = newPosition;
+      p2.y = newPosition;
     }
 
-    // gestion balle
     b.x += b.velocityX!;
     b.y += b.velocityY!;
 
     if (ball.y < 0 || ball.y + b.height > config.canvasHeight) {
-        ball.velocityY! *= -1;
+      ball.velocityY! *= -1;
     }
 
-    // collisions, score
     handleCollision(b, p1);
     handleCollision(b, p2);
 
     if (ball.x < 0) {
-        state.score2++;
-        ball.x = config.canvasWidth / 2;
-        ball.velocityX! *= -1;
+      state.score2++;
+      ball.x = config.canvasWidth / 2;
+      ball.velocityX! *= -1;
     } else if (ball.x + ball.width > config.canvasWidth) {
-        state.score1++;
-        ball.x = config.canvasWidth / 2;
-        ball.velocityX! *= -1;
+      state.score1++;
+      ball.x = config.canvasWidth / 2;
+      ball.velocityX! *= -1;
     }
+  }
 
-    if (state.score1 === config.toWin || state.score2 === config.toWin) {
-        state.gameOver = true;
-        state.winner = state.score1 > state.score2 ? "1" : "2";
-    }
+  if (state.score1 === config.toWin || state.score2 === config.toWin) {
+    state.gameOver = true;
+    state.winner = state.score1 > state.score2 ? "1" : "2";
+  }
 }

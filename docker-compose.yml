@@ -3,7 +3,7 @@
 # version: '3.9'
 services:
   frontend:
-    image: node:18-alpine
+    image: node:22-alpine
     container_name: ft_frontend_dev
     working_dir: /usr/src/app
     volumes:
@@ -25,10 +25,11 @@ services:
     volumes:
       - backend_data:/app/data
       - backend_certs:/app/certs
-      # - ./backend/src/server/public:/app/public # harif's site #
-      - ./frontend:/app/public # adam's site #
+      - ./frontend:/app/public
     depends_on:
       - frontend
+    env_file:
+      - ./.env
     restart: always
 
 # =======VERSION DE PROD=======

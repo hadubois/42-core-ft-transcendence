@@ -1,1 +1,0 @@
-// création/lecture/suppression de sessions (cookie + DB)

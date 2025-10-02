@@ -1,61 +1,84 @@
-import { t } from "../main.js";
+import { isConnected, t } from "../main.js";
 import { NotLogged } from "../components/NotLogged.js";
-import { ws } from "../components/connect.js";
+import { initWebSocket } from "../components/wsService.js";
+import { ws } from "../components/wsService.js";
+import { injectConnectButton } from "../components/connectButton.js";
+
+type ChatMessage = {
+  author: string;
+  msg: string;
+};
+
+let cachedMsg: ChatMessage[] = [];
 
 export function Chat(): string {
-  let isLogged: boolean = true;
-
   const loggedContent: string = `
-  <div class="py-5 flex flex-col min-h-0 flex-1 w-full">
+  <div class="py-5 flex flex-col flex-1 w-full h-full">
       <div
         id="chat_container"
-        class="flex-1 bg-gray-500 w-3/4 rounded-t-lg mx-auto p-4
-        overflow-y-auto flex flex-col space-y-2 "
+        class="flex-1 bg-gray-500 w-full md:w-3/4 rounded-t-lg mx-auto p-4
+        overflow-y-auto flex flex-col space-y-2"
         style="font-family: 'Atari';">
       </div>
-    <div class="flex mb-3 w-3/4 mx-auto mt-auto">
+    <div class="flex flex-col sm:flex-row gap-2 mb-3 w-full md:w-3/4 mx-auto mt-auto">
       <input 
         type="text"
         id="message_input"
         placeholder="Hello World..."
-        class="border rounded-bl-lg px-4 py-2 flex-1 break-words"
+        class="border px-4 py-2 flex-1 rounded-lg sm:rounded-bl-lg sm:rounded-br-none"
         style="font-family: 'Atari'"
       />
       <button
         id="send_button"
-        class="bg-[#d9a43b] text-[#353c4a] rounded-br-lg px-4 py-2 hover:bg-yellow-100 transition"
+        class="bg-[#d9a43b] text-[#353c4a] px-4 py-2 rounded-lg sm:rounded-bl-none sm:rounded-br-lg hover:bg-yellow-100 transition"
         style="font-family: 'Atari'"
       >
         ${t("chat.send")}
       </button>
     </div>
   </div>`;
-
   return `
-    <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938]">
-      <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
-        <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center" style="font-family: 'Atari'">
+  <div class="w-screen h-screen flex items-center justify-center bg-gray-700 md:bg-[#e5a938] lg:bg-[#e5a938] pt-20 sm:pt-0">
+    <div id="container" class="flex flex-col items-center p-4 sm:p-6 md:p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-full h-full md:w-3/4 md:h-3/4"> 
+      <h1 class="text-2xl sm:text-3xl md:text-4xl m-3 text-center" style="font-family: 'Atari'">
         ${t("chat.liveChat")}
-        </h1>
-      
-      ${isLogged ? loggedContent : NotLogged()}
+      </h1>
+    
+      ${isConnected ? loggedContent : NotLogged()}
     
       <a href="/" aria-label="home">
-        <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
+        <img src="/public/logo/logo.png" alt="Logo" class="h-10 sm:h-12 md:h-20 w-auto mt-4">
       </a>
-    
     </div>
   </div>`;
 }
 
-export function appendMessage(message: string) {
+export function appendMessage(message: ChatMessage) {
+  if (window.location.hash != "#/chat")
+  {
+    cachedMsg.push(message);
+    return;
+  }
+  cachedMsg.push(message);
   const chatContainer = document.getElementById(
     "chat_container"
   ) as HTMLDivElement;
 
   const newMessage = document.createElement("div");
   newMessage.className = "break-words";
-  newMessage.innerHTML = `<strong>${message.author}:</strong> ${message.msg}`;
+  if (message.author.includes("SERVER") || message.author.includes("PM from") || message.author.includes("You to"))
+    newMessage.innerHTML = `<strong>${message.author}:</strong> ${message.msg}`;
+  else
+  {
+    newMessage.innerHTML = `
+      <strong>
+        <a href="/#/profile/${encodeURIComponent(message.author)}" 
+          class="text-blue-400 hover:underline">
+          ${message.author}
+        </a>:
+      </strong> ${message.msg}
+    `;
+  }
   chatContainer?.appendChild(newMessage);
   chatContainer.scrollTop = chatContainer.scrollHeight;
 }
@@ -80,16 +103,14 @@ export function ChatAfterRender(): void {
   const sendMessage = () => {
     if (messageInput) {
       const messageText = messageInput.value;
-      console.log(pseudo + ": " + messageText);
+      // console.log(pseudo + ": " + messageText);
       if (messageText.trim() !== "") {
-        if (ws) {
-          ws.send(
-            JSON.stringify({
-              type: "chat",
-              data: { author: pseudo, message: messageText },
-            })
-          );
-        }
+        ws!.send(
+          JSON.stringify({
+            type: "chat",
+            data: { author: pseudo, message: messageText },
+          })
+        );
         messageInput.value = "";
       }
     }
@@ -105,5 +126,7 @@ export function ChatAfterRender(): void {
     });
   }
 
+  injectConnectButton();
+  cachedMsg.forEach(appendMessage);
   console.log("Chat page loaded");
 }
