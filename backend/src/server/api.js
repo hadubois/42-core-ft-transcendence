@@ -44,6 +44,7 @@ app.get("/api/users/:username/profile", async (req, reply) => {
     }
 
     const check_sid = is_sid_valid(app, req);
+	
     if (!check_sid.ok) {
       return reply.code(check_sid.code).send({ error: check_sid.reason });
     }
@@ -57,7 +58,7 @@ app.get("/api/users/:username/profile", async (req, reply) => {
 
     const uid = user.username;
 
-    // 2) Calculer les stats à partir de l'user_id
+    // 2) Calculer les stats à partir de l'username
     const row = app.db.prepare(`
       WITH my_matches AS (
         SELECT winner_id
@@ -75,15 +76,23 @@ app.get("/api/users/:username/profile", async (req, reply) => {
              COALESCE(t.losses,0) AS losses,
              CASE WHEN (COALESCE(t.wins,0)+COALESCE(t.losses,0))=0 THEN 0.0
                   ELSE 1.0*COALESCE(t.wins,0)/(COALESCE(t.wins,0)+COALESCE(t.losses,0))
-             END AS win_rate
+             END AS win_rate,
+	  CASE WHEN EXISTS (
+      	SELECT 1
+		FROM sessions s
+		WHERE s.user_id = ?
+			AND s.expires_at > strftime('%s','now')
+		) THEN 1 ELSE 0 END AS online
       FROM users u, tally t
-      WHERE u.user_id = ?;
-    `).get(uid, uid, uid, uid, uid);
+      WHERE u.username = ?;
+    `).get(uid, uid, uid, uid, user.user_id, uid);
 
+	console.log(row);
     if (!row) return reply.code(404).send({ error: "user not found" });
 
     reply.send(row);
   } catch (err) {
+	console.log(err);
     req.log.error(err);
     reply.code(500).send({ error: "Internal Server Error" });
   }
@@ -142,8 +151,9 @@ app.post("/api/friends/:username", async (req, reply) => {
     });
     tx(me, peer.user_id);
 
+
     // 7) Retour
-    reply.code(201).send({ success: true, friend: peer });
+    reply.code(201).send({ success: true, friend: peer});
   } catch (err) {
     req.log.error(err);
     reply.code(500).send({ error: "Internal Server Error" });
@@ -202,7 +212,13 @@ app.get("/api/users/:id/friends", async (req, reply) => {
         const rows = app.db
             .prepare(
             `
-                SELECT u.user_id, u.username, u.avatar_url
+                SELECT u.user_id, u.username, u.avatar_url,
+				CASE WHEN EXISTS (
+				SELECT 1
+				FROM sessions s
+				WHERE s.user_id = u.user_id
+					AND s.expires_at > strftime('%s','now')
+				) THEN 1 ELSE 0 END AS online
                 FROM friends f
                 JOIN users  u ON u.user_id = f.friend_id
                 WHERE f.user_id = ?
@@ -210,9 +226,11 @@ app.get("/api/users/:id/friends", async (req, reply) => {
                 `
             )
             .all(uid);
-
+			console.log(rows);
+		
         reply.send(rows); // ex: [{user_id:7, username:"morty", avatar_url:"..."}, ...]
     } catch (err) {
+		console.log(err);
         req.log.error(err);
         reply.code(500).send({ error: "Internal Server Error" });
     }

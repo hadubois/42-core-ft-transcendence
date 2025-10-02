@@ -66,8 +66,7 @@ export function handleWss(app) {
 					console.log(`[server] pong nok: closing client ${uname}`)
 					ClientsMap.delete(ws);
 					//setDefaultWinner(ws);
-				} else
-					console.log(`[server] ${uname}: pong ok`)
+				}
 				ws.isConnected = false;
 				ws.send(JSON.stringify({ type: "ping", data: "[server] ping" }))
 			}

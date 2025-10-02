@@ -148,7 +148,7 @@ export async function LobbyAfterRender(): Promise<void> {
 /* ========================================[ ROUTER ]========================================*/
 export function lobbyRouter(msg: any) {
   let lastTimestamp: number | null = null;
-  // console.debug(`[${msg.type}]`)
+  console.debug(`[${msg.type}]`, msg.data)
   switch (msg.type) {
     case "game_created":
       displayWaitPlayer2(msg.data);
@@ -185,7 +185,7 @@ export function lobbyRouter(msg: any) {
       stopRender = true;
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
-      displayWinner(msg.data);
+      displayWinner(msg.data.state);
       break;
 
     case "game_history":
@@ -306,15 +306,12 @@ function onKeyUp(e: any) {
 }
 
 function displayWinner(state: any) {
-  console.log("state: ", state);
-  let winner = `playerOne | ${state.winner}`; //TODO Pourquoi il n'y a pas de winner dans le state?
-
   container!.innerHTML = `
   <p
     class="m-10"
     style="font-family: 'Atari'"
   >
-  ${t("game.playerWins").replace("{{player}}", winner)}
+  ${t("game.playerWins").replace("{{player}}", state.winner)}
   </p>
   <button type="button"
     id="homeBtn"
