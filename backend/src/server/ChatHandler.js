@@ -84,7 +84,12 @@ export function get_target_name(splitted) {
 	let i = 2;
 	let Target = splitted[1];
 
-	if (splitted[1][0] == '"')
+	if (!splitted[2] && splitted[1].indexOf('"') != -1)
+    {
+        console.log(splitted[1]);
+        Target = splitted[1].split('"').join('');
+    }
+	else if (splitted[1][0] == '"')
 	{
 		Target = Target.substring(1);
 		while (splitted[i] && splitted[i].indexOf('"') == -1)
@@ -92,11 +97,18 @@ export function get_target_name(splitted) {
 			Target += " " + splitted[i];
 			i++;
 		}
-		console.log("here -> ", splitted[i]);
+		console.log("targ -> ", Target);
+		console.log("split -> ", Target);
 		
 		if (splitted[i] && splitted[i].indexOf('"') != -1) {
 			Target += " " + splitted[i].substring(0, splitted[i].indexOf('"'));
-			msgCmdLess += splitted[i].substring(splitted[i].indexOf('"') + 1) + " ";
+			msgCmdLess += splitted[i].substring(splitted[i].indexOf('"') + 1);
+			console.log("test");
+		}
+		else
+		{
+		    Target = splitted[1].split('"').join('');
+		    i = 1;
 		}
 		i++;
 	}

@@ -7,26 +7,18 @@ import { multiplayerGameRenderer } from "../components/multiplayerGame/renderer.
 import { injectConnectButton } from "../components/connectButton.js";
 
 let stateBuffer: any[] = [];
-const BUFFER_MS = 50;
+const BUFFER_MS = 20;
 
 let joiningGame = false;
 let creatingGame = false;
 let stopRender = false;
+let container: HTMLDivElement | null = null;
 
 export let gameConfig: any = null;
 export let renderer: any | null = null;
 
 /* ========================================[ PAGE ]========================================*/
 export function Lobby(): string {
-  const creationContent: string = ``;
-
-  const joinContent: string = ``;
-
-  if (!joiningGame && !creatingGame) {
-  } else if (creatingGame) {
-  } else if (joiningGame) {
-  }
-
   const loggedContent: string = `
   <div class="p-10 space-y-5 w-full h-full flex flex-1 flex-col items-center justify-center">
     <button type="button"
@@ -60,13 +52,14 @@ export function Lobby(): string {
 export async function LobbyAfterRender(): Promise<void> {
   const createGame = document.getElementById("createGameBtn");
   const joinGame = document.getElementById("joinGameBtn");
+  container = document.getElementById("container") as HTMLDivElement;
 
   if (createGame) {
     createGame.addEventListener("click", () => {
       ws?.send(
         JSON.stringify({
           type: "game_create",
-          data: { username: "MORTYauthentique" },
+          data: {},
         })
       );
       console.log("New game creation asked");
@@ -75,7 +68,6 @@ export async function LobbyAfterRender(): Promise<void> {
 
   if (joinGame) {
     joinGame.addEventListener("click", () => {
-      const container = document.getElementById("container") as HTMLDivElement;
       if (!container) return;
 
       // Même wrapper que les autres pages
@@ -129,7 +121,9 @@ export async function LobbyAfterRender(): Promise<void> {
         ws?.send(
           JSON.stringify({
             type: "game_join",
-            data: { roomId: input.value, username: "LUCASindomptable" },
+            data: {
+              roomId: input.value,
+            },
           })
         );
         input.value = "";
@@ -154,7 +148,7 @@ export async function LobbyAfterRender(): Promise<void> {
 /* ========================================[ ROUTER ]========================================*/
 export function lobbyRouter(msg: any) {
   let lastTimestamp: number | null = null;
-  console.debug(`[${msg.type}]`)
+  // console.debug(`[${msg.type}]`)
   switch (msg.type) {
     case "game_created":
       displayWaitPlayer2(msg.data);
@@ -189,9 +183,9 @@ export function lobbyRouter(msg: any) {
     case "game_over":
       ws?.send(JSON.stringify({type: "tournament_gOver", data: { gameId: msg.data.gameId, winner: msg.data.state.winner}}))
       stopRender = true;
-      renderer.displayWinner(msg.data.state);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      displayWinner(msg.data);
       break;
 
     case "game_history":
@@ -207,9 +201,8 @@ export function lobbyRouter(msg: any) {
   }
 }
 
-/* ========================================[ UTILS FUNCTIONS ]========================================*/
+/* ========================================[ HELPERS ]========================================*/
 export function displayWaitPlayer2(gameId: string) {
-  const container = document.getElementById("container") as HTMLDivElement;
   if (!container) {
     return;
   }
@@ -234,8 +227,7 @@ export function displayWaitPlayer2(gameId: string) {
 }
 
 function handleReadyBtn() {
-  const container = document.getElementById("container") as HTMLDivElement;
-  container.innerHTML = `
+  container!.innerHTML = `
     <button id="readyBtn"
       class="bg-[#d9a43b] text-[#353c4a] rounded-lg px-4 py-2 hover:bg-yellow-100 transition m-10"
       style="font-family: 'Atari'"
@@ -251,15 +243,14 @@ function handleReadyBtn() {
 }
 
 export function initRenderer(config: any, state: any): any {
-  const container = document.getElementById("container") as HTMLDivElement;
   gameConfig = config;
-  container.innerHTML = `
+  container!.innerHTML = `
     <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>
   `;
   const canvas = document.getElementById("gameCanvas") as HTMLCanvasElement;
   renderer = new multiplayerGameRenderer(canvas);
   renderer.setConfig(config);
-  renderer.loagind();
+  renderer.loading();
 
   /* TODO deplacer au game_start */
   window.addEventListener("keydown", onKeyDown);
@@ -312,4 +303,39 @@ function onKeyDown(e: any) {
 function onKeyUp(e: any) {
   if (e.code === "ArrowUp" || e.code === "ArrowDown")
     ws?.send(JSON.stringify({ type: "game_move", data: "stop" }));
+}
+
+function displayWinner(state: any) {
+  console.log("state: ", state);
+  let winner = `playerOne | ${state.winner}`; //TODO Pourquoi il n'y a pas de winner dans le state?
+
+  container!.innerHTML = `
+  <p
+    class="m-10"
+    style="font-family: 'Atari'"
+  >
+  ${t("game.playerWins").replace("{{player}}", winner)}
+  </p>
+  <button type="button"
+    id="homeBtn"
+    class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
+    style="font-family: 'Atari'"> ${t("menu.home")}
+  </button>
+  `
+  const homeBtn = document.getElementById("homeBtn") as HTMLButtonElement;
+  homeBtn.addEventListener( "click", () => {
+    window.location.hash = `#/`;
+  }
+  , { once: true });
+}
+
+function loading() {
+  container!.innerHTML = `
+  <p
+    class="m-10"
+    style="font-family: 'Atari'"
+  >
+    ...
+  </p>
+  `
 }

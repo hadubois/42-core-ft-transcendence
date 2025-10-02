@@ -2,8 +2,10 @@ export class multiplayerGameRenderer {
   private canvas: HTMLCanvasElement;
   private context: CanvasRenderingContext2D;
   private config: any;
+  private fontSize: number;
 
   constructor(canvas: HTMLCanvasElement) {
+    this.fontSize = 0;
     this.canvas = canvas;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
@@ -25,7 +27,8 @@ export class multiplayerGameRenderer {
     this.canvas.width = this.canvas.clientWidth;
     this.canvas.height = this.canvas.clientHeight;
     this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    this.context.font = "30px Atari";
+    this.setFontSize()
+    this.context.font = `${this.fontSize}px Atari`;
     this.context.fillStyle = "white";
   }
 
@@ -33,9 +36,9 @@ export class multiplayerGameRenderer {
     this.config = config;
   }
 
-  public loagind() {
+  public loading() {
     this.reloadCanvas();
-    this.context.fillText("LOADING...", this.canvas.width * 1 / 2, this.canvas.height / 2);
+    this.context.fillText("...", this.canvas.width * 1/2, this.canvas.height / 2);
   }
 
   public draw(state: any) {
@@ -63,7 +66,12 @@ export class multiplayerGameRenderer {
 
   public displayWinner(state: any) {
     this.reloadCanvas();
-    this.context.fillText(`${state.winner} won`, this.canvas.width * 3/8, this.canvas.height/2);
+    this.context.fillText(`${state.winner}`, this.canvas.width * 1/3, this.canvas.height/2);
+    this.context.fillText(`won`, this.canvas.width * 1/3, this.canvas.height/2 + this.fontSize * 1.25);
+  }
+  
+  private setFontSize() {
+    this.fontSize = 5 * (this.canvas.height / this.config.GAME.HEIGHT);
   }
 
   public drawMiddleLine() {
@@ -78,7 +86,7 @@ export class multiplayerGameRenderer {
   }
 
   public drawScore(state: any) {
-    this.context.fillText(`${state.players[0].score?? 0}`, this.canvas.width * 3/4, 60);
-    this.context.fillText(`${state.players[1].score?? 0}`, this.canvas.width * 1/4, 60);
+    this.context.fillText(`${state.players[0].score?? 0}`, this.canvas.width * 3/4, this.fontSize * 1,25);
+    this.context.fillText(`${state.players[1].score?? 0}`, this.canvas.width * 1/4, this.fontSize * 1,25);
   }
 }
