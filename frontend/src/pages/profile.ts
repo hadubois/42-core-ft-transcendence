@@ -23,7 +23,7 @@ export function Profile(): string {
     <div class="flex flex-col text-center sm:text-left">
       <p class="my-2 sm:my-3">${t("profile.nickname")}</p>
       <div class="flex items-center justify-center sm:justify-start gap-5">
-        <span id="profile-username" class="font-bold text-lg">${userName.toUpperCase()}</span>
+        <span id="profile-username" class="font-bold text-lg">${userName}</span>
         <input id="username-input" type="text" value="${userName}" class="hidden border border-gray-400 rounded-lg p-2 h-10 w-40 md:w-64 lg:w-auto"/>
         <button id="edit-username-btn" class="bg-[#d9a43b] text-[#353c4a] rounded px-3 py-1 text-xs hover:bg-yellow-100 transition">
           ${t("profile.edit")}

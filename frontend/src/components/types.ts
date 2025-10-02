@@ -15,7 +15,6 @@ export interface GameObject {
   velocityX?: number;
 }
 
-// La configuration du jeu
 export interface GameConfig {
   canvasWidth: number;
   canvasHeight: number;

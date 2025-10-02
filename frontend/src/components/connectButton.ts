@@ -9,12 +9,6 @@ export function connectButton(onConnect?: (user: any) => void): HTMLElement {
 
   button.addEventListener("click", () => {
     window.location.href = "/auth/42";
-
-    // setConnection(true);
-
-    // initWebSocket().then((value) => {
-    // setWs(value);
-    // });
   });
 
   return button;

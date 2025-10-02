@@ -36,17 +36,10 @@ export function setAlias(j1: string, j2: string): void {
     setTimeout(() => {
       GameAfterRender();
     }, 0);
-    // console.log(document.body.innerHTML);
   }
 }
 
 export function Game(): string {
-  // let username = "Rachid";
-
-  // if (isConnected) {
-  //   setAlias(username, `${username}1`);
-  // }
-
   const isPortrait = isMobilePortrait();
 
   // GAME STARTED

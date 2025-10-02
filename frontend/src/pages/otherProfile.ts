@@ -37,10 +37,10 @@ export function otherProfile(userName?: string): string {
     <div class="flex flex-col items-center p-10 rounded-2xl text-[#e5a938] bg-gray-700 w-3/4 h-3/4"> 
       <h1 class="sm:text-3xl md:text-4xl lg:text-4xl m-3 text-center pb-20" style="font-family: 'Atari'">
         ${t("otherProfile.xProfile").replace("{{username}}", userName.toUpperCase())}
-        (<span id="user-profile-status" class="text-gray-400">checking...</span>)
+        <span id="user-profile-status" class="text-gray-400">checking...</span>
       </h1>
       ${loggedContent}
-      ${isConnected ? addFriendBtn : ""}
+      <!---${isConnected ? addFriendBtn : ""}--->	
       <a href="/" aria-label="home">
         <img src="/public/logo/logo.png" alt="Logo" class="h-12 sm:h-20 w-auto mt-6">
       </a>
@@ -54,8 +54,8 @@ export function updateProfilePageStatus(username: string, status: 'online' | 'of
 
     if (statusEl && nicknameEl && nicknameEl.textContent.trim().toLowerCase() === username.toLowerCase()) {
         const translatedStatus = status === 'online' 
-            ? t("common.online") 
-            : t("common.offline");
+            ? `(${t("common.online")})` 
+            : `(${t("common.offline")})`;
         statusEl.textContent = translatedStatus;
         statusEl.className = status === 'online' ? 'text-green-400' : 'text-red-400';
     }

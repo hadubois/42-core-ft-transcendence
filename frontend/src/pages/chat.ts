@@ -95,17 +95,9 @@ export function ChatAfterRender(): void {
 
   const pseudo = "USERNAME";
 
-  //   ws.connect("chatws", pseudo);
-
-  //   ws.on("chat", appendMessage);
-  // ws.on("chat", (data) => {
-  //   appendMessage(data.author, data.msg);
-  // });
-
   const sendMessage = () => {
     if (messageInput) {
       const messageText = messageInput.value;
-      // console.log(pseudo + ": " + messageText);
       if (messageText.trim() !== "") {
         ws!.send(
           JSON.stringify({

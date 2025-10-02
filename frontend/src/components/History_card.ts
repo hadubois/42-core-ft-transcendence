@@ -1,18 +1,18 @@
 export function HistoryCard(
   score1: number,
   score2: number,
-  date: string
+  date: string,
+  winner_id: string,
+  self: string
 ): string {
-  const lost = score1 < score2;
-  const color = lost ? "text-red-600" : "text-green-600";
-
+  const color = winner_id === self ? "text-green-600" : "text-red-600";
   return `
     <div 
       class="bg-gray-800 ${color} rounded-xl p-4 sm:p-5 lg:p-6
       flex flex-col sm:flex-row sm:justify-between sm:items-center
       gap-2 sm:gap-4 transition-all duration-200">
       
-      <span class="text-base sm:text-lg lg:text-xl  text-center sm:text-left" style="font-family: 'Atari'">
+      <span class="text-sm md:text-lg lg:text-xl  text-center sm:text-left" style="font-family: 'Atari'">
         ${date}
       </span>
       
