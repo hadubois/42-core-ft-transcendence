@@ -3,15 +3,16 @@ import { initWebSocket } from "./wsService.js";
 export let ws: WebSocket | null = null;
 
 export function logUser(): void {
-  // AUTH;
-  ws = initWebSocket();
+  initWebSocket()
+    .then((socket) => { ws = socket; })
+    .catch((err) => {
+      console.error("initWebSocket failed:", err);
+      ws = null;
+    });
 }
 
 logUser();
 
 export function checkLogged(): boolean {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    return true;
-  } 
-  return false;
+  return !!(ws && ws.readyState === WebSocket.OPEN);
 }

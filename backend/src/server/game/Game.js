@@ -249,6 +249,8 @@ export class Game {
       winnerId: this.state.winner,
       timestamp: Date.now(),
     };
+	console.log(this.history.playerId1);
+	console.log(this.history.playerId2);
 	this.broadcast("game_history", this.history);
     const result = db
       .prepare(

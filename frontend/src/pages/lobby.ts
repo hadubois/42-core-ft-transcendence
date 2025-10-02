@@ -277,7 +277,7 @@ function renderLoop() {
         x: older.ball.x + (newer.ball.x - older.ball.x) * ratio,
         y: older.ball.y + (newer.ball.y - older.ball.y) * ratio,
       },
-      players: older.players.map((p, i) => ({
+      players: older.players.map((p: any, i: number) => ({
         x: p.x + (newer.players[i].x - p.x) * ratio,
         y: p.y + (newer.players[i].y - p.y) * ratio,
         score: newer.players[i].score,
@@ -336,3 +336,30 @@ function loading() {
   </p>
   `
 }
+
+// 1) Contenu "logged" identique à celui utilisé dans Lobby()
+export function getLoggedContent(): string {
+  return `
+  <div class="p-10 space-y-5 w-full h-full flex flex-1 flex-col items-center justify-center">
+    <button type="button"
+        id="createGameBtn"
+        class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
+        style="font-family: 'Atari'"> ${t("lobby.create")}</button>
+    <button type="button"
+        id="joinGameBtn"
+        class="mt-4 sm:mt-6 bg-[#d9a43b] text-[#353c4a] rounded-full  sm:w-60 h-12 hover:bg-yellow-100 cursor-pointer transition"
+        style="font-family: 'Atari'"> ${t("lobby.join")}</button>
+  </div>
+  `;
+}
+
+// 2) Stubs "no-op" (aucun changement de comportement si rien n'était implémenté)
+export function updatePlayersDisplay(): void {
+  // no-op: implémenter ici si tu veux réellement mettre à jour l'UI de la liste
+}
+
+export const playersReady: any[] = [];
+
+// Minimal setters so other modules can toggle these flags
+export function setCreatingGame(v: boolean): void { creatingGame = v; }
+export function setJoiningGame(v: boolean): void { joiningGame = v; }

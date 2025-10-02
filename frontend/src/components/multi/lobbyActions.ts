@@ -13,7 +13,7 @@ export function onPlayerJoined(player: { id: string; nickname: string }) {
 }
 
 export function onPlayerReady(playerId: string, ready: boolean) {
-  const player = playersReady.find((p) => p.nickname === playerId);
+  const player = playersReady.find((p:any) => p.nickname === playerId);
   if (player) {
     player.ready = ready;
     updatePlayersDisplay();
@@ -25,7 +25,7 @@ export function onGameStarting(gameId: string) {
 }
 
 export function onPlayerLeft(playerId: string) {
-  const index = playersReady.findIndex((p) => p.nickname === playerId);
+  const index = playersReady.findIndex((p: any) => p.nickname === playerId);
   if (index !== -1) {
     playersReady.splice(index, 1);
     updatePlayersDisplay();
