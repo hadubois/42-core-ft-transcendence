@@ -35,7 +35,7 @@ export function setAlias(j1: string, j2: string): void {
     appElement.innerHTML = Game(); // re-render la page avec l'interface jeu
     setTimeout(() => {
       GameAfterRender();
-    }, 0);
+    }, 50);
   }
 }
 
@@ -94,6 +94,7 @@ export function Game(): string {
       isConnected && currentUser?.username ? currentUser.username : "";
     notLoggedContent = `
   <div class="flex flex-col items-center justify-center h-full w-full bg-gray-700 rounded-2xl px-4 py-6 text-[#e5a938]" style="font-family: Atari, monospace;">
+    <canvas id="gameCanvas" class="hidden"></canvas>
     <h2 class="text-2xl sm:text-4xl mb-6 text-center">
     ${t("alias.enterNicknames")}
     </h2>
@@ -135,11 +136,13 @@ export function Game(): string {
   </div>`;
 }
 
-export function GameAfterRender(alias1?: string | null, alias2?: string | null): string {
+export function GameAfterRender(
+  alias1?: string | null,
+  alias2?: string | null
+): string {
   if (alias1 && alias2) {
     setAlias(alias1, alias2);
-  } else
-    setupAliasFormListener();
+  } else setupAliasFormListener();
   cleanup();
 
   const canvas = document.getElementById("gameCanvas") as HTMLCanvasElement;
@@ -153,6 +156,7 @@ export function GameAfterRender(alias1?: string | null, alias2?: string | null):
 
   if (!canvas) {
     console.error("Canvas not found");
+    return "";
   }
 
   if (isMobilePortrait() && canvas) {
