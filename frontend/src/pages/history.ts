@@ -46,7 +46,7 @@ export async function HistoryAfterRender(): Promise<void> {
   
   if (isConnected && currentUser && currentUser.username) {
     try {
-		console.log(currentUser.username);
+		// console.log(currentUser.username);
       const res = await fetch(`/api/users/${encodeURIComponent(currentUser.username)}/history`, {
      	method: "GET",
 		credentials: "include",
@@ -61,13 +61,13 @@ export async function HistoryAfterRender(): Promise<void> {
           date: item.started_at_fmt,
           winner_id: item.winner_id,
         }));
-        console.log(historyList)
+        // console.log(historyList)
         const appElement = document.getElementById("app");
         if (appElement) {
           appElement.innerHTML = History();
         }
         
-        console.log("History loaded:", historyList);
+        // console.log("History loaded:", historyList);
       } else {
         console.error("Error while trying to get history", res.status);
       }
@@ -76,5 +76,5 @@ export async function HistoryAfterRender(): Promise<void> {
     }
   }
   
-  console.log("History page loaded");
+  // console.log("History page loaded");
 }

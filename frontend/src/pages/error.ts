@@ -27,5 +27,5 @@ export function error(): string {
 }
 
 export function errorAfterRender(): void {
-  console.log("404 page loaded");
+  // console.log("404 page loaded");
 }

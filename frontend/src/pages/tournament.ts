@@ -109,5 +109,5 @@ export function TournamentAfterRender(): void {
   // Utilise un algo de shuffle Fisher-Yates pour le tirage
   // À compléter selon ton architecture SPA[2].
   // Attention, doit pouvoir marcher même en local sans user authentification
-  console.log("Tournament page loaded");
+  // console.log("Tournament page loaded");
 }

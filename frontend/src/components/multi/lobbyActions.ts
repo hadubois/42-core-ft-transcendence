@@ -29,12 +29,12 @@ export function onPlayerLeft(playerId: string) {
   if (index !== -1) {
     playersReady.splice(index, 1);
     updatePlayersDisplay();
-    console.log(`Player ${playerId} left the lobby`);
+    // console.log(`Player ${playerId} left the lobby`);
   }
 }
 
 export function onGameCreated(gameId: string) {
-  console.log(`Game created with ID: ${gameId}`);
+  // console.log(`Game created with ID: ${gameId}`);
   setCreatingGame(true);
   setJoiningGame(false);
 
@@ -65,6 +65,6 @@ export function handleLobbyMessage(msg: any) {
       onGameCreated(msg.data.gameId);
       break;
     default:
-      console.log("Unknown lobby action:", msg.data.action);
+      // console.log("Unknown lobby action:", msg.data.action);
   }
 }

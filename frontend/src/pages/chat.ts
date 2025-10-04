@@ -122,5 +122,5 @@ export function ChatAfterRender(): void {
 
   injectConnectButton();
   cachedMsg.forEach(appendMessage);
-  console.log("Chat page loaded");
+  // console.log("Chat page loaded");
 }

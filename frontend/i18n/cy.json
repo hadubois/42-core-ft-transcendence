@@ -30,7 +30,10 @@
     "nickname": "ENW CUDD",
     "winrate": "CYFRADD BUDDUGOLIAD",
     "edit": "GOLYGU",
-    "validate": "DILYSU"
+    "validate": "DILYSU",
+    "totalGames": "Gemau cyfan",
+    "wins": "Enillwyr",
+    "losses": "Colli"
   },
   "otherProfile": {
     "xProfile": "PROFFIL {{username}}"
@@ -87,9 +90,8 @@
     "loading": "Llwytho...",
     "notFound": "Tudalen heb ei chanfod",
     "connectButton": "Cysylltu gyda 42",
-	"online": "ar-lein",
-	"offline": "all-lein"
-
+    "online": "ar-lein",
+    "offline": "all-lein"
   },
   "error": {
     "error": "GWALL 404",

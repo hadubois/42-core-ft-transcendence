@@ -30,7 +30,10 @@
     "nickname": "NICKNAME",
     "winrate": "WIN RATE",
     "edit": "EDIT",
-    "validate": "VALIDATE"
+    "validate": "VALIDATE",
+    "totalGames": "Total games",
+    "wins": "Wins",
+    "losses": "Losses"
   },
   "otherProfile": {
     "xProfile": "{{username}}'S PROFILE"
@@ -86,8 +89,8 @@
     "loading": "Loading...",
     "notFound": "Page not found",
     "connectButton": "Connect with 42",
-	"online": "online",
-	"offline": "offline"
+    "online": "online",
+    "offline": "offline"
   },
   "error": {
     "error": "404 ERROR",

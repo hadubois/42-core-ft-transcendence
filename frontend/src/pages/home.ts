@@ -72,7 +72,7 @@ export function HomeAfterRender(): void {
   const logoutLink = document.getElementById("logout-link-btn");
   if (logoutLink) {
     logoutLink.addEventListener("click", (e) => {
-      console.log("DISCONNECTION ASKED");
+      // console.log("DISCONNECTION ASKED");
 
       e.preventDefault();
       fetch("/logout", { credentials: "include" }).then(() => {
@@ -82,5 +82,5 @@ export function HomeAfterRender(): void {
     });
   }
 
-  console.log("Home page loaded");
+  // console.log("Home page loaded");
 }

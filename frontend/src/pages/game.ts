@@ -29,7 +29,7 @@ export function setAlias(j1: string, j2: string): void {
   player1Alias = j1;
   player2Alias = j2;
 
-  console.log(`j1 = ${player1Alias}, j2 = ${player2Alias}`);
+  // console.log(`j1 = ${player1Alias}, j2 = ${player2Alias}`);
   const appElement = document.getElementById("app");
   if (appElement) {
     appElement.innerHTML = Game(); // re-render la page avec l'interface jeu
@@ -160,18 +160,18 @@ export function GameAfterRender(
   }
 
   if (isMobilePortrait() && canvas) {
-    console.log("1");
+    // console.log("1");
     const startOnTouch = (e: TouchEvent | MouseEvent) => {
-      console.log("2");
+      // console.log("2");
 
       if (state.gameOver) {
         state.gameOver = false;
         resetGame(true);
         overlay?.classList.add("hidden");
-        console.log("3");
+        // console.log("3");
       }
     };
-    console.log("4");
+    // console.log("4");
     canvas.addEventListener("touchstart", startOnTouch, { passive: false });
     canvas.addEventListener("mousedown", startOnTouch);
     overlay?.addEventListener("touchstart", startOnTouch, { passive: false });
@@ -441,6 +441,6 @@ export function GameAfterRender(
 
   resizeObserver.observe(canvas);
   resizeCanvas();
-  console.log("Game page loaded");
+  // console.log("Game page loaded");
   return state.winner;
 }

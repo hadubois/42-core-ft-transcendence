@@ -129,7 +129,7 @@ export async function FriendsAfterRender(): Promise<void> {
     });
 
 	    setInterval(() => {
-		console.log("test")
+		// console.log("test")
         friends.forEach(friend => {
             checkFriendStatus(friend.username);
         });
@@ -151,5 +151,5 @@ export async function FriendsAfterRender(): Promise<void> {
     }
 
     injectConnectButton();
-    console.log("Friends page loaded");
+    // console.log("Friends page loaded");
 }

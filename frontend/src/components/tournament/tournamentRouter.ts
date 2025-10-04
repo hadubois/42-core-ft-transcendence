@@ -8,7 +8,7 @@ export function tournamentRouter(msg: any) {
             break;
 
         case "tournament_joined":
-            console.log("You joined the tournament n.", msg.data)
+            // console.log("You joined the tournament n.", msg.data)
             if (!msg.data.full)
                 waitPlayers(msg.data);
             else

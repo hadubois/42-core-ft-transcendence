@@ -22,19 +22,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (english) {
     english.addEventListener("click", () => {
-      console.log("Switch to english");
+      // console.log("Switch to english");
       setLanguage("en");
     });
   }
   if (french) {
     french.addEventListener("click", () => {
-      console.log("Switch to french");
+      // console.log("Switch to french");
       setLanguage("fr");
     });
   }
   if (wales) {
     wales.addEventListener("click", () => {
-      console.log("Switch to wales");
+      // console.log("Switch to wales");
       setLanguage("cy");
     });
   }

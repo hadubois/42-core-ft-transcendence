@@ -54,7 +54,7 @@ export function initWebSocket(): Promise<WebSocket> {
 
       switch (msg.type) {
         case "ping":
-          console.log(msg.data);
+          // console.log(msg.data);
           ws!.send(JSON.stringify({ type: "pong", data: "[client] pong" }));
           break;
 

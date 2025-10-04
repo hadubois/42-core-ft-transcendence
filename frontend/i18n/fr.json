@@ -30,7 +30,10 @@
     "nickname": "PSEUDO",
     "winrate": "TAUX DE VICTOIRE",
     "edit": "ÉDITER",
-    "validate": "VALIDER"
+    "validate": "VALIDER",
+    "totalGames": "Parties jouées",
+    "wins": "Victoires",
+    "losses": "Défaites"
   },
   "otherProfile": {
     "xProfile": "PROFIL DE {{username}}"
@@ -87,8 +90,8 @@
     "loading": "Chargement...",
     "notFound": "Page non trouvée",
     "connectButton": "Se connecter avec 42",
-	"online": "en ligne",
-	"offline": "hors ligne"
+    "online": "en ligne",
+    "offline": "hors ligne"
   },
   "error": {
     "error": "ERREUR 404",

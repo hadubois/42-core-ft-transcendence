@@ -62,7 +62,7 @@ export async function LobbyAfterRender(): Promise<void> {
           data: {},
         })
       );
-      console.log("New game creation asked");
+      // console.log("New game creation asked");
     });
   }
 
@@ -136,13 +136,13 @@ export async function LobbyAfterRender(): Promise<void> {
         }
       });
 
-      console.log("Join existing game asked");
+      // console.log("Join existing game asked");
     });
   }
 
   injectConnectButton();
 
-  console.log("Lobby page loaded");
+  // console.log("Lobby page loaded");
 }
 
 /* ========================================[ ROUTER ]========================================*/
@@ -189,11 +189,11 @@ export function lobbyRouter(msg: any) {
       break;
 
     case "game_history":
-      console.log(`${msg.type}`, msg.data)
+      // console.log(`${msg.type}`, msg.data)
       break;
 
     case "error":
-      console.log(msg.data);
+      // console.log(msg.data);
       break;
 
     default:

@@ -106,5 +106,5 @@ export function otherProfileAfterRender(username?: string): void {
     });
   }
 
-  console.log("Other profile page loaded for:", username);
+  // console.log("Other profile page loaded for:", username);
 }
