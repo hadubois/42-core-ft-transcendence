@@ -49,6 +49,16 @@ export function handleWss(app) {
 					handleChatWss(ws, raw, ClientsMap);
 					break;
 
+				case "name_change":
+					ClientsMap[ws] = msg.data;
+					const game = manager.findGameBySocket(ws);
+					if (game) {
+						game.updateName();
+						console.log(game.state.players[0].name)
+      					console.log(game.state.players[1].name)
+					}
+					break;
+
 				 case "get_user_status":
                     if (msg.payload && msg.payload.username) {
                         const friendName = msg.payload.username;
@@ -93,7 +103,7 @@ export function handleWss(app) {
 				ws.isConnected = false;
 				ws.send(JSON.stringify({ type: "ping", data: "[server] ping" }))
 			}
-		}, 1e4)
+		}, 5000)
 
 		/* Gestion d'erreurs */
 		ws.on("error", (err) => {

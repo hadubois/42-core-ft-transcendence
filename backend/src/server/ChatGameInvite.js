@@ -1,5 +1,5 @@
 import { manager } from "./game/router.js"
-import { get_target_name, CheckIfConnected } from "./ChatHandler.js"
+import { get_target_name, CheckIfConnected, getBlockedUsers } from "./ChatHandler.js"
 
 export function getKeyByValue(map, searchValue) {
   for (const [key, value] of map.entries()) {
@@ -24,6 +24,9 @@ export function HandleInvitePlayer(splitted, ClientsMap, connection, caller)
             connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "Player not connected!"}));
         else
         {
+			let row = getBlockedUsers(arr[0]);
+			if (row.includes(caller))
+				return true;
             manager.createRoom(connection);
             connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: arr[0] + " has been invited waiting for him to accept!"}));
             let targetSocket = getKeyByValue(ClientsMap, arr[0]);

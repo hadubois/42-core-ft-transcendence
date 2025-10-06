@@ -20,7 +20,7 @@ export function tournamentRouter(msg: any) {
             break;
 
         case "tournament_end":
-            console.debug(`[${msg.type}] ${msg.data}`)
+            // console.debug(`[${msg.type}] ${msg.data}`)
             displayEnd(msg.data);
             break;
 

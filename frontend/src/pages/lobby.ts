@@ -148,7 +148,7 @@ export async function LobbyAfterRender(): Promise<void> {
 /* ========================================[ ROUTER ]========================================*/
 export function lobbyRouter(msg: any) {
   let lastTimestamp: number | null = null;
-  console.debug(`[${msg.type}]`, msg.data)
+//   console.debug(`[${msg.type}]`, msg.data)
   switch (msg.type) {
     case "game_created":
       displayWaitPlayer2(msg.data);
@@ -244,6 +244,7 @@ function handleReadyBtn() {
 
 export function initRenderer(config: any, state: any): any {
   gameConfig = config;
+  container = document.getElementById("container") as HTMLDivElement;
   container!.innerHTML = `
     <canvas id="gameCanvas" class="w-full h-full bg-gray-700 rounded-2xl"></canvas>
   `;
@@ -306,6 +307,7 @@ function onKeyUp(e: any) {
 }
 
 function displayWinner(state: any) {
+  container = document.getElementById("container") as HTMLDivElement;
   container!.innerHTML = `
   <p
     class="m-10"
@@ -327,6 +329,7 @@ function displayWinner(state: any) {
 }
 
 function loading() {
+  container = document.getElementById("container") as HTMLDivElement;
   container!.innerHTML = `
   <p
     class="m-10"

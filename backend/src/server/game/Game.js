@@ -65,9 +65,7 @@ export class Game {
 
   /* game states */
   init(ws, flag = false) {
-    this.state.players[1].name = ClientsMap.get(this.player1);
-    this.state.players[0].name = ClientsMap.get(this.player2);
-
+	this.updateName();
     const payload = JSON.stringify({
       type: "game_init",
       data: { config, state: this.state },
@@ -128,6 +126,7 @@ export class Game {
       this.score();
       let hasWinner = false;
       this.state.players.forEach((p) => {
+	  this.updateName()
         if (p.score >= 3) {
           this.state.winner = p.name;
           console.log(`[server] score win ${p.score}`);
@@ -239,6 +238,8 @@ export class Game {
   }
 
   createHistory() {
+	
+	console.log("les nouveaux noms: ", this.state.players[0].name, this.state.players[1])
     this.history = {
       playerId1: this.state.players[0].name,
       playerId2: this.state.players[1].name,
@@ -252,6 +253,7 @@ export class Game {
 	console.log(this.history.playerId1);
 	console.log(this.history.playerId2);
 	this.broadcast("game_history", this.history);
+	this.updateName();
     const result = db
       .prepare(
         `
@@ -272,11 +274,17 @@ export class Game {
 
   setWinner(disconnectedWs) {
     console.log(`[server] A default winner was set`);
+	this.updateName();
     if (this.player1 === disconnectedWs)
       this.state.winner = this.state.players[0].name;
     else this.state.winner = this.state.players[1].name;
 
     this.endGame();
+  }
+
+  updateName() {
+    this.state.players[1].name = ClientsMap.get(this.player1);
+    this.state.players[0].name = ClientsMap.get(this.player2);
   }
 
   endGame() {

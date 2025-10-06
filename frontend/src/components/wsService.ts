@@ -69,7 +69,7 @@ export function initWebSocket(): Promise<WebSocket> {
           break;
 
         case "error":
-          console.debug(msg.data);
+        //   console.debug(msg.data);
           break;
 
         default:

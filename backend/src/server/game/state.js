@@ -9,6 +9,7 @@ export const state = {
       score: 0,
       dir: 0,
       name: null,
+	  userId: -1,
     },
     {
       id: 2,
@@ -17,6 +18,7 @@ export const state = {
       score: 0,
       dir: 0,
       name: null,
+	  userId: -1,
     }
   ],
 

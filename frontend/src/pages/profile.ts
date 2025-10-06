@@ -1,6 +1,7 @@
 import { injectConnectButton } from "../components/connectButton.js";
 import { NotLogged } from "../components/NotLogged.js";
 import { isConnected, t, currentUser } from "../main.js";
+import { ws } from "../components/wsService.js";
 
 export function Profile(): string {
   const userName: string = currentUser?.username || "User";
@@ -43,7 +44,7 @@ export function Profile(): string {
         <div class="grid grid-cols-3 gap-4 mb-6">
           <!-- Total Games Card -->
           <div class="bg-gray-600 rounded-lg p-3 border border-[#e5a938]">
-            <p class="text-xs text-gray-300 mb-1">${
+            <p class="truncate text-xs text-gray-300 mb-1">${
               t("profile.totalGames") || "Total Games"
             }</p>
             <p id="profile-total-games" class="font-bold text-xl text-[#e5a938]">${totalGames}</p>
@@ -51,7 +52,7 @@ export function Profile(): string {
           
           <!-- Wins Card -->
           <div class="bg-gray-600 rounded-lg p-3 border border-green-500">
-            <p class="text-xs text-gray-300 mb-1">${
+            <p class="truncate text-xs text-gray-300 mb-1">${
               t("profile.wins") || "Wins"
             }</p>
             <p id="profile-wins" class="font-bold text-xl text-green-400">${wins}</p>
@@ -59,7 +60,7 @@ export function Profile(): string {
           
           <!-- Losses Card -->
           <div class="bg-gray-600 rounded-lg p-3 border border-red-500">
-            <p class="text-xs text-gray-300 mb-1">${
+            <p class="truncate text-xs text-gray-300 mb-1">${
               t("profile.losses") || "Losses"
             }</p>
             <p id="profile-losses" class="font-bold text-xl text-red-400">${losses}</p>
@@ -155,7 +156,7 @@ function createPieChart(wins: number, losses: number) {
     ctx.fillStyle = "#e5a938";
     ctx.font = "14px Atari";
     ctx.textAlign = "center";
-    ctx.fillText("No games yet", centerX, centerY);
+    ctx.fillText("No games", centerX, centerY);
     return;
   }
 
@@ -303,6 +304,7 @@ export function ProfileAfterRender(): void {
             body: JSON.stringify({ username: newUsername }),
           });
           usernameSpan.textContent = newUsername;
+		  ws!.send(JSON.stringify({type: "name_change", data: newUsername}))
         } catch (e) {
           alert("Erreur lors du changement de pseudo");
         }

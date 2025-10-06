@@ -39,7 +39,7 @@ function UnblockUser(connection, Caller, Target) {
 	connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: Target+ " has been unblocked!"}));
 }
 
-function getBlockedUsers(Caller) {
+export function getBlockedUsers(Caller) {
 	const row = db.prepare("SELECT blocked_users FROM BLOCKED_USERS WHERE owner = ?").get(Caller);
 	if (!row)
 		return [];
@@ -136,6 +136,9 @@ function HandlePrivateMSG(splitted, ClientsMap, connection, caller)
 			connection.send(JSON.stringify({type: "chat", author: 'SERVER', msg: "Player not connected!"}));
 		else
 		{
+			let row = getBlockedUsers(arr[0]);
+			if (row.includes(caller))
+				return true;
 			connection.send(JSON.stringify({type: "chat", author: 'You to ' + arr[0], msg: arr[1]}));
 			getKeyByValue(ClientsMap, arr[0]).send(JSON.stringify({type: "chat", author: 'PM from ' + caller, msg: arr[1]}));
 		}

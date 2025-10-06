@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS `users` (
 	provider_name 		TEXT 			NOT NULL,
 	provider_user_id 	TEXT 			NOT NULL,
 	email 				TEXT			UNIQUE,
-	username 			VARCHAR(25) 	UNIQUE NOT NULL,
+	username 			VARCHAR(50) 	UNIQUE NOT NULL,
 	avatar_url			TEXT,
 	created_at 			INTEGER NOT NULL DEFAULT (strftime('%s','now')),
 	updated_at 			INTEGER NOT NULL DEFAULT (strftime('%s','now')),
